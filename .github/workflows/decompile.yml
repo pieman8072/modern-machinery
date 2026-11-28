@@ -29,6 +29,7 @@ jobs:
           echo "SUFFIX=$(sed -n 1p req.txt)" >> "$GITHUB_ENV"
           echo "TYPE_RE=$(sed -n 2p req.txt)" >> "$GITHUB_ENV"
           echo "ASSET_RE=$(sed -n 3p req.txt)" >> "$GITHUB_ENV"
+          echo "CONTENT_RE=$(sed -n 4p req.txt)" >> "$GITHUB_ENV"
       - name: Download client
         run: |
           curl -fsSL https://api.vintagestory.at/stable.json -o stable.json
@@ -51,8 +52,12 @@ jobs:
             ilspycmd -p -o "full/$n" -r "$G" -r "$G/Lib" -r "$G/Mods" "$G/$a" || echo "::warning::decompile of $a had errors"
           done
           (cd full && find . -name '*.cs' | sort) > out/type-index.txt
-          (cd full && find . -name '*.cs' | grep -E "$TYPE_RE" | while read -r f; do mkdir -p "../out/src/$(dirname "$f")"; cp "$f" "../out/src/$f"; done)
-          (cd "$G/assets" && find . -type f \( -name '*.json' -o -name '*.json5' \) | grep -iE "$ASSET_RE" | while read -r f; do mkdir -p "$GITHUB_WORKSPACE/out/assets/$(dirname "$f")"; cp "$f" "$GITHUB_WORKSPACE/out/assets/$f"; done)
+          # optional line 4: also keep every type whose source matches this regex
+          if [ -n "$CONTENT_RE" ]; then
+            (cd full && grep -rlE "$CONTENT_RE" --include=*.cs . | while read -r f; do mkdir -p "../out/src/$(dirname "$f")"; cp "$f" "../out/src/$f"; done) || true
+          fi
+          (cd full && find . -name '*.cs' | { grep -E "$TYPE_RE" || true; } | while read -r f; do mkdir -p "../out/src/$(dirname "$f")"; cp "$f" "../out/src/$f"; done)
+          (cd "$G/assets" && find . -type f \( -name '*.json' -o -name '*.json5' \) | { grep -iE "$ASSET_RE" || true; } | while read -r f; do mkdir -p "$GITHUB_WORKSPACE/out/assets/$(dirname "$f")"; cp "$f" "$GITHUB_WORKSPACE/out/assets/$f"; done)
           (cd "$G/assets" && find . -type f | sort) > out/asset-index.txt
           ls "$G/Lib" > out/lib-files.txt
           echo "$VS_VERSION" > out/game-version.txt
