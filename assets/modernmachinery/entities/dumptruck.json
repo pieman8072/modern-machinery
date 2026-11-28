@@ -1,0 +1,125 @@
+{
+  "code": "dumptruck",
+  "class": "modernmachinery.Machine",
+  "tags": [
+    "inanimate",
+    "vehicle"
+  ],
+  "weight": 4000,
+  "attributes": {
+    "machineType": "dumptruck",
+    "maxSpeed": 0.1,
+    "reverseFactor": 0.4,
+    "turnSpeed": 0.04,
+    "turnInPlace": false,
+    "cargoSlots": 24,
+    "canDig": false,
+    "dumpDistance": 3.0,
+    "actionCooldownMs": 2500,
+    "fuelCapacity": 2400,
+    "idleFuelPerSecond": 0.1,
+    "moveFuelPerSecond": 0.8,
+    "fuelPerAction": 1,
+    "stepProbe": 2.6,
+    "exhaust": [
+      0.7,
+      2.55,
+      0.9
+    ],
+    "shouldSwivelFromMotion": false,
+    "speedMultiplier": 1,
+    "swimmingOffsetY": 0.2,
+    "requiresPaddlingTool": false,
+    "rightClickPickup": false,
+    "mountAnimations": {
+      "idle": "sitflooridle",
+      "ready": "sitflooridle",
+      "forwards": "sitflooridle",
+      "backwards": "sitflooridle"
+    }
+  },
+  "hitboxSize": {
+    "x": 3.0,
+    "y": 2.2,
+    "z": 3.0
+  },
+  "behaviorConfigs": {
+    "passivephysicsmultibox": {
+      "collisionBoxes": [
+        {
+          "x1": -1.05,
+          "y1": 0,
+          "z1": 0,
+          "x2": 1.05,
+          "y2": 1.5,
+          "z2": 2.3
+        },
+        {
+          "x1": -1.05,
+          "y1": 0,
+          "z1": -2.3,
+          "x2": 1.05,
+          "y2": 1.5,
+          "z2": 0
+        }
+      ],
+      "groundDragFactor": 1,
+      "airDragFallingFactor": 0.5,
+      "gravityFactor": 1.0
+    },
+    "creaturecarrier": {
+      "seats": [
+        {
+          "apName": "DriverAP",
+          "controllable": true,
+          "bodyYawLimit": null,
+          "eyeHeight": 1.1
+        }
+      ]
+    }
+  },
+  "client": {
+    "size": 1,
+    "renderer": "Shape",
+    "shape": {
+      "base": "modernmachinery:entity/dumptruck"
+    },
+    "animations": [
+      {
+        "code": "tip",
+        "animation": "tip",
+        "animationSpeed": 1,
+        "easeInSpeed": 3,
+        "easeOutSpeed": 2
+      }
+    ],
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "passivephysicsmultibox"
+      },
+      {
+        "code": "interpolateposition"
+      },
+      {
+        "code": "creaturecarrier"
+      }
+    ]
+  },
+  "server": {
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "passivephysicsmultibox"
+      },
+      {
+        "code": "creaturecarrier"
+      }
+    ]
+  },
+  "sounds": {}
+}

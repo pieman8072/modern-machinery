@@ -1,0 +1,127 @@
+{
+  "code": "excavator",
+  "class": "modernmachinery.Machine",
+  "tags": [
+    "inanimate",
+    "vehicle"
+  ],
+  "weight": 4000,
+  "attributes": {
+    "machineType": "excavator",
+    "maxSpeed": 0.045,
+    "reverseFactor": 0.6,
+    "turnSpeed": 0.032,
+    "turnInPlace": true,
+    "cargoSlots": 0,
+    "canDig": true,
+    "digReachMin": 2.2,
+    "digReachMax": 3.4,
+    "maxBlocksPerDig": 6,
+    "actionCooldownMs": 900,
+    "fuelCapacity": 1800,
+    "idleFuelPerSecond": 0.15,
+    "moveFuelPerSecond": 1.0,
+    "fuelPerAction": 3,
+    "stepProbe": 2.0,
+    "exhaust": [
+      -1.2,
+      2.15,
+      0.8
+    ],
+    "shouldSwivelFromMotion": false,
+    "speedMultiplier": 1,
+    "swimmingOffsetY": 0.2,
+    "requiresPaddlingTool": false,
+    "rightClickPickup": false,
+    "mountAnimations": {
+      "idle": "sitflooridle",
+      "ready": "sitflooridle",
+      "forwards": "sitflooridle",
+      "backwards": "sitflooridle"
+    }
+  },
+  "hitboxSize": {
+    "x": 3.0,
+    "y": 2.4,
+    "z": 3.0
+  },
+  "behaviorConfigs": {
+    "passivephysicsmultibox": {
+      "collisionBoxes": [
+        {
+          "x1": -1.25,
+          "y1": 0,
+          "z1": 0,
+          "x2": 1.25,
+          "y2": 1.6,
+          "z2": 1.65
+        },
+        {
+          "x1": -1.25,
+          "y1": 0,
+          "z1": -1.8,
+          "x2": 1.25,
+          "y2": 1.6,
+          "z2": 0
+        }
+      ],
+      "groundDragFactor": 1,
+      "airDragFallingFactor": 0.5,
+      "gravityFactor": 1.0
+    },
+    "creaturecarrier": {
+      "seats": [
+        {
+          "apName": "DriverAP",
+          "controllable": true,
+          "bodyYawLimit": null,
+          "eyeHeight": 1.15
+        }
+      ]
+    }
+  },
+  "client": {
+    "size": 1,
+    "renderer": "Shape",
+    "shape": {
+      "base": "modernmachinery:entity/excavator"
+    },
+    "animations": [
+      {
+        "code": "dig",
+        "animation": "dig",
+        "animationSpeed": 1.5,
+        "easeInSpeed": 6,
+        "easeOutSpeed": 6
+      }
+    ],
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "passivephysicsmultibox"
+      },
+      {
+        "code": "interpolateposition"
+      },
+      {
+        "code": "creaturecarrier"
+      }
+    ]
+  },
+  "server": {
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "passivephysicsmultibox"
+      },
+      {
+        "code": "creaturecarrier"
+      }
+    ]
+  },
+  "sounds": {}
+}

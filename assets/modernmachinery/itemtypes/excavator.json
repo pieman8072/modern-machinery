@@ -1,0 +1,100 @@
+{
+  "code": "excavator",
+  "class": "modernmachinery.MachineItem",
+  "maxstacksize": 1,
+  "attributes": {
+    "entityCode": "modernmachinery:excavator",
+    "handbook": {
+      "extraSections": [
+        {
+          "title": "modernmachinery:handbook-excavator-title",
+          "text": "modernmachinery:handbook-excavator-text"
+        }
+      ]
+    }
+  },
+  "shape": {
+    "base": "modernmachinery:entity/excavator"
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ]
+  },
+  "guiTransform": {
+    "rotate": false,
+    "translation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "rotation": {
+      "x": -22,
+      "y": -135,
+      "z": 0
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0.6,
+      "z": 0.5
+    },
+    "scale": 0.42
+  },
+  "groundTransform": {
+    "translation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "rotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0,
+      "z": 0.5
+    },
+    "scale": 0.9
+  },
+  "tpHandTransform": {
+    "translation": {
+      "x": -0.9,
+      "y": -0.3,
+      "z": -0.6
+    },
+    "rotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0,
+      "z": 0.5
+    },
+    "scale": 0.2
+  },
+  "fpHandTransform": {
+    "translation": {
+      "x": 0,
+      "y": 0.1,
+      "z": 0
+    },
+    "rotation": {
+      "x": 10,
+      "y": -60,
+      "z": 0
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0.3,
+      "z": 0.5
+    },
+    "scale": 0.4
+  }
+}

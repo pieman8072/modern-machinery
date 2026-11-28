@@ -1,0 +1,169 @@
+[
+  {
+    "ingredientPattern": "PIP,GIG,PCP",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "game:metalplate-steel",
+        "quantity": 1
+      },
+      "I": {
+        "type": "item",
+        "code": "game:ingot-steel",
+        "quantity": 1
+      },
+      "G": {
+        "type": "item",
+        "code": "game:gear-rusty",
+        "quantity": 1
+      },
+      "C": {
+        "type": "item",
+        "code": "game:metalchain-iron",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "modernmachinery:engine",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "I,L,I",
+    "ingredients": {
+      "I": {
+        "type": "item",
+        "code": "game:ingot-steel",
+        "quantity": 1
+      },
+      "L": {
+        "type": "item",
+        "code": "game:leather-normal-plain",
+        "quantity": 1
+      }
+    },
+    "width": 1,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "modernmachinery:hydraulicram",
+      "quantity": 2
+    }
+  },
+  {
+    "ingredientPattern": "CCC,PGP,CCC",
+    "ingredients": {
+      "C": {
+        "type": "item",
+        "code": "game:metalchain-iron",
+        "quantity": 1
+      },
+      "P": {
+        "type": "item",
+        "code": "game:metalplate-iron",
+        "quantity": 1
+      },
+      "G": {
+        "type": "item",
+        "code": "game:gear-rusty",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "modernmachinery:track",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " L ,LPL, L ",
+    "ingredients": {
+      "L": {
+        "type": "item",
+        "code": "game:leather-normal-plain",
+        "quantity": 1
+      },
+      "P": {
+        "type": "item",
+        "code": "game:metalplate-iron",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "modernmachinery:wheel",
+      "quantity": 2
+    }
+  },
+  {
+    "ingredientPattern": "HPH,PEP,TPT",
+    "ingredients": {
+      "H": {
+        "type": "item",
+        "code": "modernmachinery:hydraulicram",
+        "quantity": 1
+      },
+      "P": {
+        "type": "item",
+        "code": "game:metalplate-steel",
+        "quantity": 1
+      },
+      "E": {
+        "type": "item",
+        "code": "modernmachinery:engine",
+        "quantity": 1
+      },
+      "T": {
+        "type": "item",
+        "code": "modernmachinery:track",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "modernmachinery:excavator",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "PPP,HEP,WWW",
+    "ingredients": {
+      "P": {
+        "type": "item",
+        "code": "game:metalplate-steel",
+        "quantity": 1
+      },
+      "H": {
+        "type": "item",
+        "code": "modernmachinery:hydraulicram",
+        "quantity": 1
+      },
+      "E": {
+        "type": "item",
+        "code": "modernmachinery:engine",
+        "quantity": 1
+      },
+      "W": {
+        "type": "item",
+        "code": "modernmachinery:wheel",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "modernmachinery:dumptruck",
+      "quantity": 1
+    }
+  }
+]

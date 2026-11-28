@@ -1,0 +1,87 @@
+{
+  "textureWidth": 16,
+  "textureHeight": 16,
+  "textureSizes": {},
+  "textures": {
+    "paint": "modernmachinery:entity/machine/paint",
+    "steel": "modernmachinery:entity/machine/steel",
+    "chrome": "modernmachinery:entity/machine/chrome",
+    "track": "modernmachinery:entity/machine/track",
+    "tire": "modernmachinery:entity/machine/tire",
+    "seat": "modernmachinery:entity/machine/seat",
+    "hazard": "modernmachinery:entity/machine/hazard",
+    "dirt": "modernmachinery:entity/machine/dirt",
+    "light": "modernmachinery:entity/machine/light"
+  },
+  "elements": [
+    {
+      "name": "Belt",
+      "from": [
+        1.0,
+        0.0,
+        4.0
+      ],
+      "to": [
+        15.0,
+        4.0,
+        12.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#track",
+          "uv": [
+            0.0,
+            0.0,
+            14.0,
+            4.0
+          ]
+        },
+        "south": {
+          "texture": "#track",
+          "uv": [
+            0.0,
+            0.0,
+            14.0,
+            4.0
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#track",
+          "uv": [
+            0.0,
+            0.0,
+            14.0,
+            8.0
+          ]
+        },
+        "down": {
+          "texture": "#track",
+          "uv": [
+            0.0,
+            0.0,
+            14.0,
+            8.0
+          ]
+        }
+      }
+    }
+  ]
+}

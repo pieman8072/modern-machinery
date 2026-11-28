@@ -1,0 +1,15 @@
+{
+  "type": "code",
+  "modid": "modernmachinery",
+  "name": "Modern Machinery",
+  "description": "Drivable, diesel-style heavy machines: an excavator that digs and a dump truck that hauls. Late-game, fuel-burning.",
+  "version": "1.0.0",
+  "authors": [
+    "pieman8072"
+  ],
+  "side": "Universal",
+  "website": "https://github.com/pieman8072/modern-machinery",
+  "dependencies": {
+    "game": "1.22.0"
+  }
+}
