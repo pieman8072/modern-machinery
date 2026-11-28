@@ -14,9 +14,9 @@
   "itemdesc-track": "A steel-linked crawler track.",
   "itemdesc-wheel": "A big wheel with a leather tyre.",
   "handbook-excavator-title": "Driving the excavator",
-  "handbook-excavator-text": "Right-click to climb in, sneak to climb out. W and S drive, A and D steer. Refuel by right-clicking the machine with coal, charcoal or coke. Sneak + right-click with an empty hand picks the machine up again (the fuel stays in it).\n\nPress Jump to dig with the bucket. Each scoop takes up to 6 blocks of soil, gravel, sand, clay, snow or plants from the two blocks in front of the machine: first anything sticking up above the ground, then one layer deeper with every press, down to 3 blocks below the ground. Hold Sprint (Ctrl) while pressing Jump to only level the ground, without digging holes. (Sneak climbs out, so it can't be used for digging.)\n\nThe dirt goes straight into the nearest dump truck within 8 blocks. With no truck nearby it is dropped in front of the bucket. Every scoop uses a little fuel, and the excavator never digs inside land claims you can't build in.",
+  "handbook-excavator-text": "Right-click to climb in, sneak to climb out. W and S drive, A and D steer. Right-click the engine (the hood of the truck, the engine house at the back of the excavator) to open the engine bay: coal, charcoal or coke put in its fuel slot is fed into the tank as it empties. You can also refuel by right-clicking the machine with fuel in your hand. Sneak + right-click with an empty hand picks the machine up again (the fuel stays in it).\n\nPress Jump to dig with the bucket. Each scoop takes up to 6 blocks of soil, gravel, sand, clay, snow or plants from the two blocks in front of the machine: first anything sticking up above the ground, then one layer deeper with every press, down to 3 blocks below the ground. Hold Sprint (Ctrl) while pressing Jump to only level the ground, without digging holes. (Sneak climbs out, so it can't be used for digging.)\n\nThe dirt goes straight into the nearest dump truck within 8 blocks. With no truck nearby it is dropped in front of the bucket. Every scoop uses a little fuel, and the excavator never digs inside land claims you can't build in.",
   "handbook-dumptruck-title": "Driving the dump truck",
-  "handbook-dumptruck-text": "Right-click to climb in, sneak to climb out. W and S drive, A and D steer. Refuel by right-clicking the machine with coal, charcoal or coke. Sneak + right-click with an empty hand picks the machine up again (the fuel stays in it).\n\nThe bed holds 24 stacks. Park it next to a working excavator and it fills itself, or hold Ctrl and right-click the truck with a stack to throw it in by hand.\n\nStop the truck and press Jump to tip the bed: everything in it is dumped behind the truck.",
+  "handbook-dumptruck-text": "Right-click to climb in, sneak to climb out. W and S drive, A and D steer. Right-click the engine (the hood of the truck, the engine house at the back of the excavator) to open the engine bay: coal, charcoal or coke put in its fuel slot is fed into the tank as it empties. You can also refuel by right-clicking the machine with fuel in your hand. Sneak + right-click with an empty hand picks the machine up again (the fuel stays in it).\n\nThe bed holds 24 stacks. Park it next to a working excavator and it fills itself. Right-click the back of the truck to open the bed and take things out or put them in, or hold Ctrl and right-click the truck with a stack to throw it in quickly.\n\nStop the truck and press Jump to tip the bed: everything in it is dumped behind the truck.",
   "info-fuel": "Fuel: {0} / {1} s",
   "info-cargo": "Load: {0} / {1} stacks ({2} items)",
   "info-nodriver": "Empty. Right-click to climb in.",
@@ -34,5 +34,11 @@
   "help-mount": "Climb in",
   "help-refuel": "Refuel",
   "help-load": "Throw the stack in the bed",
-  "help-pickup": "Pick the machine up"
+  "help-pickup": "Pick the machine up",
+  "help-openengine": "Open the engine",
+  "help-opencargo": "Open the bed",
+  "dlg-engine-title": "Engine",
+  "dlg-fuelslot": "Fuel: coal, charcoal or coke",
+  "dlg-tank": "Tank: {0} / {1} s",
+  "dlg-cargo-title": "Load"
 }

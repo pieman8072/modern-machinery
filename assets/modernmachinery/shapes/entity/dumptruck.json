@@ -2051,6 +2051,56 @@
               }
             }
           ]
+        },
+        {
+          "name": "HoodBox",
+          "from": [
+            -39.0,
+            6.0,
+            -15.0
+          ],
+          "to": [
+            -26.0,
+            25.0,
+            15.0
+          ],
+          "faces": {},
+          "attachmentpoints": [
+            {
+              "code": "EngineAP",
+              "posX": "0.0",
+              "posY": "0.0",
+              "posZ": "0.0",
+              "rotationX": "0.0",
+              "rotationY": "0.0",
+              "rotationZ": "0.0"
+            }
+          ]
+        },
+        {
+          "name": "TailgateBox",
+          "from": [
+            30.0,
+            12.0,
+            -18.0
+          ],
+          "to": [
+            38.0,
+            32.0,
+            18.0
+          ],
+          "faces": {},
+          "attachmentpoints": [
+            {
+              "code": "CargoAP",
+              "posX": "0.0",
+              "posY": "0.0",
+              "posZ": "0.0",
+              "rotationX": "0.0",
+              "rotationY": "0.0",
+              "rotationZ": "0.0"
+            }
+          ]
         }
       ]
     }

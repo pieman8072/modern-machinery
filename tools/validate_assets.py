@@ -158,6 +158,9 @@ for path, data in jsons.items():
         for seat in (((data.get("behaviorConfigs") or {}).get("creaturecarrier") or {}).get("seats") or []):
             if seat.get("apName") not in aps:
                 errors.append(f"{r}: seat attachment point '{seat.get('apName')}' not in shape {shp} (has {sorted(aps)})")
+        for apc in (((data.get("behaviorConfigs") or {}).get("selectionboxes") or {}).get("selectionBoxes") or []):
+            if apc not in aps:
+                errors.append(f"{r}: selection box attachment point '{apc}' not in shape {shp} (has {sorted(aps)})")
         anims = {a["code"] for a in sh.get("animations", [])}
         for a in (data.get("client") or {}).get("animations", []):
             if a["animation"] not in anims:

@@ -21,10 +21,9 @@ namespace ModernMachinery
     ///
     /// Orientation: the machine moves towards (sin yaw, cos yaw); see CLAUDE.md.
     /// </summary>
-    public class EntityMachine : EntityBoat
+    public partial class EntityMachine : EntityBoat
     {
         public const string FuelKey = "mmFuel";
-        public const string CargoKey = "mmCargo";
 
         // ---- per-machine settings from the entity JSON attributes ----
         public string MachineType { get; private set; } = "machine";
@@ -47,7 +46,6 @@ namespace ModernMachinery
         public double StepProbe { get; private set; } = 2f;
         private double[] exhaust = { 0, 2, 0 };
 
-        private readonly List<ItemStack> cargo = new List<ItemStack>();
         private double serverFuel;
         private long lastActionMs = -100000;
         private long hopUntilMs;
@@ -74,8 +72,6 @@ namespace ModernMachinery
 
         /// <summary>Unlike a boat, a machine sinks.</summary>
         public override float MaterialDensity => 2500f;
-
-        public IReadOnlyList<ItemStack> Cargo => cargo;
 
         public float Fuel => WatchedAttributes.GetFloat(FuelKey);
 
@@ -110,12 +106,8 @@ namespace ModernMachinery
             }
 
             serverFuel = WatchedAttributes.GetFloat(FuelKey);
-            LoadCargo();
             capiM = api as ICoreClientAPI;
-            if (capiM != null)
-            {
-                WatchedAttributes.RegisterModifiedListener(CargoKey, () => { LoadCargo(); MarkShapeModified(); });
-            }
+            InitInventories();
         }
 
         // ------------------------------------------------------------------ driving (runs on the driving client)
@@ -161,6 +153,7 @@ namespace ModernMachinery
             IMountableSeat seat = DriverSeat();
             if (seatable != null) seatable.Controller = seat?.Passenger;
             EntityControls c = seat?.Controls;
+            TrackLocalDriver(seat);
 
             double targetF = 0, targetA = 0;
             if (c != null && HasFuel)
@@ -214,6 +207,29 @@ namespace ModernMachinery
             pos.Roll = 0f;
         }
 
+        private bool drivenHere;
+
+        /// <summary>
+        /// While this client drives, the game ignores (but keeps queueing) server positions for the machine in its
+        /// position interpolator. When the driver climbs out, the interpolator would replay that stale queue, so the
+        /// machine jumped back to where the driver got in and slid over. Reset it to where the machine really is.
+        /// </summary>
+        private void TrackLocalDriver(IMountableSeat seat)
+        {
+            if (capiM == null) return;
+            bool here = seat?.Passenger != null && seat.Passenger == capiM.World.Player?.Entity;
+            if (drivenHere && !here) ResetInterpolation();
+            drivenHere = here;
+        }
+
+        public void ResetInterpolation()
+        {
+            EntityBehaviorInterpolatePosition ip = GetBehavior<EntityBehaviorInterpolatePosition>();
+            if (ip == null) return;
+            EnumHandling handled = EnumHandling.PassThrough;
+            ip.OnReceivedServerPos(true, ref handled);
+        }
+
         /// <summary>Hop up a one-block ledge when driving into it (passive physics has no step height).</summary>
         private void TryStepUp(EntityPos pos)
         {
@@ -257,6 +273,10 @@ namespace ModernMachinery
             {
                 if (serverFuel < FuelCapacity) SetFuel(FuelCapacity, forceSync: true);
             }
+            else
+            {
+                TickFuelSlot(dt);
+            }
 
             IMountableSeat seat = DriverSeat();
             if (seat == null)
@@ -296,7 +316,7 @@ namespace ModernMachinery
                     {
                         Tell(player, "stoptotip", Lang.Get("modernmachinery:stoptotip"));
                     }
-                    else if (cargo.Count == 0)
+                    else if (CargoEmpty)
                     {
                         Tell(player, "bedempty", Lang.Get("modernmachinery:bedempty"));
                     }
@@ -472,91 +492,9 @@ namespace ModernMachinery
                 .FirstOrDefault();
         }
 
-        // ------------------------------------------------------------------ cargo (dump truck)
-
-        private int FreeSpaceFor()
-        {
-            return cargo.Count < CargoSlots ? 1 : cargo.Any(s => s.StackSize < s.Collectible.MaxStackSize) ? 1 : 0;
-        }
-
-        /// <summary>Moves as much of <paramref name="stack"/> as fits into the bed (server). Returns how many items went in.</summary>
-        public int AddToCargo(ItemStack stack)
-        {
-            if (stack == null || stack.StackSize <= 0 || CargoSlots <= 0) return 0;
-            int before = stack.StackSize;
-            foreach (ItemStack have in cargo)
-            {
-                if (stack.StackSize <= 0) break;
-                if (have.Collectible != stack.Collectible || !have.Equals(World, stack, GlobalConstants.IgnoredStackAttributes)) continue;
-                int move = Math.Min(stack.StackSize, have.Collectible.MaxStackSize - have.StackSize);
-                if (move <= 0) continue;
-                have.StackSize += move;
-                stack.StackSize -= move;
-            }
-            while (stack.StackSize > 0 && cargo.Count < CargoSlots)
-            {
-                ItemStack part = stack.Clone();
-                part.StackSize = Math.Min(Math.Max(1, stack.Collectible.MaxStackSize), stack.StackSize);
-                stack.StackSize -= part.StackSize;
-                cargo.Add(part);
-            }
-            int moved = before - stack.StackSize;
-            if (moved > 0) SaveCargo();
-            return moved;
-        }
-
-        /// <summary>Tips the bed: everything in it is dropped behind the truck (server).</summary>
-        public int Dump()
-        {
-            int items = 0;
-            Vec3d at = Local(-DumpDistance, 0.6, 0);
-            Vec3d back = Forward.Mul(-0.08);
-            foreach (ItemStack s in cargo)
-            {
-                items += s.StackSize;
-                var p = at.AddCopy((World.Rand.NextDouble() - 0.5) * 1.2, 0, (World.Rand.NextDouble() - 0.5) * 1.2);
-                World.SpawnItemEntity(s, p, new Vec3d(back.X, 0.05, back.Z));
-            }
-            cargo.Clear();
-            SaveCargo();
-            StartAnimation("tip");
-            World.RegisterCallback(_ => StopAnimation("tip"), 3000);
-            return items;
-        }
-
-        private void SpillCargo()
-        {
-            foreach (ItemStack s in cargo) World.SpawnItemEntity(s, Pos.XYZ.AddCopy(0, 1, 0));
-            cargo.Clear();
-            SaveCargo();
-        }
-
-        public void SaveCargo()
-        {
-            var tree = new TreeAttribute();
-            tree.SetInt("count", cargo.Count);
-            for (int i = 0; i < cargo.Count; i++) tree.SetItemstack("s" + i, cargo[i]);
-            WatchedAttributes[CargoKey] = tree;
-            WatchedAttributes.MarkPathDirty(CargoKey);
-        }
-
-        public void LoadCargo()
-        {
-            cargo.Clear();
-            if (!(WatchedAttributes[CargoKey] is ITreeAttribute tree)) return;
-            int n = tree.GetInt("count");
-            for (int i = 0; i < n; i++)
-            {
-                ItemStack s = tree.GetItemstack("s" + i);
-                if (s == null) continue;
-                s.ResolveBlockOrItem(World);
-                if (s.Collectible != null && s.StackSize > 0) cargo.Add(s);
-            }
-        }
-
         public override void OnTesselation(ref Shape entityShape, string shapePathForLogging)
         {
-            if (CargoSlots > 0 && cargo.Count == 0)
+            if (CargoSlots > 0 && CargoEmpty)
             {
                 entityShape = entityShape.Clone();
                 entityShape.RemoveElementByName("Load");
@@ -573,6 +511,23 @@ namespace ModernMachinery
                 IPlayer player = PlayerOf(byEntity);
                 bool server = World.Side == EnumAppSide.Server;
 
+                if (itemslot.Empty && byEntity.Controls.ShiftKey)
+                {
+                    if (server) TryPickUp(byEntity, player);
+                    return;
+                }
+                // Right-click on the hood / engine house opens the engine, on the back of the truck the bed.
+                string part = ClickedPart(byEntity);
+                if (part == EngineAP)
+                {
+                    OpenEngine(byEntity, player);
+                    return;
+                }
+                if (part == CargoAP && CargoSlots > 0)
+                {
+                    OpenCargo(byEntity, player);
+                    return;
+                }
                 if (!itemslot.Empty && FuelValue(itemslot.Itemstack) > 0)
                 {
                     if (server) Refuel(itemslot, player);
@@ -581,11 +536,6 @@ namespace ModernMachinery
                 if (!itemslot.Empty && CargoSlots > 0 && byEntity.Controls.CtrlKey)
                 {
                     if (server) LoadByHand(itemslot, player);
-                    return;
-                }
-                if (itemslot.Empty && byEntity.Controls.ShiftKey)
-                {
-                    if (server) TryPickUp(byEntity, player);
                     return;
                 }
             }
@@ -608,7 +558,7 @@ namespace ModernMachinery
 
         private void TryPickUp(EntityAgent byEntity, IPlayer player)
         {
-            if (AnyoneAboard() || cargo.Count > 0)
+            if (AnyoneAboard() || !CargoEmpty)
             {
                 Tell(player, "cantpickup", Lang.Get("modernmachinery:cantpickup"));
                 return;
@@ -617,6 +567,7 @@ namespace ModernMachinery
             if (item == null) return;
             var stack = new ItemStack(item);
             if (serverFuel > 0) stack.Attributes.SetFloat(FuelKey, (float)serverFuel);
+            GiveEngineContents(byEntity);
             if (!byEntity.TryGiveItemStack(stack)) World.SpawnItemEntity(stack, Pos.XYZ);
             World.Logger.Audit("{0} picked up 1x{1} at {2}.", byEntity.GetName(), Code, Pos.AsBlockPos);
             Die();
@@ -624,23 +575,35 @@ namespace ModernMachinery
 
         public override void OnEntityDespawn(EntityDespawnData despawn)
         {
-            if (World.Side == EnumAppSide.Server && despawn?.Reason == EnumDespawnReason.Death && cargo.Count > 0)
+            if (World.Side == EnumAppSide.Server && despawn?.Reason == EnumDespawnReason.Death)
             {
-                SpillCargo();
+                SpillInventories();
             }
             base.OnEntityDespawn(despawn);
         }
 
         public override WorldInteraction[] GetInteractionHelp(IClientWorldAccessor world, EntitySelection es, IClientPlayer player)
         {
-            var list = new List<WorldInteraction>(base.GetInteractionHelp(world, es, player) ?? Array.Empty<WorldInteraction>())
+            int index = (es?.SelectionBoxIndex ?? 0) - 1;
+            AttachmentPointAndPose[] boxes = GetBehavior<EntityBehaviorSelectionBoxes>()?.selectionBoxes;
+            string part = boxes != null && index >= 0 && index < boxes.Length ? boxes[index].AttachPoint?.Code : null;
+            var list = new List<WorldInteraction>();
+            if (part == EngineAP)
             {
-                new WorldInteraction { ActionLangCode = "modernmachinery:help-mount", MouseButton = EnumMouseButton.Right },
-                new WorldInteraction { ActionLangCode = "modernmachinery:help-refuel", MouseButton = EnumMouseButton.Right, Itemstacks = FuelStacks(world) },
-            };
-            if (CargoSlots > 0)
+                list.Add(new WorldInteraction { ActionLangCode = "modernmachinery:help-openengine", MouseButton = EnumMouseButton.Right });
+            }
+            else if (part == CargoAP && CargoSlots > 0)
             {
-                list.Add(new WorldInteraction { ActionLangCode = "modernmachinery:help-load", MouseButton = EnumMouseButton.Right, HotKeyCode = "ctrl" });
+                list.Add(new WorldInteraction { ActionLangCode = "modernmachinery:help-opencargo", MouseButton = EnumMouseButton.Right });
+            }
+            else
+            {
+                list.Add(new WorldInteraction { ActionLangCode = "modernmachinery:help-mount", MouseButton = EnumMouseButton.Right });
+                list.Add(new WorldInteraction { ActionLangCode = "modernmachinery:help-refuel", MouseButton = EnumMouseButton.Right, Itemstacks = FuelStacks(world) });
+                if (CargoSlots > 0)
+                {
+                    list.Add(new WorldInteraction { ActionLangCode = "modernmachinery:help-load", MouseButton = EnumMouseButton.Right, HotKeyCode = "ctrl" });
+                }
             }
             list.Add(new WorldInteraction { ActionLangCode = "modernmachinery:help-pickup", MouseButton = EnumMouseButton.Right, HotKeyCode = "shift" });
             return list.ToArray();
@@ -668,7 +631,7 @@ namespace ModernMachinery
             if (CargoSlots > 0)
             {
                 sb.AppendLine();
-                sb.Append(Lang.Get("modernmachinery:info-cargo", cargo.Count, CargoSlots, cargo.Sum(s => s.StackSize)));
+                sb.Append(Lang.Get("modernmachinery:info-cargo", Cargo.Count, CargoSlots, Cargo.Sum(s => s.StackSize)));
             }
             if (!AnyoneAboard())
             {

@@ -7,6 +7,7 @@ using System.Reflection;
 using Vintagestory.API.Common;
 using Vintagestory.API.Common.Entities;
 using Vintagestory.API.Config;
+using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
 using Vintagestory.GameContent;
@@ -214,7 +215,7 @@ namespace ModernMachinery
         }
 
         private BlockPos floor;
-        private EntityMachine excavator, truck;
+        private EntityMachine excavator, truck, oldTruck;
         private Block soil;
 
         private void SetUpWorld()
@@ -243,9 +244,15 @@ namespace ModernMachinery
 
             excavator = Spawn("excavator", floor.X + 0.5, floor.Y + 1, floor.Z + 0.5);
             truck = Spawn("dumptruck", floor.X + 5.5, floor.Y + 1, floor.Z + 0.5);
+            // a truck as saved by 1.0.x, with its load as a plain list of stacks (more than 8 blocks from the excavator)
+            var oldTree = new TreeAttribute();
+            oldTree.SetInt("count", 2);
+            oldTree.SetItemstack("s0", new ItemStack(soil, 20));
+            oldTree.SetItemstack("s1", new ItemStack(world.GetItem(new AssetLocation("game:charcoal")), 3));
+            oldTruck = Spawn("dumptruck", floor.X - 6.5, floor.Y + 1, floor.Z - 6.5, oldTree);
             Check("excavator spawned", excavator != null, "CreateEntity/SpawnEntity failed");
             Check("dump truck spawned", truck != null, "CreateEntity/SpawnEntity failed");
-            if (excavator == null || truck == null) { Finish(); return; }
+            if (excavator == null || truck == null || oldTruck == null) { Finish(); return; }
 
             // let them initialise and settle for a moment
             sapi.Event.RegisterCallback(_ =>
@@ -255,7 +262,7 @@ namespace ModernMachinery
             }, 1500);
         }
 
-        private EntityMachine Spawn(string code, double x, double y, double z)
+        private EntityMachine Spawn(string code, double x, double y, double z, TreeAttribute oldCargo = null)
         {
             EntityProperties type = sapi.World.GetEntityType(new AssetLocation(M, code));
             if (type == null) return null;
@@ -264,6 +271,7 @@ namespace ModernMachinery
             m.Pos.SetPos(x, y, z);
             m.Pos.Yaw = 0;
             m.PositionBeforeFalling.Set(x, y, z);
+            if (oldCargo != null) m.WatchedAttributes["mmCargo"] = oldCargo;
             sapi.World.SpawnEntity(m);
             return m;
         }
@@ -353,9 +361,50 @@ namespace ModernMachinery
             Check("looking at a machine shows its fuel", info.Contains("Fuel: 0 / 1800 s"), $"got '{info}'");
             Check("looking at a truck shows its load", truck.GetInfoText().Contains("Load: 0 / 24 stacks"), truck.GetInfoText());
 
+            // Inventories: engine bay on both, bed only on the truck.
+            Check("engine bay has one fuel slot on both machines",
+                excavator.EngineInv?.Count == 1 && truck.EngineInv?.Count == 1 && excavator.EngineInv[0] is ItemSlotMachineFuel,
+                $"excavator {excavator.EngineInv?.Count}, truck {truck.EngineInv?.Count}");
+            Check("only the truck has a bed inventory (24 slots)", excavator.CargoInv == null && truck.CargoInv?.Count == 24,
+                $"excavator {(excavator.CargoInv == null ? "none" : excavator.CargoInv.Count.ToString())}, truck {truck.CargoInv?.Count}");
+            Check("inventory ids are unique per machine",
+                excavator.EngineInv.InventoryID != truck.EngineInv.InventoryID && truck.EngineInv.InventoryID != truck.CargoInv.InventoryID,
+                $"{excavator.EngineInv.InventoryID} {truck.EngineInv.InventoryID} {truck.CargoInv.InventoryID}");
+            ItemSlotMachineFuel fuelSlot = (ItemSlotMachineFuel)excavator.EngineInv[0];
+            Check("the fuel slot takes charcoal", fuelSlot.CanHold(new DummySlot(new ItemStack(charcoal, 1))), "refused");
+            Check("the fuel slot refuses firewood", !fuelSlot.CanHold(new DummySlot(new ItemStack(world.GetItem(new AssetLocation("game:firewood")), 1))), "accepted");
+            Check("the fuel slot refuses soil", !fuelSlot.CanHold(new DummySlot(new ItemStack(soil, 1))), "accepted");
+            fuelSlot.Itemstack = new ItemStack(charcoal, 64);
+            fuelSlot.MarkDirty();
+            int fed = excavator.FeedFromFuelSlot();
+            Check("fuel in the engine bay is fed into the tank", fed > 0 && excavator.HasFuel && fuelSlot.StackSize == 64 - fed,
+                $"fed {fed}, tank {excavator.Fuel}, slot {fuelSlot.StackSize}");
+            Check("the tank is not overfilled from the slot", excavator.Fuel <= excavator.FuelCapacity && excavator.FeedFromFuelSlot() == 0,
+                $"tank {excavator.Fuel} / {excavator.FuelCapacity}");
+            Check("the engine bay contents are saved", excavator.WatchedAttributes[EntityMachine.EngineInvKey] != null, "no mmEngineInv attribute");
+
+            Check("selection boxes for the engine and the bed are configured",
+                SelBoxes("excavator").SequenceEqual(new[] { EntityMachine.EngineAP })
+                && SelBoxes("dumptruck").SequenceEqual(new[] { EntityMachine.EngineAP, EntityMachine.CargoAP }),
+                $"excavator [{string.Join(",", SelBoxes("excavator"))}], truck [{string.Join(",", SelBoxes("dumptruck"))}]");
+
+            // A truck saved by 1.0.x (load as a plain list) gets its load moved into the bed inventory.
+            EntityMachine old = oldTruck;
+            int migrated = old.Cargo.Sum(st => st.StackSize);
+            Check("a 1.0.x truck load is moved into the bed", migrated == 23 && !old.WatchedAttributes.HasAttribute("mmCargo"),
+                $"{migrated} items, old attribute {(old.WatchedAttributes.HasAttribute("mmCargo") ? "still there" : "gone")}");
+
             // Clean up.
+            old.Die(EnumDespawnReason.Removed);
             excavator.Die(EnumDespawnReason.Removed);
             truck.Die(EnumDespawnReason.Removed);
+        }
+
+        private string[] SelBoxes(string code)
+        {
+            EntityProperties type = sapi.World.GetEntityType(new AssetLocation(M, code));
+            JsonObject cfg = type?.Server?.BehaviorsAsJsonObj?.FirstOrDefault(b => b["code"].AsString() == "selectionboxes");
+            return cfg?["selectionBoxes"].AsArray<string>(new string[0]) ?? new string[0];
         }
 
         // ---------------- reporting ----------------

@@ -67,6 +67,12 @@
       "airDragFallingFactor": 0.5,
       "gravityFactor": 1.0
     },
+    "selectionboxes": {
+      "selectionBoxes": [
+        "EngineAP",
+        "CargoAP"
+      ]
+    },
     "creaturecarrier": {
       "seats": [
         {
@@ -101,6 +107,9 @@
         "code": "passivephysicsmultibox"
       },
       {
+        "code": "selectionboxes"
+      },
+      {
         "code": "interpolateposition"
       },
       {
@@ -115,6 +124,9 @@
       },
       {
         "code": "passivephysicsmultibox"
+      },
+      {
+        "code": "selectionboxes"
       },
       {
         "code": "creaturecarrier"

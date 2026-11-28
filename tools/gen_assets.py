@@ -130,6 +130,12 @@ def ap(code, x, y, z, ry=0.0):
             "rotationX": "0.0", "rotationY": str(float(ry)), "rotationZ": "0.0"}
 
 
+def hitbox(name, x1, y1, z1, x2, y2, z2, ap_code):
+    """Invisible element whose size is a clickable selection box (EntityBehaviorSelectionBoxes) for ap_code."""
+    return {"name": name, "from": [float(x1), float(y1), float(z1)], "to": [float(x2), float(y2), float(z2)],
+            "faces": {}, "attachmentpoints": [ap(ap_code, 0, 0, 0)]}
+
+
 def shape(elements, aps, animations=None):
     root = {
         "name": "origin",
@@ -183,6 +189,7 @@ excavator_elems = [
     box("Cylinder", -24, 16, 4, -10, 19, 8, "chrome"),
     box("LightL", -19, 30, -16, -18, 33, -12, "light"),
     arm,
+    hitbox("EngineBox", -1, 12, -19, 30, 27, 19, "EngineAP"),   # right-click the engine house: engine bay
 ]
 dig_anim = [{
     "name": "dig", "code": "dig", "quantityframes": 30, "onActivityStopped": "EaseOut", "onAnimationEnd": "Repeat",
@@ -233,6 +240,8 @@ truck_elems = [
     box("Exhaust", -12, 24, 13, -10, 40, 15, "steel"),
     box("TipRam", -8, 13, -2, -2, 15, 2, "chrome"),
     bed,
+    hitbox("HoodBox", -39, 6, -15, -26, 25, 15, "EngineAP"),     # right-click the hood: engine bay
+    hitbox("TailgateBox", 30, 12, -18, 38, 32, 18, "CargoAP"),   # right-click the back: the bed
 ]
 tip_anim = [{
     "name": "tip", "code": "tip", "quantityframes": 40, "onActivityStopped": "EaseOut", "onAnimationEnd": "Hold",
@@ -272,8 +281,8 @@ w("shapes/item/wheel.json", item_shape([
 MOUNT_ANIMS = {"idle": "sitflooridle", "ready": "sitflooridle", "forwards": "sitflooridle", "backwards": "sitflooridle"}
 
 
-def entity(code, attrs, hitbox, boxes, eye, anims):
-    beh_common = [{"code": "repulseagents"}, {"code": "passivephysicsmultibox"}]
+def entity(code, attrs, hitbox_size, boxes, eye, anims, selboxes):
+    beh_common = [{"code": "repulseagents"}, {"code": "passivephysicsmultibox"}, {"code": "selectionboxes"}]
     return {
         "code": code,
         "class": f"{MODID}.Machine",
@@ -288,10 +297,11 @@ def entity(code, attrs, hitbox, boxes, eye, anims):
             "rightClickPickup": False,
             "mountAnimations": MOUNT_ANIMS,
         },
-        "hitboxSize": hitbox,
+        "hitboxSize": hitbox_size,
         "behaviorConfigs": {
             "passivephysicsmultibox": {"collisionBoxes": boxes, "groundDragFactor": 1, "airDragFallingFactor": 0.5,
                                        "gravityFactor": 1.0},
+            "selectionboxes": {"selectionBoxes": selboxes},
             "creaturecarrier": {"seats": [{"apName": "DriverAP", "controllable": True, "bodyYawLimit": None,
                                            "eyeHeight": eye}]},
         },
@@ -342,12 +352,14 @@ w("entities/excavator.json", entity(
     "excavator", EXCAVATOR, {"x": 3.0, "y": 2.4, "z": 3.0},
     [{"x1": -1.25, "y1": 0, "z1": 0, "x2": 1.25, "y2": 1.6, "z2": 1.65},
      {"x1": -1.25, "y1": 0, "z1": -1.8, "x2": 1.25, "y2": 1.6, "z2": 0}],
-    1.15, [{"code": "dig", "animation": "dig", "animationSpeed": 1.5, "easeInSpeed": 6, "easeOutSpeed": 6}]))
+    1.15, [{"code": "dig", "animation": "dig", "animationSpeed": 1.5, "easeInSpeed": 6, "easeOutSpeed": 6}],
+    ["EngineAP"]))
 w("entities/dumptruck.json", entity(
     "dumptruck", DUMPTRUCK, {"x": 3.0, "y": 2.2, "z": 3.0},
     [{"x1": -1.05, "y1": 0, "z1": 0, "x2": 1.05, "y2": 1.5, "z2": 2.3},
      {"x1": -1.05, "y1": 0, "z1": -2.3, "x2": 1.05, "y2": 1.5, "z2": 0}],
-    1.1, [{"code": "tip", "animation": "tip", "animationSpeed": 1, "easeInSpeed": 3, "easeOutSpeed": 2}]))
+    1.1, [{"code": "tip", "animation": "tip", "animationSpeed": 1, "easeInSpeed": 3, "easeOutSpeed": 2}],
+    ["EngineAP", "CargoAP"]))
 
 
 # ---------------------------------------------------------------- items
@@ -427,7 +439,9 @@ w("recipes/grid/machinery.json", [
 
 # ---------------------------------------------------------------- lang
 CONTROLS = ("Right-click to climb in, sneak to climb out. W and S drive, A and D steer. "
-            "Refuel by right-clicking the machine with coal, charcoal or coke. "
+            "Right-click the engine (the hood of the truck, the engine house at the back of the excavator) to open the "
+            "engine bay: coal, charcoal or coke put in its fuel slot is fed into the tank as it empties. You can also "
+            "refuel by right-clicking the machine with fuel in your hand. "
             "Sneak + right-click with an empty hand picks the machine up again (the fuel stays in it).")
 LANG = {
     "item-excavator": "Excavator",
@@ -454,7 +468,8 @@ LANG = {
                                 "the excavator never digs inside land claims you can't build in."),
     "handbook-dumptruck-title": "Driving the dump truck",
     "handbook-dumptruck-text": (CONTROLS + "\n\nThe bed holds 24 stacks. Park it next to a working excavator and it fills "
-                                "itself, or hold Ctrl and right-click the truck with a stack to throw it in by hand.\n\n"
+                                "itself. Right-click the back of the truck to open the bed and take things out or put them in, "
+                                "or hold Ctrl and right-click the truck with a stack to throw it in quickly.\n\n"
                                 "Stop the truck and press Jump to tip the bed: everything in it is dumped behind the truck."),
     "info-fuel": "Fuel: {0} / {1} s",
     "info-cargo": "Load: {0} / {1} stacks ({2} items)",
@@ -474,6 +489,12 @@ LANG = {
     "help-refuel": "Refuel",
     "help-load": "Throw the stack in the bed",
     "help-pickup": "Pick the machine up",
+    "help-openengine": "Open the engine",
+    "help-opencargo": "Open the bed",
+    "dlg-engine-title": "Engine",
+    "dlg-fuelslot": "Fuel: coal, charcoal or coke",
+    "dlg-tank": "Tank: {0} / {1} s",
+    "dlg-cargo-title": "Load",
 }
 w("lang/en.json", LANG)
 
