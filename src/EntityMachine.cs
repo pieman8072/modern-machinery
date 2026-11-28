@@ -630,7 +630,7 @@ namespace ModernMachinery
         {
             if (fuelStacks != null) return fuelStacks;
             var list = new List<ItemStack>();
-            foreach (string code in new[] { "game:coal-black", "game:charcoal", "game:coke" })
+            foreach (string code in new[] { "game:ore-bituminouscoal", "game:ore-anthracite", "game:charcoal", "game:coke" })
             {
                 Item it = world.GetItem(new AssetLocation(code));
                 if (it != null) list.Add(new ItemStack(it));

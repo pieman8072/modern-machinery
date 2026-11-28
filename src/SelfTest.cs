@@ -86,9 +86,11 @@ namespace ModernMachinery
             CheckFuel("game:charcoal", true);
             CheckFuel("game:coke", true);
             CheckFuel("game:firewood", false);
-            ItemStack[] coal = world.SearchItems(new AssetLocation("game:coal-*"))?.Select(i => new ItemStack(i)).ToArray();
-            Check("black/brown coal is a fuel", coal != null && coal.Any(s => EntityMachine.FuelValue(s) > 0),
-                coal == null ? "no game:coal-* items" : string.Join(", ", coal.Select(s => s.Collectible.Code + "=" + EntityMachine.FuelValue(s))));
+            // Coal is the "ore-*coal" / "ore-lignite" / "ore-anthracite" items in vanilla.
+            CheckFuel("game:ore-bituminouscoal", true);
+            CheckFuel("game:ore-anthracite", true);
+            Item lignite = world.GetItem(new AssetLocation("game:ore-lignite"));
+            if (lignite != null) Add($"INFO lignite (brown coal) fuel value: {EntityMachine.FuelValue(new ItemStack(lignite))}, burns at {lignite.CombustibleProps?.BurnTemperature}");
 
             // What the bucket digs.
             CheckDiggable("game:soil-medium-none", true);
