@@ -12,7 +12,7 @@ Follows the project's `claude/mod-workflow.md`. Mod id `modernmachinery`, repo `
 - Fuel: `WatchedAttributes["mmFuel"]` (seconds), consumed on the server, read by the driving client to gate movement.
   Cargo: `WatchedAttributes["mmCargo"]` tree of item stacks. Picking a machine up stores `mmFuel` on the item.
 - Work action = the driver's **Jump** control, handled server-side in `OnGameTick` (seat controls are synced to the server).
-  Excavator `Dig(player, down=Sprint)`, truck `Dump()`. Dug drops go to the nearest truck within 8 blocks.
+  Excavator `Dig(player, levelOnly=Sprint)`: each press digs the highest layer with something diggable (ground+1 and ground, then -1..-digDepth), truck `Dump()`. Dug drops go to the nearest truck within 8 blocks.
 - `src/ItemMachine.cs` (`modernmachinery.MachineItem`): like vanilla `ItemBoat`, spawns `attributes.entityCode`.
 - `src/SelfTest.cs`: registries, fuel and dig rules, recipes, then a real excavator + truck on a stone pad at spawn:
   refuel, dig 6 soil, dirt lands in the truck, dig down, cargo save/load, 24-stack limit, tip, info text.

@@ -4,7 +4,7 @@ Drivable heavy machines for the late game: a tracked **excavator** that digs and
 
 ## The machines
 
-**Excavator.** Climb in and drive it like a tank: W and S go forwards and backwards, A and D spin it on the spot. Press **Jump** to dig: the bucket scoops up to 6 blocks of soil, gravel, sand, clay, snow or plants from the two blocks in front, at ground level and one block up. Hold **Sprint** while pressing Jump to dig one block *below* the ground instead, for trenches, ponds and basements. Stone is left alone (a server can allow it in the config).
+**Excavator.** Climb in and drive it like a tank: W and S go forwards and backwards, A and D spin it on the spot. Press **Jump** to dig: each scoop takes up to 6 blocks of soil, gravel, sand, clay, snow or plants from the two blocks in front. It clears anything sticking up above the ground first, then digs one layer deeper with every press, down to 3 blocks below the ground. Hold **Sprint (Ctrl)** while pressing Jump to only level the ground without digging holes. Stone is left alone (a server can allow it in the config).
 
 **Dump truck.** Faster, steers like a truck, and has a bed that holds 24 stacks. Park it within 8 blocks of a working excavator and the dirt goes straight into the bed. You can also hold **Ctrl** and right-click the truck with a stack to throw it in by hand. Stop and press **Jump** to tip the bed: the whole load is dumped behind the truck.
 

@@ -17,6 +17,7 @@
     "digReachMin": 2.2,
     "digReachMax": 3.4,
     "maxBlocksPerDig": 6,
+    "digDepth": 3,
     "actionCooldownMs": 900,
     "fuelCapacity": 1800,
     "idleFuelPerSecond": 0.15,

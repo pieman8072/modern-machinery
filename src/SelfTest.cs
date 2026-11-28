@@ -297,7 +297,7 @@ namespace ModernMachinery
             Check("firewood is refused", excavator.Refuel(wood, null) == 0 && wood.StackSize == 4, $"left {wood.StackSize}");
 
             // Dig the six soil blocks in front.
-            List<BlockPos> targets = excavator.DigTargets(false);
+            List<BlockPos> targets = excavator.DigTargets(0, 1);
             int soilInReach = targets.Count(p => ba.GetBlock(p).Id == soil.Id);
             Check("the bucket reaches the 6 soil blocks in front", soilInReach == 6,
                 $"{soilInReach} soil in {targets.Count} targets: {string.Join(" ", targets.Select(p => (p.X - floor.X) + "," + (p.Y - floor.Y) + "," + (p.Z - floor.Z)))}");
@@ -312,13 +312,19 @@ namespace ModernMachinery
             int inTruck = truck.Cargo.Sum(s => s.StackSize);
             Check("dug soil goes into the nearby dump truck", inTruck >= 6 && truck.Cargo.All(s => s.Collectible.Code.Path.StartsWith("soil")),
                 $"{inTruck} items: {string.Join(", ", truck.Cargo.Select(s => s.StackSize + "x" + s.Collectible.Code))}");
-            Check("nothing left to dig gives 0", excavator.Dig(null, false) == 0, "dug something on bare stone");
+            // Ctrl (Sprint) + Jump only levels: it never digs below the ground.
+            int level = excavator.Dig(null, true);
+            Check("Ctrl + Jump on flat ground digs nothing (no holes)", level == 0 && ba.GetBlock(floor.AddCopy(0, 0, 2)).Id == soil.Id,
+                $"dug {level}, block below now {ba.GetBlock(floor.AddCopy(0, 0, 2)).Code}");
 
-            // Digging down takes the block under the ground in front, never the stone pad.
-            int down = excavator.Dig(null, true);
-            Check("digging down takes the soil below ground level", down == 1 && ba.GetBlock(floor.AddCopy(0, 0, 2)).Id == 0,
+            // Pressing Jump again goes down a layer: it takes the soil below ground level, never the stone pad.
+            int down = excavator.Dig(null, false);
+            Check("the next scoop digs below ground level", down == 1 && ba.GetBlock(floor.AddCopy(0, 0, 2)).Id == 0,
                 $"dug {down}, block now {ba.GetBlock(floor.AddCopy(0, 0, 2)).Code}");
             Check("digging down leaves the stone", ba.GetBlock(floor.AddCopy(1, 0, 2)).Code.Path == "rock-granite", ba.GetBlock(floor.AddCopy(1, 0, 2)).Code.ToString());
+            Check("the scoop reaches 3 layers below ground", excavator.DigLayers(false).Count == 4 && excavator.DigLayers(true).Count == 1,
+                $"{excavator.DigLayers(false).Count} / {excavator.DigLayers(true).Count} layers");
+            Check("nothing left to dig gives 0", excavator.Dig(null, false) == 0, "dug something on bare stone");
 
             // Cargo survives being saved and loaded.
             int before = truck.Cargo.Sum(s => s.StackSize);

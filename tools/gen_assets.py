@@ -318,6 +318,7 @@ EXCAVATOR = {
     "canDig": True,
     "digReachMin": 2.2, "digReachMax": 3.4,  # blocks in front of the centre that the bucket reaches
     "maxBlocksPerDig": 6,
+    "digDepth": 3,             # layers below the ground the bucket reaches
     "actionCooldownMs": 900,
     "fuelCapacity": 1800, "idleFuelPerSecond": 0.15, "moveFuelPerSecond": 1.0, "fuelPerAction": 3,
     "stepProbe": 2.0,
@@ -443,10 +444,11 @@ LANG = {
     "itemdesc-track": "A steel-linked crawler track.",
     "itemdesc-wheel": "A big wheel with a leather tyre.",
     "handbook-excavator-title": "Driving the excavator",
-    "handbook-excavator-text": (CONTROLS + "\n\nPress Jump to dig with the bucket: it scoops up to 6 blocks of soil, gravel, "
-                                "sand, clay, snow or plants from the two blocks in front of the machine, at ground level and "
-                                "one block up. Hold Sprint while pressing Jump to dig one block below the ground instead, for "
-                                "trenches and basements.\n\nThe dirt goes straight into the nearest dump truck within 8 blocks. "
+    "handbook-excavator-text": (CONTROLS + "\n\nPress Jump to dig with the bucket. Each scoop takes up to 6 blocks of soil, gravel, "
+                                "sand, clay, snow or plants from the two blocks in front of the machine: first anything sticking up "
+                                "above the ground, then one layer deeper with every press, down to 3 blocks below the ground. "
+                                "Hold Sprint (Ctrl) while pressing Jump to only level the ground, without digging holes. "
+                                "(Sneak climbs out, so it can't be used for digging.)\n\nThe dirt goes straight into the nearest dump truck within 8 blocks. "
                                 "With no truck nearby it is dropped in front of the bucket. Every scoop uses a little fuel, and "
                                 "the excavator never digs inside land claims you can't build in."),
     "handbook-dumptruck-title": "Driving the dump truck",

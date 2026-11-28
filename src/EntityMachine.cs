@@ -37,6 +37,7 @@ namespace ModernMachinery
         public double DigReachMin { get; private set; } = 2.2;
         public double DigReachMax { get; private set; } = 3.4;
         public int MaxBlocksPerDig { get; private set; } = 6;
+        public int DigDepth { get; private set; } = 3;
         public double DumpDistance { get; private set; } = 3.0;
         public int ActionCooldownMs { get; private set; } = 1000;
         public float FuelCapacity { get; private set; } = 1800;
@@ -96,6 +97,7 @@ namespace ModernMachinery
                 DigReachMin = a["digReachMin"].AsDouble(DigReachMin);
                 DigReachMax = a["digReachMax"].AsDouble(DigReachMax);
                 MaxBlocksPerDig = a["maxBlocksPerDig"].AsInt(MaxBlocksPerDig);
+                DigDepth = a["digDepth"].AsInt(DigDepth);
                 DumpDistance = a["dumpDistance"].AsDouble(DumpDistance);
                 ActionCooldownMs = a["actionCooldownMs"].AsInt(ActionCooldownMs);
                 FuelCapacity = a["fuelCapacity"].AsFloat(FuelCapacity);
@@ -382,21 +384,20 @@ namespace ModernMachinery
             }
         }
 
-        /// <summary>The blocks the bucket reaches, nearest first.</summary>
-        public List<BlockPos> DigTargets(bool down)
+        /// <summary>The blocks the bucket reaches at the given heights (relative to the ground the machine stands on), nearest first.</summary>
+        public List<BlockPos> DigTargets(params int[] yOffsets)
         {
             var list = new List<BlockPos>();
             var seen = new HashSet<BlockPos>();
             int baseY = (int)Math.Floor(Pos.Y + 0.05);
-            int[] ys = down ? new[] { baseY - 1 } : new[] { baseY, baseY + 1 };
-            foreach (int y in ys)
+            foreach (int dy in yOffsets)
             {
                 for (double d = DigReachMin; d <= DigReachMax + 1e-6; d += 0.6)
                 {
                     foreach (double side in new[] { 0.0, -0.9, 0.9 })
                     {
                         Vec3d p = Local(d, 0, side);
-                        var bp = new BlockPos((int)Math.Floor(p.X), y, (int)Math.Floor(p.Z), Pos.Dimension);
+                        var bp = new BlockPos((int)Math.Floor(p.X), baseY + dy, (int)Math.Floor(p.Z), Pos.Dimension);
                         if (seen.Add(bp)) list.Add(bp);
                     }
                 }
@@ -404,29 +405,50 @@ namespace ModernMachinery
             return list;
         }
 
+        /// <summary>
+        /// The layers one scoop tries, top first: what sticks up above the ground (ground level and one up), then one
+        /// layer at a time below the ground down to <see cref="DigDepth"/>. Each scoop takes the highest layer that has
+        /// something diggable, so pressing Jump again and again digs a pit. <paramref name="levelOnly"/> = only above
+        /// the ground (for levelling hills without making holes).
+        /// </summary>
+        public List<int[]> DigLayers(bool levelOnly)
+        {
+            var layers = new List<int[]> { new[] { 0, 1 } };
+            if (!levelOnly)
+            {
+                for (int dy = -1; dy >= -DigDepth; dy--) layers.Add(new[] { dy });
+            }
+            return layers;
+        }
+
         /// <summary>Digs with the bucket. Returns how many blocks were dug.</summary>
-        public int Dig(IPlayer player, bool down)
+        public int Dig(IPlayer player, bool levelOnly)
         {
             IBlockAccessor ba = World.BlockAccessor;
             var drops = new List<ItemStack>();
             int dug = 0;
-            foreach (BlockPos bp in DigTargets(down))
+            int dugAt = 0;
+            foreach (int[] layer in DigLayers(levelOnly))
             {
-                if (dug >= MaxBlocksPerDig) break;
-                Block b = ba.GetBlock(bp);
-                if (!IsDiggable(b)) continue;
-                if (player != null && !World.Claims.TryAccess(player, bp, EnumBlockAccessFlags.BuildOrBreak)) continue;
-                ItemStack[] d = b.GetDrops(World, bp, player);
-                if (d != null) drops.AddRange(d.Where(s => s != null && s.StackSize > 0));
-                ba.BreakBlock(bp, player, 0f);
-                dug++;
+                foreach (BlockPos bp in DigTargets(layer))
+                {
+                    if (dug >= MaxBlocksPerDig) break;
+                    Block b = ba.GetBlock(bp);
+                    if (!IsDiggable(b)) continue;
+                    if (player != null && !World.Claims.TryAccess(player, bp, EnumBlockAccessFlags.BuildOrBreak)) continue;
+                    ItemStack[] d = b.GetDrops(World, bp, player);
+                    if (d != null) drops.AddRange(d.Where(s => s != null && s.StackSize > 0));
+                    ba.BreakBlock(bp, player, 0f);
+                    dug++;
+                }
+                if (dug > 0) { dugAt = layer[0]; break; }
             }
             if (dug == 0) return 0;
 
             if (ModernMachineryModSystem.Config.RequireFuel) SetFuel(serverFuel - FuelPerAction, forceSync: true);
             StartAnimation("dig");
             wasWorking = true;
-            Deliver(drops, Local((DigReachMin + DigReachMax) / 2, down ? 0.2 : 1.2, 0));
+            Deliver(drops, Local((DigReachMin + DigReachMax) / 2, dugAt + 1.2, 0));
             return dug;
         }
 
