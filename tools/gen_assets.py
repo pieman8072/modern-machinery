@@ -351,10 +351,11 @@ w("entities/dumptruck.json", entity(
 
 
 # ---------------------------------------------------------------- items
-def transforms(scale_gui, scale_ground, scale_hand):
+def transforms(scale_gui, scale_ground, scale_hand, gui_shift=(0, 0)):
     return {
-        "guiTransform": {"rotate": False, "translation": {"x": 0, "y": 0, "z": 0},
-                         "rotation": {"x": -22, "y": -135, "z": 0}, "origin": {"x": 0.5, "y": 0.6, "z": 0.5},
+        # Inventory icons are drawn upside down without the z half-turn (vanilla boat.json does the same).
+        "guiTransform": {"rotate": False, "translation": {"x": gui_shift[0], "y": gui_shift[1], "z": 0},
+                         "rotation": {"x": -32, "y": -35, "z": -180}, "origin": {"x": 0.5, "y": 0.0, "z": 0.5},
                          "scale": scale_gui},
         "groundTransform": {"translation": {"x": 0, "y": 0, "z": 0}, "rotation": {"x": 0, "y": 0, "z": 0},
                             "origin": {"x": 0.5, "y": 0, "z": 0.5}, "scale": scale_ground},
@@ -376,7 +377,7 @@ def machine_item(code):
         },
         "shape": {"base": f"{MODID}:entity/{code}"},
         "creativeinventory": {"general": ["*"], "items": ["*"]},
-        **transforms(0.42, 0.9, 0.2),
+        **transforms(0.5, 0.9, 0.2, (3, 6)),
     }
 
 
@@ -386,7 +387,7 @@ def part_item(code):
         "maxstacksize": 8,
         "shape": {"base": f"{MODID}:item/{code}"},
         "creativeinventory": {"general": ["*"], "items": ["*"]},
-        **transforms(1.6, 1.6, 0.6),
+        **transforms(1.6, 1.6, 0.6, (0, 2)),
     }
 
 

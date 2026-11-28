@@ -5,6 +5,7 @@ All notable changes to Modern Machinery are listed here.
 ## [1.0.1] - 2026-11-28
 ### Fixed
 - **The excavator keeps digging.** Before, Jump only dug at ground level, so on flat ground the first scoop cleared it and later presses did nothing. Now every press digs one layer deeper once the surface is clear, down to 3 blocks below the ground.
+- **Inventory icons are the right way up.** The machine and part icons were drawn upside down.
 ### Changed
 - **Digging down no longer needs a key held.** Sprint (Ctrl) + Jump now means "only level the ground": it clears hills without digging holes. (Sneak is the game's climb-out key, so it can't be used for digging.)
 

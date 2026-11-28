@@ -1,6 +1,6 @@
 # Edit and push this file to (re)run decompile.yml (sessions can't dispatch workflows).
 # Line 1 after comments: branch suffix. Line 2: type-file regex. Line 3: asset path regex. Line 4 (optional): content regex.
-3
-(EntityBehaviorInterpolatePosition|/IBlockAccessor\.cs|/IWorldAccessor\.cs|/Block\.cs|SimpleParticleProperties|EntityPosExtensions|Packet_EntityPosition|ClientSystemEntities|ServerSystemEntitySimulation|ServerSystemEntityPhysics|SystemEntityPhysics)
-(entities/nonliving/boat-sailed)
-(IRemotePhysics|OnReceivedClientPos|MountedOn\.MountSupplier|IsBeingControlled)
+4
+(EntityBehaviorAttachable|EntityBehaviorHarvestable|GuiDialogCreatureContents|GuiDialogGeneric\.cs|/InventoryBase\.cs|/InventoryGeneric\.cs|/IPlayerInventoryManager\.cs|/GuiDialog\.cs|GuiElementItemSlotGrid\.cs|GuiComposerHelpers|/ElementBounds\.cs|/ElementStdBounds\.cs|ItemSlotFuel|ItemSlotSurvival|DummyInventory|InventoryBasePlayer|GuiDialogBlockEntityInventory|ClientSystemEntities)
+(entities/nonliving/boat-sailed|entities/land/elk)
+(new GuiDialogCreatureContents|OpenInventory\(|InventoryNetworkUtil)
