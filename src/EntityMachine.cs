@@ -625,8 +625,14 @@ namespace ModernMachinery
 
         public override string GetInfoText()
         {
-            var sb = new StringBuilder(base.GetInfoText());
-            sb.AppendLine();
+            return base.GetInfoText() + "\n" + MachineInfoText();
+        }
+
+        /// <summary>Our lines of the look-at text (fuel, load, empty seat). Separate so the server self-test can check it:
+        /// the base GetInfoText includes the selection-box behaviour, which only works on a client.</summary>
+        public string MachineInfoText()
+        {
+            var sb = new StringBuilder();
             sb.Append(Lang.Get("modernmachinery:info-fuel", (int)Math.Ceiling(Fuel), (int)FuelCapacity));
             if (CargoSlots > 0)
             {

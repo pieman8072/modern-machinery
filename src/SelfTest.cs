@@ -357,9 +357,9 @@ namespace ModernMachinery
             // No fuel, no work.
             excavator.SetFuel(0, forceSync: true);
             Check("an empty tank reads as no fuel", !excavator.HasFuel, $"fuel {excavator.Fuel}");
-            string info = excavator.GetInfoText();
+            string info = excavator.MachineInfoText();
             Check("looking at a machine shows its fuel", info.Contains("Fuel: 0 / 1800 s"), $"got '{info}'");
-            Check("looking at a truck shows its load", truck.GetInfoText().Contains("Load: 0 / 24 stacks"), truck.GetInfoText());
+            Check("looking at a truck shows its load", truck.MachineInfoText().Contains("Load: 0 / 24 stacks"), truck.MachineInfoText());
 
             // Inventories: engine bay on both, bed only on the truck.
             Check("engine bay has one fuel slot on both machines",
