@@ -1,0 +1,68 @@
+name: Decompile game (reference only)
+
+# Decompiles the game's own assemblies (never another mod's) and pushes the matching C# types, the full
+# type index and matching vanilla asset JSON to a throwaway branch ci-decompile-<n>, for reading game
+# internals from a session. Runs when .github/decompile-request.txt changes on main (sessions can't
+# dispatch workflows) or manually. Ask the user to delete the branch on GitHub afterwards.
+on:
+  push:
+    branches: [main]
+    paths: [".github/decompile-request.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - name: Read request
+        run: |
+          grep -v '^#' .github/decompile-request.txt | sed '/^\s*$/d' > req.txt
+          echo "SUFFIX=$(sed -n 1p req.txt)" >> "$GITHUB_ENV"
+          echo "TYPE_RE=$(sed -n 2p req.txt)" >> "$GITHUB_ENV"
+          echo "ASSET_RE=$(sed -n 3p req.txt)" >> "$GITHUB_ENV"
+      - name: Download client
+        run: |
+          curl -fsSL https://api.vintagestory.at/stable.json -o stable.json
+          V=$(jq -r 'keys_unsorted[0]' stable.json)
+          URL=$(jq -r --arg v "$V" '.[$v].linux.urls.cdn // empty' stable.json)
+          [ -z "$URL" ] && URL="https://cdn.vintagestory.at/gamefiles/stable/vs_client_linux-x64_${V}.tar.gz"
+          echo "VS_VERSION=$V" >> "$GITHUB_ENV"
+          mkdir vs && curl -fSL --retry 3 "$URL" | tar -xz -C vs
+          G=$(dirname "$(find vs -name VintagestoryAPI.dll | head -n1)")
+          echo "G=$GITHUB_WORKSPACE/$G" >> "$GITHUB_ENV"
+      - name: Decompile
+        env:
+          DOTNET_ROLL_FORWARD: Major
+        run: |
+          dotnet tool install -g ilspycmd
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          mkdir -p full out/src out/assets
+          for a in VintagestoryAPI.dll Mods/VSEssentials.dll Mods/VSSurvivalMod.dll VintagestoryLib.dll; do
+            n=$(basename "$a" .dll)
+            ilspycmd -p -o "full/$n" -r "$G" -r "$G/Lib" -r "$G/Mods" "$G/$a" || echo "::warning::decompile of $a had errors"
+          done
+          (cd full && find . -name '*.cs' | sort) > out/type-index.txt
+          (cd full && find . -name '*.cs' | grep -E "$TYPE_RE" | while read -r f; do mkdir -p "../out/src/$(dirname "$f")"; cp "$f" "../out/src/$f"; done)
+          (cd "$G/assets" && find . -type f \( -name '*.json' -o -name '*.json5' \) | grep -iE "$ASSET_RE" | while read -r f; do mkdir -p "$GITHUB_WORKSPACE/out/assets/$(dirname "$f")"; cp "$f" "$GITHUB_WORKSPACE/out/assets/$f"; done)
+          (cd "$G/assets" && find . -type f | sort) > out/asset-index.txt
+          ls "$G/Lib" > out/lib-files.txt
+          echo "$VS_VERSION" > out/game-version.txt
+          du -sh out/*
+      - name: Push to branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          BR="ci-decompile-$SUFFIX"
+          git init -q && git checkout -q -b "$BR" && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Decompiled Vintage Story $VS_VERSION (reference only)"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BR"
