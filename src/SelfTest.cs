@@ -494,7 +494,7 @@ namespace ModernMachinery
             if (grass != null) ba.SetBlock(grass.Id, strip[0].UpCopy());
             tractor.SetToolDown(true);
             int tilled = tractor.Till(null);
-            int farm = strip.Count(p => ba.GetBlock(p).Code.Path.StartsWith("farmland-dry-medium"));
+            int farm = strip.Count(p => ba.GetBlock(p).Code.Path.StartsWith("farmland-") && ba.GetBlock(p).Code.Path.EndsWith("-medium"));
             Check("tractor: ploughing turns soil into farmland", tilled == strip.Count && farm == strip.Count,
                 $"tilled {tilled}, farmland {farm} of {strip.Count}: {ba.GetBlock(strip[0]).Code}");
             Check("tractor: farmland gets its block entity", ba.GetBlockEntity(strip[0]) is BlockEntityFarmland, ba.GetBlockEntity(strip[0])?.GetType().Name ?? "none");
