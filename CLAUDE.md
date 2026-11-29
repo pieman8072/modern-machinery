@@ -41,6 +41,14 @@ Follows the project's `claude/mod-workflow.md`. Mod id `modernmachinery`, repo `
   `ci-decompile-5` has ItemHoe, BlockCrop, farmland; `ci-decompile-1` has EntityBoat, seats, mounts, passive physics, Entity; `-3` mount position sync and
   interpolation; `-4` entity inventories, dialogs, InventoryBase/Generic. Line 4 of the request = content regex.
 
+## Rules learnt from the 1.2.1 bug review
+- Work areas use `GroundY` = floor(Pos.Y + 0.5) (the row above the ground). Flooring Pos.Y put everything a row low on
+  farmland (15/16), paths and slabs.
+- `AreaTargets` samples evenly including both ends; a fixed step left one side short.
+- Never break blocks with an `IBlockEntityContainer` block entity (`IsDiggableAt`): machines break with drop multiplier 0.
+- Crane: refuse `BlockMultiblock`, block entities, mantle, liquids; never place into an entity (`GetIntersectingEntities`).
+- Per-instance particle properties (the async particle thread ticks all machines). Static caches reset in `Dispose`.
+
 ## Orientation (check in game first if a machine drives backwards)
 - Movement direction = `(sin yaw, cos yaw)` (same as vanilla boat motion = -viewVector * ForwardSpeed).
 - Model front is **-X** in shape space (vanilla raft: FrontSeatAP at lower X). Collision boxes are given at yaw 0,

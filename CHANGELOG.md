@@ -2,7 +2,18 @@
 
 All notable changes to Modern Machinery are listed here.
 
-## [1.2.0] - 2026-11-29
+## [1.2.1] - 2026-11-29
+### Fixed
+- **The tractor works from farmland.** Standing on farmland (or a slab or path) it reached one row too low, so it couldn't harvest the crops it was driving through or plough next to them. The same fix applies to every machine's digging and to climbing steps from farmland.
+- **The loader's bucket is as wide on the right as on the left.** It missed a column of blocks on one side.
+- **Machines no longer dig up piles and containers.** Blocks that hold things (items placed on the ground, baskets and the like) are left alone instead of being broken with their contents lost.
+- **The crane won't drop a block onto a player, an animal or a machine,** and won't lift one part of a multi-block structure.
+- **A crane destroyed with a block on its hook drops that block** as a normal item. A crane can't be picked up while it is holding a block.
+- **No duplicate machines** when a machine is picked up by two clicks at the same moment.
+- **Exhaust smoke comes out of the right machine** when several are running at once.
+- The engine and bed screens and the server now agree on how far away you can use them (8 blocks).
+
+ - 2026-11-29
 ### Added
 - **Bulldozer.** A tracked dozer. Press Jump to lower the blade, then drive forwards to scrape soil, gravel, sand, snow and plants out of the way and flatten hills. Hold Sprint while pushing to cut one layer below the ground.
 - **Front loader.** A wheeled loader with a 6-stack bucket. Jump scoops up dropped items and loose blocks in front of it; Sprint + Jump empties the bucket into a nearby dump truck, or onto the ground. Right-click the bucket to see what's in it.

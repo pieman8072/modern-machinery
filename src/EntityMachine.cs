@@ -56,7 +56,8 @@ namespace ModernMachinery
         private bool wasWorking;
         private ICoreClientAPI capiM;
 
-        private static readonly SimpleParticleProperties Smoke = new SimpleParticleProperties
+        // One per machine: the async particle thread ticks every machine, so a shared instance mixed up their positions.
+        private readonly SimpleParticleProperties Smoke = new SimpleParticleProperties
         {
             MinQuantity = 1,
             AddQuantity = 1,
@@ -136,6 +137,13 @@ namespace ModernMachinery
             IMountableSeat[] seats = GetBehavior<EntityBehaviorSeatable>()?.Seats;
             return seats != null && seats.Any(s => s.Passenger != null);
         }
+
+        /// <summary>
+        /// The block row just above the ground the machine stands on. Rounded, not floored: on farmland, paths or slabs
+        /// the machine's feet are inside the top block's row (e.g. y = k + 0.9375 on farmland at k), and flooring put
+        /// every work area one row too low (the tractor couldn't harvest or plough from farmland).
+        /// </summary>
+        public int GroundY => (int)Math.Floor(Pos.Y + 0.5);
 
         /// <summary>Forward direction on the ground: the way the machine drives.</summary>
         public Vec3d Forward => new Vec3d(Math.Sin(Pos.Yaw), 0, Math.Cos(Pos.Yaw));
@@ -243,7 +251,7 @@ namespace ModernMachinery
             if (!OnGround || !CollidedHorizontally) return;
             double dir = Math.Sign(ForwardSpeed);
             IBlockAccessor ba = World.BlockAccessor;
-            int y = (int)Math.Floor(pos.Y + 0.05);
+            int y = GroundY;
             bool ledge = false;
             foreach (double side in new[] { -0.8, 0, 0.8 })
             {
@@ -429,12 +437,22 @@ namespace ModernMachinery
             }
         }
 
+        /// <summary>
+        /// Diggable and safe to break: never a block holding an inventory (ground storage piles, baskets and the like),
+        /// whose contents would be lost because machines break blocks without the normal drops.
+        /// </summary>
+        public static bool IsDiggableAt(IBlockAccessor ba, BlockPos bp, Block b)
+        {
+            if (!IsDiggable(b)) return false;
+            return !(ba.GetBlockEntity(bp) is IBlockEntityContainer);
+        }
+
         /// <summary>The blocks the bucket reaches at the given heights (relative to the ground the machine stands on), nearest first.</summary>
         public List<BlockPos> DigTargets(params int[] yOffsets)
         {
             var list = new List<BlockPos>();
             var seen = new HashSet<BlockPos>();
-            int baseY = (int)Math.Floor(Pos.Y + 0.05);
+            int baseY = GroundY;
             foreach (int dy in yOffsets)
             {
                 for (double d = DigReachMin; d <= DigReachMax + 1e-6; d += 0.6)
@@ -479,7 +497,7 @@ namespace ModernMachinery
                 {
                     if (dug >= MaxBlocksPerDig) break;
                     Block b = ba.GetBlock(bp);
-                    if (!IsDiggable(b)) continue;
+                    if (!IsDiggableAt(ba, bp, b)) continue;
                     if (player != null && !World.Claims.TryAccess(player, bp, EnumBlockAccessFlags.BuildOrBreak)) continue;
                     ItemStack[] d = b.GetDrops(World, bp, player);
                     if (d != null) drops.AddRange(d.Where(s => s != null && s.StackSize > 0));
@@ -588,7 +606,8 @@ namespace ModernMachinery
 
         private void TryPickUp(EntityAgent byEntity, IPlayer player)
         {
-            if (AnyoneAboard() || !CargoEmpty)
+            if (!Alive) return;   // two clicks in one tick must not give two machines
+            if (AnyoneAboard() || !CargoEmpty || HookBlock != null)
             {
                 Tell(player, "cantpickup", Lang.Get("modernmachinery:cantpickup"));
                 return;
@@ -598,12 +617,6 @@ namespace ModernMachinery
             var stack = new ItemStack(item);
             if (serverFuel > 0) stack.Attributes.SetFloat(FuelKey, (float)serverFuel);
             GiveEngineContents(byEntity);
-            if (HookBlock != null)
-            {
-                var hooked = new ItemStack(HookBlock);
-                SetHook(null);
-                if (!byEntity.TryGiveItemStack(hooked)) World.SpawnItemEntity(hooked, Pos.XYZ.AddCopy(0, 1, 0));
-            }
             if (!byEntity.TryGiveItemStack(stack)) World.SpawnItemEntity(stack, Pos.XYZ);
             World.Logger.Audit("{0} picked up 1x{1} at {2}.", byEntity.GetName(), Code, Pos.AsBlockPos);
             Die();
@@ -647,6 +660,12 @@ namespace ModernMachinery
         }
 
         private static ItemStack[] fuelStacks;
+
+        /// <summary>Forget world-specific caches (called when the mod unloads, e.g. leaving a world).</summary>
+        public static void ClearCaches()
+        {
+            fuelStacks = null;
+        }
 
         private static ItemStack[] FuelStacks(IWorldAccessor world)
         {

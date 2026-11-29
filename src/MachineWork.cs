@@ -96,14 +96,19 @@ namespace ModernMachinery
         {
             var list = new List<BlockPos>();
             var seen = new HashSet<BlockPos>();
-            int baseY = (int)Math.Floor(Pos.Y + 0.05);
-            double fStep = Math.Max(0.3, Math.Min(0.5, Math.Abs(fwdMax - fwdMin)));
+            int baseY = GroundY;
+            // Evenly spaced sample points that include both ends (a fixed step used to stop short of one side).
+            int nf = Math.Max(1, (int)Math.Ceiling(Math.Abs(fwdMax - fwdMin) / 0.5));
+            int ns = Math.Max(1, (int)Math.Ceiling(2 * halfWidth / 0.5));
             foreach (int dy in yOffsets)
             {
-                for (double f = fwdMin; f <= fwdMax + 1e-6; f += fStep)
+                for (int i = 0; i <= nf; i++)
                 {
-                    for (double side = -halfWidth; side <= halfWidth + 1e-6; side += Math.Max(0.5, halfWidth / 2))
+                    double f = fwdMin + (fwdMax - fwdMin) * i / nf;
+                    // centre line first, then outwards, so the work starts in the middle
+                    foreach (int j in Enumerable.Range(0, ns + 1).OrderBy(k => Math.Abs(k - ns / 2.0)))
                     {
+                        double side = -halfWidth + 2 * halfWidth * j / ns;
                         Vec3d p = Local(f, 0, side);
                         var bp = new BlockPos((int)Math.Floor(p.X), baseY + dy, (int)Math.Floor(p.Z), Pos.Dimension);
                         if (seen.Add(bp)) list.Add(bp);
@@ -136,7 +141,7 @@ namespace ModernMachinery
             {
                 if (n >= MaxBlocksPerCut) break;
                 Block b = ba.GetBlock(bp);
-                if (!IsDiggable(b) || !MayBreak(player, bp)) continue;
+                if (!IsDiggableAt(ba, bp, b) || !MayBreak(player, bp)) continue;
                 ItemStack[] d = b.GetDrops(World, bp, player);
                 if (d != null) drops.AddRange(d.Where(s => s != null && s.StackSize > 0));
                 ba.BreakBlock(bp, player, 0f);
@@ -250,7 +255,7 @@ namespace ModernMachinery
             {
                 if (blocks >= MaxBlocksPerDig || FreeSpaceFor() == 0) break;
                 Block b = ba.GetBlock(bp);
-                if (!IsDiggable(b) || !MayBreak(player, bp)) continue;
+                if (!IsDiggableAt(ba, bp, b) || !MayBreak(player, bp)) continue;
                 ItemStack[] d = b.GetDrops(World, bp, player);
                 ba.BreakBlock(bp, player, 0f);
                 blocks++;
@@ -361,6 +366,7 @@ namespace ModernMachinery
         {
             if (b == null || b.Id == 0 || b.IsLiquid()) return false;
             if (b.BlockMaterial == EnumBlockMaterial.Mantle) return false;          // bedrock
+            if (b is BlockMultiblock) return false;                                 // one part of a bigger block
             if (world.BlockAccessor.GetBlockEntity(bp) != null) return false;      // chests, doors, machines...
             return true;
         }
@@ -388,17 +394,30 @@ namespace ModernMachinery
             Block there = ba.GetBlock(bp);
             if (there.Id != 0 && there.Replaceable < 6000) return false;
             if (!MayBreak(player, bp)) return false;
+            if (EntityInTheWay(bp, hook)) return false;
             ba.SetBlock(hook.BlockId, bp);
             ba.TriggerNeighbourBlockUpdate(bp);
             SetHook(null);
             return true;
         }
 
+        /// <summary>A creature, player or machine where the block would go (it would be trapped inside it).</summary>
+        public bool EntityInTheWay(BlockPos bp, Block block)
+        {
+            Cuboidf[] boxes = block.GetCollisionBoxes(World.BlockAccessor, bp);
+            if (boxes == null || boxes.Length == 0) return false;   // nothing solid: plants and the like
+            Entity[] hit = World.GetIntersectingEntities(bp, boxes, e => !(e is EntityItem) && e.Alive);
+            return hit != null && hit.Length > 0;
+        }
+
+        /// <summary>The machine was destroyed with a block on the hook: drop it as the item you'd get by picking it.</summary>
         private void DropHook(Vec3d at)
         {
             Block hook = HookBlock;
             if (hook == null) return;
-            World.SpawnItemEntity(new ItemStack(hook), at);
+            ItemStack stack = null;
+            try { stack = hook.OnPickBlock(World, Pos.AsBlockPos); } catch (Exception) { }
+            World.SpawnItemEntity(stack ?? new ItemStack(hook), at);
             SetHook(null);
         }
 

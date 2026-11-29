@@ -46,6 +46,7 @@ namespace ModernMachinery
         public override void Dispose()
         {
             Config = new ModConfig();
+            EntityMachine.ClearCaches();
             base.Dispose();
         }
     }

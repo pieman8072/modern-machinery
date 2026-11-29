@@ -405,7 +405,7 @@ namespace ModernMachinery
             Guard("tractor tests", () => TractorTests(world, ba));
 
             // Clean up.
-            foreach (var m in new[] { dozer, loader, crane, tractor }) m.Die(EnumDespawnReason.Removed);
+            foreach (var m in new[] { dozer, loader, crane, tractor }) if (m.Alive) m.Die(EnumDespawnReason.Removed);
             old.Die(EnumDespawnReason.Removed);
             excavator.Die(EnumDespawnReason.Removed);
             truck.Die(EnumDespawnReason.Removed);
@@ -440,6 +440,9 @@ namespace ModernMachinery
             Check("loader: a 6-stack bucket, not a truck", loader.Work == "loader" && loader.CargoInv?.Count == 6 && !loader.AcceptsLoads,
                 $"work {loader.Work}, bucket {loader.CargoInv?.Count}, acceptsLoads {loader.AcceptsLoads}");
             Check("only the dump truck takes loads", truck.AcceptsLoads && !excavator.AcceptsLoads && !dozer.AcceptsLoads, "");
+            var columns = loader.AreaTargets(2, 2, 0.9, 0).Select(p => p.X).Distinct().OrderBy(x => x).ToList();
+            Check("loader: the bucket covers the same width left and right", columns.Count == 3 && columns[2] - columns[0] == 2,
+                string.Join(",", columns.Select(x => x - floor.X)));
             Entity dropped = world.SpawnItemEntity(new ItemStack(soil, 10), loader.BucketPoint);
             List<BlockPos> front = loader.AreaTargets(loader.DigReachMin, loader.DigReachMax, 0.9, 0);
             foreach (BlockPos p in front.Take(2)) ba.SetBlock(soil.Id, p);
@@ -470,22 +473,52 @@ namespace ModernMachinery
             Check("crane: sets the block down", crane.CranePlace(to, null) && ba.GetBlock(to).Id == granite.Id && crane.HookBlock == null,
                 $"block there {ba.GetBlock(to).Code}, hook {crane.HookBlock?.Code}");
             Check("crane: reach is limited", !crane.CranePick(floor.AddCopy(-7, 1, 30), null), "lifted a far block");
+            BlockPos from2 = floor.AddCopy(-10, 1, -2);
+            ba.SetBlock(granite.Id, from2);
+            crane.CranePick(from2, null);
+            var underTruck = new BlockPos((int)Math.Floor(oldTruck.Pos.X), oldTruck.GroundY, (int)Math.Floor(oldTruck.Pos.Z), oldTruck.Pos.Dimension);
+            Check("crane: won't set a block down inside a machine or creature", crane.HookBlock != null && !crane.CranePlace(underTruck, null)
+                && ba.GetBlock(underTruck).Id == 0, $"hook {crane.HookBlock?.Code}, block there {ba.GetBlock(underTruck).Code}");
+            BlockPos parked = floor.AddCopy(-11, 1, 1);
+            ba.SetBlock(0, parked);
+            crane.CranePlace(parked, null);   // empty the hook again for the next checks
             Block chest = world.GetBlock(new AssetLocation("game:chest-east"));
             if (chest != null)
             {
                 BlockPos cp = floor.AddCopy(-11, 1, -3);
                 ba.SetBlock(chest.Id, cp);
                 ba.SpawnBlockEntity(chest.EntityClass, cp);
-                Check("crane: won't lift a chest (it holds things)", !crane.CranePick(cp, null) && ba.GetBlock(cp).Id == chest.Id, "lifted");
+                Check("crane: won't lift a chest (it holds things)", crane.HookBlock == null && !crane.CranePick(cp, null) && ba.GetBlock(cp).Id == chest.Id, "lifted");
                 ba.SetBlock(0, cp);
             }
             Block mantle = world.GetBlock(new AssetLocation("game:mantle"));
             if (mantle != null) Check("crane: won't lift bedrock", !EntityMachine.CanLift(world, floor, mantle), "can");
+            // Destroyed with a block on the hook: the block is dropped, not lost.
+            crane.CranePick(parked, null);
+            Check("crane: hook loaded before the destruction test", crane.HookBlock?.Id == granite.Id, crane.HookBlock?.Code?.ToString() ?? "empty");
+            Vec3d at = crane.Pos.XYZ;
+            crane.Die(EnumDespawnReason.Death);
+            Entity[] drops = world.GetEntitiesAround(at.AddCopy(0, 1, 0), 3, 3, e => e is EntityItem ei && ei.Itemstack?.Block?.Id == granite.Id);
+            Check("crane: a destroyed crane drops the block on its hook", drops != null && drops.Length > 0, $"{drops?.Length ?? 0} granite item(s)");
         }
 
         private void TractorTests(IWorldAccessor world, IBlockAccessor ba)
         {
             Check("tractor: work is the plough, steers like a car", tractor.Work == "plough" && !tractor.TurnInPlace, tractor.Work);
+            // Standing on farmland (15/16 high) or a slab must not shift the work areas a row down.
+            double y0 = tractor.Pos.Y;
+            var heights = new List<string>();
+            bool rowsOk = true;
+            foreach (double top in new[] { 1.0, 0.9375, 0.5 })
+            {
+                tractor.Pos.Y = floor.Y + top;
+                bool ok = tractor.GroundY == floor.Y + 1 && tractor.HarvestTargets().All(p => p.Y == floor.Y + 1)
+                          && tractor.PloughTargets().All(p => p.Y == floor.Y);
+                heights.Add($"{top}: ground row {tractor.GroundY - floor.Y}");
+                rowsOk &= ok;
+            }
+            tractor.Pos.Y = y0;
+            Check("tractor: on farmland or slabs it still ploughs the ground and harvests the crops on it", rowsOk, string.Join(", ", heights));
             List<BlockPos> strip = tractor.PloughTargets();
             Check("tractor: the plough works a strip 3 wide behind it, in the ground",
                 strip.Count >= 3 && strip.All(p => p.Y == floor.Y), string.Join(" ", strip.Select(p => (p.X - floor.X) + "," + (p.Y - floor.Y) + "," + (p.Z - floor.Z))));

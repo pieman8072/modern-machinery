@@ -84,7 +84,7 @@ namespace ModernMachinery
         public override void OnFinalizeFrame(float dt)
         {
             base.OnFinalizeFrame(dt);
-            if (!machine.Alive || capi.World.Player.Entity.Pos.SquareDistanceTo(machine.Pos.XYZ) > 8 * 8)
+            if (!machine.Alive || capi.World.Player.Entity.Pos.SquareDistanceTo(machine.Pos.XYZ) > EntityMachine.MaxReach * EntityMachine.MaxReach)
             {
                 capi.Event.EnqueueMainThreadTask(() => TryClose(), "modernmachinery-closeengine");
             }

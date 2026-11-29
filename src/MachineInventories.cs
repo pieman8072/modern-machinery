@@ -242,9 +242,11 @@ namespace ModernMachinery
             return boxes[index].AttachPoint?.Code;
         }
 
+        public const double MaxReach = 8;
+
         private bool InReach(EntityAgent byEntity)
         {
-            return byEntity.Pos.SquareDistanceTo(Pos.XYZ) <= 7 * 7;
+            return byEntity.Pos.SquareDistanceTo(Pos.XYZ) <= MaxReach * MaxReach;   // same as the dialogs
         }
 
         // ------------------------------------------------------------------ opening the dialogs
