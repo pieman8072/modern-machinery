@@ -622,14 +622,18 @@ namespace ModernMachinery
             Die();
         }
 
-        public override void OnEntityDespawn(EntityDespawnData despawn)
+        /// <summary>
+        /// Destroyed (fire, or anything else that kills it): drop the engine bay, the bed and the hooked block right
+        /// away. Doing it in OnEntityDespawn was too late: the game removes a dead entity a moment after it dies.
+        /// </summary>
+        public override void Die(EnumDespawnReason reason = EnumDespawnReason.Death, DamageSource damageSourceForDeath = null)
         {
-            if (World.Side == EnumAppSide.Server && despawn?.Reason == EnumDespawnReason.Death)
+            if (Alive && World.Side == EnumAppSide.Server && reason == EnumDespawnReason.Death)
             {
                 SpillInventories();
                 DropHook(Pos.XYZ.AddCopy(0, 1, 0));
             }
-            base.OnEntityDespawn(despawn);
+            base.Die(reason, damageSourceForDeath);
         }
 
         public override WorldInteraction[] GetInteractionHelp(IClientWorldAccessor world, EntitySelection es, IClientPlayer player)
