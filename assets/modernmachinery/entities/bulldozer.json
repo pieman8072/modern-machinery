@@ -1,0 +1,140 @@
+{
+  "code": "bulldozer",
+  "class": "modernmachinery.Machine",
+  "tags": [
+    "inanimate",
+    "vehicle"
+  ],
+  "weight": 4000,
+  "attributes": {
+    "machineType": "bulldozer",
+    "work": "blade",
+    "maxSpeed": 0.04,
+    "reverseFactor": 0.7,
+    "turnSpeed": 0.03,
+    "turnInPlace": true,
+    "cargoSlots": 0,
+    "bladeReachMin": 2.0,
+    "bladeReachMax": 2.6,
+    "bladeHalfWidth": 1.4,
+    "maxBlocksPerCut": 5,
+    "workIntervalMs": 400,
+    "actionCooldownMs": 500,
+    "fuelCapacity": 2000,
+    "idleFuelPerSecond": 0.15,
+    "moveFuelPerSecond": 1.2,
+    "fuelPerAction": 1,
+    "stepProbe": 2.0,
+    "exhaust": [
+      0.7,
+      2.1,
+      0.45
+    ],
+    "shouldSwivelFromMotion": false,
+    "speedMultiplier": 1,
+    "swimmingOffsetY": 0.2,
+    "requiresPaddlingTool": false,
+    "rightClickPickup": false,
+    "mountAnimations": {
+      "idle": "sitflooridle",
+      "ready": "sitflooridle",
+      "forwards": "sitflooridle",
+      "backwards": "sitflooridle"
+    }
+  },
+  "hitboxSize": {
+    "x": 3.0,
+    "y": 2.5,
+    "z": 3.0
+  },
+  "behaviorConfigs": {
+    "passivephysicsmultibox": {
+      "collisionBoxes": [
+        {
+          "x1": -1.3,
+          "y1": 0,
+          "z1": 0,
+          "x2": 1.3,
+          "y2": 1.6,
+          "z2": 1.6
+        },
+        {
+          "x1": -1.3,
+          "y1": 0,
+          "z1": -1.6,
+          "x2": 1.3,
+          "y2": 1.6,
+          "z2": 0
+        }
+      ],
+      "groundDragFactor": 1,
+      "airDragFallingFactor": 0.5,
+      "gravityFactor": 1.0
+    },
+    "selectionboxes": {
+      "selectionBoxes": [
+        "EngineAP"
+      ]
+    },
+    "creaturecarrier": {
+      "seats": [
+        {
+          "apName": "DriverAP",
+          "controllable": true,
+          "bodyYawLimit": null,
+          "eyeHeight": 1.2
+        }
+      ]
+    }
+  },
+  "client": {
+    "size": 1,
+    "renderer": "Shape",
+    "shape": {
+      "base": "modernmachinery:entity/bulldozer"
+    },
+    "animations": [
+      {
+        "code": "tooldown",
+        "animation": "tooldown",
+        "animationSpeed": 1,
+        "easeInSpeed": 4,
+        "easeOutSpeed": 3
+      }
+    ],
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "passivephysicsmultibox"
+      },
+      {
+        "code": "selectionboxes"
+      },
+      {
+        "code": "interpolateposition"
+      },
+      {
+        "code": "creaturecarrier"
+      }
+    ]
+  },
+  "server": {
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "passivephysicsmultibox"
+      },
+      {
+        "code": "selectionboxes"
+      },
+      {
+        "code": "creaturecarrier"
+      }
+    ]
+  },
+  "sounds": {}
+}

@@ -33,6 +33,10 @@ namespace ModernMachinery
         public bool TurnInPlace { get; private set; }
         public int CargoSlots { get; private set; }
         public bool CanDig { get; private set; }
+        /// <summary>What Jump does: dig, dump, blade, plough, loader, crane.</summary>
+        public string Work { get; private set; } = "";
+        /// <summary>Excavators, bulldozers and loaders unload into machines with this (the dump truck).</summary>
+        public bool AcceptsLoads { get; private set; }
         public double DigReachMin { get; private set; } = 2.2;
         public double DigReachMax { get; private set; } = 3.4;
         public int MaxBlocksPerDig { get; private set; } = 6;
@@ -90,6 +94,9 @@ namespace ModernMachinery
                 TurnInPlace = a["turnInPlace"].AsBool(TurnInPlace);
                 CargoSlots = a["cargoSlots"].AsInt(CargoSlots);
                 CanDig = a["canDig"].AsBool(CanDig);
+                AcceptsLoads = a["acceptsLoads"].AsBool(AcceptsLoads);
+                Work = a["work"].AsString(CanDig ? "dig" : CargoSlots > 0 ? "dump" : "");
+                ReadWorkAttributes(a);
                 DigReachMin = a["digReachMin"].AsDouble(DigReachMin);
                 DigReachMax = a["digReachMax"].AsDouble(DigReachMax);
                 MaxBlocksPerDig = a["maxBlocksPerDig"].AsInt(MaxBlocksPerDig);
@@ -294,37 +301,55 @@ namespace ModernMachinery
             if (wasWorking && World.ElapsedMilliseconds - lastActionMs > ActionCooldownMs)
             {
                 StopAnimation("dig");
+                StopAnimation("scoop");
                 wasWorking = false;
             }
 
+            IPlayer player = PlayerOf(seat.Passenger);
             if (c.Jump && World.ElapsedMilliseconds - lastActionMs > ActionCooldownMs)
             {
                 lastActionMs = World.ElapsedMilliseconds;
-                IPlayer player = PlayerOf(seat.Passenger);
-                if (!HasFuel)
-                {
-                    Tell(player, "nofuel", Lang.Get("modernmachinery:nofuel"));
-                }
-                else if (CanDig)
-                {
-                    int dug = Dig(player, c.Sprint);
-                    if (dug == 0) Tell(player, "nothingtodig", Lang.Get("modernmachinery:nothingtodig"));
-                }
-                else if (CargoSlots > 0)
-                {
-                    if (Math.Abs(ForwardSpeed) > 0.01 || c.Forward || c.Backward)
+                if (!HasFuel) Tell(player, "nofuel", Lang.Get("modernmachinery:nofuel"));
+                else DoAction(player, c);
+            }
+            TickContinuousWork(player, c);
+        }
+
+        /// <summary>What the Jump key does, by machine.</summary>
+        private void DoAction(IPlayer player, EntityControls c)
+        {
+            switch (Work)
+            {
+                case "dig":
+                    if (Dig(player, c.Sprint) == 0) Tell(player, "nothingtodig", Lang.Get("modernmachinery:nothingtodig"));
+                    break;
+                case "dump":
+                    if (Math.Abs(ForwardSpeed) > 0.01 || c.Forward || c.Backward) Tell(player, "stoptotip", Lang.Get("modernmachinery:stoptotip"));
+                    else if (CargoEmpty) Tell(player, "bedempty", Lang.Get("modernmachinery:bedempty"));
+                    else Dump();
+                    break;
+                case "blade":
+                case "plough":
+                    if (Work == "plough" && c.Sprint)
                     {
-                        Tell(player, "stoptotip", Lang.Get("modernmachinery:stoptotip"));
-                    }
-                    else if (CargoEmpty)
-                    {
-                        Tell(player, "bedempty", Lang.Get("modernmachinery:bedempty"));
+                        if (Harvest(player) == 0) Tell(player, "nothingtoharvest", Lang.Get("modernmachinery:nothingtoharvest"));
                     }
                     else
                     {
-                        Dump();
+                        SetToolDown(!ToolDown);
                     }
-                }
+                    break;
+                case "loader":
+                    if (c.Sprint) LoaderUnload(player);
+                    else if (LoaderScoop(player) == 0)
+                    {
+                        if (CargoEmpty) Tell(player, "nothingtoscoop", Lang.Get("modernmachinery:nothingtoscoop"));
+                        else LoaderUnload(player);
+                    }
+                    break;
+                case "crane":
+                    CraneAction(player);
+                    break;
             }
         }
 
@@ -485,10 +510,15 @@ namespace ModernMachinery
 
         public EntityMachine NearestTruck(float range)
         {
-            Entity[] near = World.GetEntitiesAround(Pos.XYZ, range, 4, e => e is EntityMachine m && m != this && m.CargoSlots > 0 && m.Alive);
+            return NearestTruck(Pos.XYZ, range);
+        }
+
+        public EntityMachine NearestTruck(Vec3d from, float range)
+        {
+            Entity[] near = World.GetEntitiesAround(from, range, 4, e => e is EntityMachine m && m != this && m.AcceptsLoads && m.Alive);
             return near?.OfType<EntityMachine>()
                 .Where(m => m.FreeSpaceFor() > 0)
-                .OrderBy(m => m.Pos.SquareDistanceTo(Pos.XYZ))
+                .OrderBy(m => m.Pos.SquareDistanceTo(from))
                 .FirstOrDefault();
         }
 
@@ -568,6 +598,12 @@ namespace ModernMachinery
             var stack = new ItemStack(item);
             if (serverFuel > 0) stack.Attributes.SetFloat(FuelKey, (float)serverFuel);
             GiveEngineContents(byEntity);
+            if (HookBlock != null)
+            {
+                var hooked = new ItemStack(HookBlock);
+                SetHook(null);
+                if (!byEntity.TryGiveItemStack(hooked)) World.SpawnItemEntity(hooked, Pos.XYZ.AddCopy(0, 1, 0));
+            }
             if (!byEntity.TryGiveItemStack(stack)) World.SpawnItemEntity(stack, Pos.XYZ);
             World.Logger.Audit("{0} picked up 1x{1} at {2}.", byEntity.GetName(), Code, Pos.AsBlockPos);
             Die();
@@ -578,6 +614,7 @@ namespace ModernMachinery
             if (World.Side == EnumAppSide.Server && despawn?.Reason == EnumDespawnReason.Death)
             {
                 SpillInventories();
+                DropHook(Pos.XYZ.AddCopy(0, 1, 0));
             }
             base.OnEntityDespawn(despawn);
         }
@@ -637,7 +674,14 @@ namespace ModernMachinery
             if (CargoSlots > 0)
             {
                 sb.AppendLine();
-                sb.Append(Lang.Get("modernmachinery:info-cargo", Cargo.Count, CargoSlots, Cargo.Sum(s => s.StackSize)));
+                sb.Append(Lang.Get(Work == "loader" ? "modernmachinery:info-bucket" : "modernmachinery:info-cargo",
+                    Cargo.Count, CargoSlots, Cargo.Sum(s => s.StackSize)));
+            }
+            string work = WorkInfoText();
+            if (work != null)
+            {
+                sb.AppendLine();
+                sb.Append(work);
             }
             if (!AnyoneAboard())
             {

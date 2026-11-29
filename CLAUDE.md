@@ -22,14 +22,23 @@ Follows the project's `claude/mod-workflow.md`. Mod id `modernmachinery`, repo `
   while driving; `TrackLocalDriver` resets it when the local driver gets out (otherwise the machine jumped back).
 - Work action = the driver's **Jump** control, handled server-side in `OnGameTick` (seat controls are synced to the server).
   Excavator `Dig(player, levelOnly=Sprint)`: each press digs the highest layer with something diggable (ground+1 and ground, then -1..-digDepth), truck `Dump()`. Dug drops go to the nearest truck within 8 blocks.
+- `src/MachineWork.cs` (1.2.0): the `work` attribute picks what Jump does: `dig` (excavator), `dump` (truck),
+  `blade` (bulldozer: toggles `mmToolDown`; while down and driving forward `Scrape` every `workIntervalMs`, Sprint = cut
+  below ground), `plough` (tractor: toggle; while down and driving `Till` behind = vanilla ItemHoe.DoTill; Sprint+Jump
+  `Harvest` ripe `BlockCrop`s in front), `loader` (`LoaderScoop` items + loose blocks into CargoInv = the bucket,
+  Sprint+Jump `LoaderUnload` into a truck within `unloadRange` of `BucketPoint`), `crane` (raytrace from the driver's
+  eye along `GetViewVector(Pos.Pitch, Pos.Yaw)`; `CranePick` stores the exact block in `WatchedAttributes["mmHook"]`,
+  `CranePlace` sets it down; no block entities, liquids or mantle). Only `acceptsLoads` machines (the truck) receive
+  dug/scooped material. The crane's aim uses the mounted driver's server-side pitch/yaw: check in game.
 - `src/ItemMachine.cs` (`modernmachinery.MachineItem`): like vanilla `ItemBoat`, spawns `attributes.entityCode`.
 - `src/SelfTest.cs`: registries, fuel and dig rules, recipes, then a real excavator + truck on a stone pad at spawn:
-  refuel, dig 6 soil, dirt lands in the truck, dig down, cargo save/load, 24-stack limit, tip, info text.
+  refuel, dig 6 soil, dirt lands in the truck, dig down, cargo save/load, 24-stack limit, tip, info text; then
+  bulldozer scrape/cut, loader scoop/unload into the truck, crane lift/place/limits, tractor till/harvest (pad is 25x25).
 - `assets/` are **generated**: edit `tools/gen_assets.py` and run `python3 tools/gen_assets.py .`.
 - Reading game internals: sessions here can't dispatch workflows (`gh` has no valid token, the shell's network is
   limited to git). Edit `.github/decompile-request.txt` (suffix, type regex, asset regex) and push to main:
   `decompile.yml` pushes the matching decompiled types + `type-index.txt` + `asset-index.txt` to `ci-decompile-<suffix>`.
-  `ci-decompile-1` has EntityBoat, seats, mounts, passive physics, Entity; `-3` mount position sync and
+  `ci-decompile-5` has ItemHoe, BlockCrop, farmland; `ci-decompile-1` has EntityBoat, seats, mounts, passive physics, Entity; `-3` mount position sync and
   interpolation; `-4` entity inventories, dialogs, InventoryBase/Generic. Line 4 of the request = content regex.
 
 ## Orientation (check in game first if a machine drives backwards)

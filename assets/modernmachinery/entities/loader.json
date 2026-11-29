@@ -1,0 +1,140 @@
+{
+  "code": "loader",
+  "class": "modernmachinery.Machine",
+  "tags": [
+    "inanimate",
+    "vehicle"
+  ],
+  "weight": 4000,
+  "attributes": {
+    "machineType": "loader",
+    "work": "loader",
+    "maxSpeed": 0.08,
+    "reverseFactor": 0.6,
+    "turnSpeed": 0.04,
+    "turnInPlace": false,
+    "cargoSlots": 6,
+    "digReachMin": 2.2,
+    "digReachMax": 3.0,
+    "maxBlocksPerDig": 6,
+    "unloadRange": 6,
+    "actionCooldownMs": 900,
+    "fuelCapacity": 2000,
+    "idleFuelPerSecond": 0.12,
+    "moveFuelPerSecond": 0.9,
+    "fuelPerAction": 2,
+    "stepProbe": 2.4,
+    "exhaust": [
+      -1.55,
+      2.4,
+      0.45
+    ],
+    "shouldSwivelFromMotion": false,
+    "speedMultiplier": 1,
+    "swimmingOffsetY": 0.2,
+    "requiresPaddlingTool": false,
+    "rightClickPickup": false,
+    "mountAnimations": {
+      "idle": "sitflooridle",
+      "ready": "sitflooridle",
+      "forwards": "sitflooridle",
+      "backwards": "sitflooridle"
+    }
+  },
+  "hitboxSize": {
+    "x": 3.0,
+    "y": 2.6,
+    "z": 3.0
+  },
+  "behaviorConfigs": {
+    "passivephysicsmultibox": {
+      "collisionBoxes": [
+        {
+          "x1": -1.2,
+          "y1": 0,
+          "z1": 0,
+          "x2": 1.2,
+          "y2": 1.7,
+          "z2": 2.0
+        },
+        {
+          "x1": -1.2,
+          "y1": 0,
+          "z1": -2.0,
+          "x2": 1.2,
+          "y2": 1.7,
+          "z2": 0
+        }
+      ],
+      "groundDragFactor": 1,
+      "airDragFallingFactor": 0.5,
+      "gravityFactor": 1.0
+    },
+    "selectionboxes": {
+      "selectionBoxes": [
+        "EngineAP",
+        "CargoAP"
+      ]
+    },
+    "creaturecarrier": {
+      "seats": [
+        {
+          "apName": "DriverAP",
+          "controllable": true,
+          "bodyYawLimit": null,
+          "eyeHeight": 1.2
+        }
+      ]
+    }
+  },
+  "client": {
+    "size": 1,
+    "renderer": "Shape",
+    "shape": {
+      "base": "modernmachinery:entity/loader"
+    },
+    "animations": [
+      {
+        "code": "scoop",
+        "animation": "scoop",
+        "animationSpeed": 1.4,
+        "easeInSpeed": 6,
+        "easeOutSpeed": 6
+      }
+    ],
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "passivephysicsmultibox"
+      },
+      {
+        "code": "selectionboxes"
+      },
+      {
+        "code": "interpolateposition"
+      },
+      {
+        "code": "creaturecarrier"
+      }
+    ]
+  },
+  "server": {
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "passivephysicsmultibox"
+      },
+      {
+        "code": "selectionboxes"
+      },
+      {
+        "code": "creaturecarrier"
+      }
+    ]
+  },
+  "sounds": {}
+}

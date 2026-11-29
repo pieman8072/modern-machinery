@@ -8,6 +8,7 @@
   "weight": 4000,
   "attributes": {
     "machineType": "excavator",
+    "work": "dig",
     "maxSpeed": 0.045,
     "reverseFactor": 0.6,
     "turnSpeed": 0.032,

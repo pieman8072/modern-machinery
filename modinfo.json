@@ -2,8 +2,8 @@
   "type": "code",
   "modid": "modernmachinery",
   "name": "Modern Machinery",
-  "description": "Drivable, diesel-style heavy machines: an excavator that digs and a dump truck that hauls. Late-game, fuel-burning.",
-  "version": "1.1.0",
+  "description": "Drivable, fuel-burning heavy machines: excavator, dump truck, bulldozer, front loader, mobile crane and tractor.",
+  "version": "1.2.0",
   "authors": [
     "pieman8072"
   ],

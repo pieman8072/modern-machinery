@@ -254,6 +254,129 @@ tip_anim = [{
 w("shapes/entity/dumptruck.json", shape(truck_elems, [ap("DriverAP", *TRK_DRIVER)], tip_anim))
 
 
+# ---------------------------------------------------------------- more machines (1.2.0)
+def tyre(name, cx, d, z1, z2):
+    """A wheel of diameter d voxels centred at x = cx, standing on the ground, from z1 to z2."""
+    return box(name, cx - d / 2, 0, z1, cx + d / 2, d, z2, "tire",
+               faces={"up": "track", "down": "track", "west": "track", "east": "track"})
+
+
+def tool_anim(code, element, frames, hold=True):
+    """Simple keyframed animation moving one element; frames = [(frame, {prop: value}), ...]."""
+    return {"name": code, "code": code, "quantityframes": frames[-1][0] + 1,
+            "onActivityStopped": "EaseOut", "onAnimationEnd": "Hold" if hold else "Repeat",
+            "keyframes": [{"frame": f, "elements": {element: props}} for f, props in frames]}
+
+
+# Bulldozer: 3.4 long, 2.6 wide, blade across the front (-x). Blade raised; "tooldown" lowers it to the ground.
+DOZ_DRIVER = (2, 15, 0)
+bulldozer_elems = [
+    box("TrackL", -24, 0, -21, 24, 11, -11, "track", faces={"west": "steel", "east": "steel"}),
+    box("TrackR", -24, 0, 11, 24, 11, 21, "track", faces={"west": "steel", "east": "steel"}),
+    box("Frame", -20, 4, -11, 20, 12, 11, "steel"),
+    box("Hood", -20, 12, -12, -4, 24, 12, "paint", faces={"west": "steel"}),
+    box("Grille", -21, 14, -9, -20, 22, 9, "steel"),
+    box("Exhaust", -12, 24, 6, -10, 34, 8, "steel"),
+    box("Body", -4, 12, -12, 22, 15, 12, "paint"),
+    *cab_frame("Cab", -4, 14, 14, 40, -12, 12),
+    box("Seat", -1, 15, -5, 5, 17, 5, "seat"),
+    box("SeatBack", 5, 17, -5, 7, 24, 5, "seat"),
+    box("Ripper", 22, 6, -2, 30, 12, 2, "steel", children=rel([box("RipperTooth", 28, -2, -1, 30, 6, 1, "chrome")], 22, 6, -2)),
+    box("PushArmL", -32, 6, -20, -18, 9, -17, "paint"),
+    box("PushArmR", -32, 6, 17, -18, 9, 20, "paint"),
+    box("BladeRamL", -30, 10, -14, -16, 13, -11, "chrome"),
+    box("BladeRamR", -30, 10, 11, -16, 13, 14, "chrome"),
+    box("Blade", -36, 4, -24, -32, 20, 24, "paint", faces={"west": "steel"},
+        children=rel([box("BladeEdge", -37, 4, -24, -36, 6, 24, "chrome")], -36, 4, -24)),
+    hitbox("EngineBox", -22, 10, -13, -4, 26, 13, "EngineAP"),
+]
+w("shapes/entity/bulldozer.json", shape(bulldozer_elems, [ap("DriverAP", *DOZ_DRIVER)], [
+    tool_anim("tooldown", "Blade", [(0, {"offsetY": 0.0}), (10, {"offsetY": -4.0}), (19, {"offsetY": -4.0})]),
+]))
+
+# Front loader: 4.0 long on four big wheels, cab in the middle, arms and bucket at the front.
+LDR_DRIVER = (4, 16, 0)
+bucket_parts = [box("BucketLip", -46, 2, -18, -44, 4, 18, "chrome"), box("BucketBack", -38, 2, -18, -36, 16, 18, "steel")]
+loader_elems = [
+    tyre("WheelFL", -14, 18, -19, -11), tyre("WheelFR", -14, 18, 11, 19),
+    tyre("WheelRL", 20, 18, -19, -11), tyre("WheelRR", 20, 18, 11, 19),
+    box("FrontFrame", -26, 8, -10, 2, 16, 10, "paint"),
+    box("RearFrame", 2, 8, -11, 34, 18, 11, "paint"),
+    box("EngineHood", 14, 18, -10, 34, 28, 10, "paint", faces={"east": "steel"}),
+    box("Counterweight", 34, 8, -12, 38, 20, 12, "hazard"),
+    box("Exhaust", 24, 28, 6, 26, 38, 8, "steel"),
+    *cab_frame("Cab", -6, 14, 16, 42, -11, 11),
+    box("Seat", 1, 17, -5, 7, 19, 5, "seat"),
+    box("SeatBack", 7, 19, -5, 9, 26, 5, "seat"),
+    box("ArmL", -40, 12, -16, -20, 17, -12, "paint"),
+    box("ArmR", -40, 12, 12, -20, 17, 16, "paint"),
+    box("LiftRam", -30, 16, -3, -12, 19, 3, "chrome"),
+    box("Bucket", -44, 0, -19, -36, 3, 19, "steel", children=rel(bucket_parts, -44, 0, -19)),
+    hitbox("EngineBox", 14, 16, -11, 39, 29, 11, "EngineAP"),
+    hitbox("BucketBox", -47, 0, -20, -35, 17, 20, "CargoAP"),
+]
+w("shapes/entity/loader.json", shape(loader_elems, [ap("DriverAP", *LDR_DRIVER)], [
+    tool_anim("scoop", "Bucket", [(0, {"offsetY": 0.0}), (8, {"offsetY": 2.0, "offsetX": -2.0}),
+                                  (16, {"offsetY": 8.0, "offsetX": 1.0}), (24, {"offsetY": 0.0})], hold=False),
+]))
+
+# Mobile crane: 5 long on three axles, cab front-left, turret and a long boom pointing up over the front.
+CRN_DRIVER = (-26, 16, -8)
+boom = [
+    box("Boom1", -26, 34, -4, 6, 40, 4, "paint"),
+    box("Boom2", -46, 40, -3, -20, 46, 3, "paint"),
+    box("Boom3", -62, 46, -3, -40, 51, 3, "paint"),
+    box("BoomTip", -66, 44, -2, -60, 52, 2, "steel"),
+    box("Cable", -64, 20, -0.5, -63, 44, 0.5, "steel"),
+    box("Hook", -66, 14, -2, -61, 20, 2, "hazard"),
+]
+crane_elems = [
+    tyre("Wheel1L", -28, 14, -18, -11), tyre("Wheel1R", -28, 14, 11, 18),
+    tyre("Wheel2L", 12, 14, -18, -11), tyre("Wheel2R", 12, 14, 11, 18),
+    tyre("Wheel3L", 28, 14, -18, -11), tyre("Wheel3R", 28, 14, 11, 18),
+    box("Chassis", -40, 8, -14, 40, 14, 14, "paint"),
+    box("Bumper", -42, 6, -15, -40, 12, 15, "hazard"),
+    box("Outrigger", 34, 2, -22, 38, 6, 22, "steel"),
+    *cab_frame("Cab", -38, -20, 14, 40, -15, -1),
+    box("Seat", -30, 15, -12, -24, 17, -4, "seat"),
+    box("SeatBack", -24, 17, -12, -22, 24, -4, "seat"),
+    box("Turret", -8, 14, -10, 22, 30, 12, "paint", faces={"north": "hazard"}),
+    box("TurretRing", -4, 30, -6, 12, 34, 6, "steel"),
+    box("Counterweight", 22, 14, -11, 30, 30, 13, "steel"),
+    box("BoomRam", -14, 24, -2, -2, 34, 2, "chrome"),
+    *boom,
+    hitbox("EngineBox", -1, 13, -11, 31, 31, 14, "EngineAP"),
+]
+w("shapes/entity/crane.json", shape(crane_elems, [ap("DriverAP", *CRN_DRIVER)]))
+
+# Tractor: big back wheels, small front wheels, hood in front, plough behind (+x). "tooldown" lowers the plough.
+TRC_DRIVER = (6, 18, 0)
+plough_parts = [box("Share1", 38, 0, -14, 42, 4, -10, "chrome"), box("Share2", 38, 0, -2, 42, 4, 2, "chrome"),
+                box("Share3", 38, 0, 10, 42, 4, 14, "chrome")]
+tractor_elems = [
+    tyre("WheelFL", -16, 12, -14, -9), tyre("WheelFR", -16, 12, 9, 14),
+    tyre("WheelRL", 10, 22, -17, -10), tyre("WheelRR", 10, 22, 10, 17),
+    box("Chassis", -26, 6, -7, 24, 12, 7, "steel"),
+    box("Hood", -28, 12, -7, -2, 24, 7, "paint", faces={"west": "steel"}),
+    box("HeadlightL", -29, 18, -6, -28, 21, -3, "light"),
+    box("HeadlightR", -29, 18, 3, -28, 21, 6, "light"),
+    box("Exhaust", -10, 24, -5, -8, 36, -3, "steel"),
+    box("Fender L", 0, 22, -18, 20, 24, -9, "paint"),
+    box("FenderR", 0, 22, 9, 20, 24, 18, "paint"),
+    *cab_frame("Cab", -2, 18, 12, 42, -10, 10),
+    box("Seat", 3, 15, -5, 9, 17, 5, "seat"),
+    box("SeatBack", 9, 17, -5, 11, 24, 5, "seat"),
+    box("Hitch", 24, 8, -3, 32, 12, 3, "steel"),
+    box("Plough", 30, 4, -16, 38, 8, 16, "paint", children=rel(plough_parts, 30, 4, -16)),
+    hitbox("EngineBox", -30, 10, -8, -1, 26, 8, "EngineAP"),
+]
+# the "Fender L" typo would break nothing, but keep names tidy
+tractor_elems[9]["name"] = "FenderL"
+w("shapes/entity/tractor.json", shape(tractor_elems, [ap("DriverAP", *TRC_DRIVER)], [
+    tool_anim("tooldown", "Plough", [(0, {"offsetY": 0.0}), (10, {"offsetY": -5.0}), (19, {"offsetY": -5.0})]),
+]))
+
+
 # Component item shapes (simple, centred on a 16-voxel block)
 def item_shape(elems):
     return {"textureWidth": 16, "textureHeight": 16, "textureSizes": {}, "textures": dict(SHAPE_TEX), "elements": elems}
@@ -320,6 +443,7 @@ def entity(code, attrs, hitbox_size, boxes, eye, anims, selboxes):
 # Collision boxes are in world axes at yaw 0, where the machine faces +z (see CLAUDE.md "Orientation").
 EXCAVATOR = {
     "machineType": "excavator",
+    "work": "dig",
     "maxSpeed": 0.045,          # blocks per 1/60 s: about 2.7 blocks per second
     "reverseFactor": 0.6,
     "turnSpeed": 0.032,         # radians per frame-step: about 1 radian per second
@@ -336,6 +460,8 @@ EXCAVATOR = {
 }
 DUMPTRUCK = {
     "machineType": "dumptruck",
+    "work": "dump",
+    "acceptsLoads": True,       # excavators, bulldozers and loaders unload into it
     "maxSpeed": 0.10,           # about 6 blocks per second
     "reverseFactor": 0.4,
     "turnSpeed": 0.04,
@@ -360,6 +486,62 @@ w("entities/dumptruck.json", entity(
      {"x1": -1.05, "y1": 0, "z1": -2.3, "x2": 1.05, "y2": 1.5, "z2": 0}],
     1.1, [{"code": "tip", "animation": "tip", "animationSpeed": 1, "easeInSpeed": 3, "easeOutSpeed": 2}],
     ["EngineAP", "CargoAP"]))
+
+
+def boxes(half_w, half_l, h):
+    """Two collision boxes (front and back half) at yaw 0, where the machine faces +z."""
+    return [{"x1": -half_w, "y1": 0, "z1": 0, "x2": half_w, "y2": h, "z2": half_l},
+            {"x1": -half_w, "y1": 0, "z1": -half_l, "x2": half_w, "y2": h, "z2": 0}]
+
+
+TOOLDOWN = [{"code": "tooldown", "animation": "tooldown", "animationSpeed": 1, "easeInSpeed": 4, "easeOutSpeed": 3}]
+BULLDOZER = {
+    "machineType": "bulldozer", "work": "blade",
+    "maxSpeed": 0.04, "reverseFactor": 0.7, "turnSpeed": 0.03, "turnInPlace": True,
+    "cargoSlots": 0,
+    "bladeReachMin": 2.0, "bladeReachMax": 2.6, "bladeHalfWidth": 1.4,  # blocks: where the blade cuts
+    "maxBlocksPerCut": 5, "workIntervalMs": 400,
+    "actionCooldownMs": 500,
+    "fuelCapacity": 2000, "idleFuelPerSecond": 0.15, "moveFuelPerSecond": 1.2, "fuelPerAction": 1,
+    "stepProbe": 2.0, "exhaust": [0.7, 2.1, 0.45],
+}
+LOADER = {
+    "machineType": "loader", "work": "loader",
+    "maxSpeed": 0.08, "reverseFactor": 0.6, "turnSpeed": 0.04, "turnInPlace": False,
+    "cargoSlots": 6,            # the bucket
+    "digReachMin": 2.2, "digReachMax": 3.0, "maxBlocksPerDig": 6, "unloadRange": 6,
+    "actionCooldownMs": 900,
+    "fuelCapacity": 2000, "idleFuelPerSecond": 0.12, "moveFuelPerSecond": 0.9, "fuelPerAction": 2,
+    "stepProbe": 2.4, "exhaust": [-1.55, 2.4, 0.45],
+}
+CRANE = {
+    "machineType": "crane", "work": "crane",
+    "maxSpeed": 0.06, "reverseFactor": 0.5, "turnSpeed": 0.03, "turnInPlace": False,
+    "cargoSlots": 0, "craneRange": 14,
+    "actionCooldownMs": 700,
+    "fuelCapacity": 2400, "idleFuelPerSecond": 0.12, "moveFuelPerSecond": 0.9, "fuelPerAction": 2,
+    "stepProbe": 2.8, "exhaust": [1.4, 2.5, -0.5],
+}
+TRACTOR = {
+    "machineType": "tractor", "work": "plough",
+    "maxSpeed": 0.09, "reverseFactor": 0.5, "turnSpeed": 0.045, "turnInPlace": False,
+    "cargoSlots": 0,
+    "ploughReachMin": 1.9, "ploughReachMax": 2.5, "ploughHalfWidth": 1.0, "workIntervalMs": 300,
+    "harvestReachMin": 1.8, "harvestReachMax": 3.0,
+    "actionCooldownMs": 700,
+    "fuelCapacity": 1600, "idleFuelPerSecond": 0.08, "moveFuelPerSecond": 0.6, "fuelPerAction": 1,
+    "stepProbe": 1.9, "exhaust": [0.55, 2.25, -0.25],
+}
+w("entities/bulldozer.json", entity("bulldozer", BULLDOZER, {"x": 3.0, "y": 2.5, "z": 3.0},
+                                     boxes(1.3, 1.6, 1.6), 1.2, TOOLDOWN, ["EngineAP"]))
+w("entities/loader.json", entity("loader", LOADER, {"x": 3.0, "y": 2.6, "z": 3.0},
+                                  boxes(1.2, 2.0, 1.7), 1.2,
+                                  [{"code": "scoop", "animation": "scoop", "animationSpeed": 1.4, "easeInSpeed": 6, "easeOutSpeed": 6}],
+                                  ["EngineAP", "CargoAP"]))
+w("entities/crane.json", entity("crane", CRANE, {"x": 3.0, "y": 2.6, "z": 3.0},
+                                 boxes(1.1, 2.5, 1.9), 1.2, [], ["EngineAP"]))
+w("entities/tractor.json", entity("tractor", TRACTOR, {"x": 2.4, "y": 2.5, "z": 2.4},
+                                   boxes(1.05, 1.7, 1.5), 1.25, TOOLDOWN, ["EngineAP"]))
 
 
 # ---------------------------------------------------------------- items
@@ -405,6 +587,8 @@ def part_item(code):
 
 w("itemtypes/excavator.json", machine_item("excavator"))
 w("itemtypes/dumptruck.json", machine_item("dumptruck"))
+for m in ("bulldozer", "loader", "crane", "tractor"):
+    w(f"itemtypes/{m}.json", machine_item(m))
 for p in ("engine", "hydraulicram", "track", "wheel"):
     w(f"itemtypes/{p}.json", part_item(p))
 
@@ -434,12 +618,19 @@ w("recipes/grid/machinery.json", [
                                  "T": item(f"{MODID}:track")}, f"{MODID}:excavator"),
     grid(["PPP", "HEP", "WWW"], {"P": STEEL_PLATE, "H": item(f"{MODID}:hydraulicram"), "E": item(f"{MODID}:engine"),
                                  "W": item(f"{MODID}:wheel")}, f"{MODID}:dumptruck"),
+    grid(["PPP", "HEH", "TPT"], {"H": item(f"{MODID}:hydraulicram"), "P": STEEL_PLATE, "E": item(f"{MODID}:engine"),
+                                 "T": item(f"{MODID}:track")}, f"{MODID}:bulldozer"),
+    grid(["HPH", "PEP", "WPW"], {"H": item(f"{MODID}:hydraulicram"), "P": STEEL_PLATE, "E": item(f"{MODID}:engine"),
+                                 "W": item(f"{MODID}:wheel")}, f"{MODID}:loader"),
+    grid(["CI ", "HEP", "WWW"], {"C": CHAIN, "I": STEEL_INGOT, "H": item(f"{MODID}:hydraulicram"),
+                                 "E": item(f"{MODID}:engine"), "P": STEEL_PLATE, "W": item(f"{MODID}:wheel")}, f"{MODID}:crane"),
+    grid([" E ", "WPW"], {"E": item(f"{MODID}:engine"), "P": IRON_PLATE, "W": item(f"{MODID}:wheel")}, f"{MODID}:tractor"),
 ])
 
 
 # ---------------------------------------------------------------- lang
 CONTROLS = ("Right-click to climb in, sneak to climb out. W and S drive, A and D steer. "
-            "Right-click the engine (the hood of the truck, the engine house at the back of the excavator) to open the "
+            "Right-click the engine (the hood, or the engine house at the back of the excavator) to open the "
             "engine bay: coal, charcoal or coke put in its fuel slot is fed into the tank as it empties. You can also "
             "refuel by right-clicking the machine with fuel in your hand. "
             "Sneak + right-click with an empty hand picks the machine up again (the fuel stays in it).")
@@ -471,6 +662,55 @@ LANG = {
                                 "itself. Right-click the back of the truck to open the bed and take things out or put them in, "
                                 "or hold Ctrl and right-click the truck with a stack to throw it in quickly.\n\n"
                                 "Stop the truck and press Jump to tip the bed: everything in it is dumped behind the truck."),
+    "item-bulldozer": "Bulldozer",
+    "item-loader": "Front loader",
+    "item-crane": "Mobile crane",
+    "item-tractor": "Tractor",
+    "item-creature-bulldozer": "Bulldozer",
+    "item-creature-loader": "Front loader",
+    "item-creature-crane": "Mobile crane",
+    "item-creature-tractor": "Tractor",
+    "itemdesc-bulldozer": "A tracked dozer with a big blade for levelling ground. Right-click the ground to set it down.",
+    "itemdesc-loader": "A wheeled loader that scoops up loose dirt and dropped items. Right-click the ground to set it down.",
+    "itemdesc-crane": "A truck crane that lifts whole blocks and sets them down up to 14 blocks away. Right-click the ground to set it down.",
+    "itemdesc-tractor": "A farm tractor that ploughs soil into farmland and harvests ripe crops. Right-click the ground to set it down.",
+    "handbook-bulldozer-title": "Driving the bulldozer",
+    "handbook-bulldozer-text": (CONTROLS + "\n\nPress Jump to lower or raise the blade. With the blade down, driving forwards "
+                                "scrapes away soil, gravel, sand, snow and plants in front of the blade, at ground level and one "
+                                "block up, so hills are flattened as you push through them. Hold Sprint (Ctrl) while driving with "
+                                "the blade down to cut one layer below the ground instead.\n\nThe dirt goes into the nearest "
+                                "dump truck within 8 blocks, or is dropped in front of the blade. Every cut uses a little fuel."),
+    "handbook-loader-title": "Driving the front loader",
+    "handbook-loader-text": (CONTROLS + "\n\nPress Jump to scoop: the bucket picks up dropped items and up to 6 blocks of "
+                             "soil, gravel, sand, snow or plants in front of it, at ground level and one block up. The bucket "
+                             "holds 6 stacks; right-click the bucket to see what's in it.\n\nHold Sprint (Ctrl) and press Jump "
+                             "to empty the bucket into the nearest dump truck within 6 blocks of the bucket, or onto the ground "
+                             "if there's no truck. Pressing Jump with nothing to scoop empties it too."),
+    "handbook-crane-title": "Driving the mobile crane",
+    "handbook-crane-text": (CONTROLS + "\n\nLook at a block and press Jump to lift it onto the hook. Look at where you want "
+                            "it and press Jump again to set it down (on the side of the block you're looking at). The crane "
+                            "reaches 14 blocks and moves the block exactly as it was. It can't lift liquids, bedrock or blocks "
+                            "that hold things (chests, barrels, doors and the like), and never works in land claims you can't "
+                            "build in."),
+    "handbook-tractor-title": "Driving the tractor",
+    "handbook-tractor-text": (CONTROLS + "\n\nPress Jump to lower or raise the plough. With the plough down, driving tills "
+                              "a strip three blocks wide behind the tractor: soil becomes farmland, just like with a hoe, and "
+                              "tall grass on top is cleared. Hold Sprint (Ctrl) and press Jump to harvest the ripe crops in front "
+                              "of the tractor; the harvest goes into a dump truck within 8 blocks, or onto the ground."),
+    "info-blade-down": "Blade: lowered",
+    "info-blade-up": "Blade: raised (Jump to lower)",
+    "info-plough-down": "Plough: lowered",
+    "info-plough-up": "Plough: raised (Jump to lower)",
+    "info-hook": "On the hook: {0}",
+    "info-hook-empty": "Hook: empty",
+    "info-bucket": "Bucket: {0} / {1} stacks ({2} items)",
+    "nothingtoharvest": "No ripe crops in front of the tractor.",
+    "nothingtoscoop": "Nothing the bucket can scoop here.",
+    "bucketfull": "The bucket is full. Sprint + Jump empties it.",
+    "bucketempty": "The bucket is empty.",
+    "cranenotarget": "Look at a block within 14 blocks.",
+    "cranecantlift": "The crane can't lift that block.",
+    "cranecantplace": "There's no room to set the block down there.",
     "info-fuel": "Fuel: {0} / {1} s",
     "info-cargo": "Load: {0} / {1} stacks ({2} items)",
     "info-nodriver": "Empty. Right-click to climb in.",

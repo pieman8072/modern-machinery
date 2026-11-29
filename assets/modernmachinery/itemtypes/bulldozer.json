@@ -1,0 +1,100 @@
+{
+  "code": "bulldozer",
+  "class": "modernmachinery.MachineItem",
+  "maxstacksize": 1,
+  "attributes": {
+    "entityCode": "modernmachinery:bulldozer",
+    "handbook": {
+      "extraSections": [
+        {
+          "title": "modernmachinery:handbook-bulldozer-title",
+          "text": "modernmachinery:handbook-bulldozer-text"
+        }
+      ]
+    }
+  },
+  "shape": {
+    "base": "modernmachinery:entity/bulldozer"
+  },
+  "creativeinventory": {
+    "general": [
+      "*"
+    ],
+    "items": [
+      "*"
+    ]
+  },
+  "guiTransform": {
+    "rotate": false,
+    "translation": {
+      "x": 3,
+      "y": 6,
+      "z": 0
+    },
+    "rotation": {
+      "x": -32,
+      "y": -35,
+      "z": -180
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0.0,
+      "z": 0.5
+    },
+    "scale": 0.5
+  },
+  "groundTransform": {
+    "translation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "rotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0,
+      "z": 0.5
+    },
+    "scale": 0.9
+  },
+  "tpHandTransform": {
+    "translation": {
+      "x": -0.9,
+      "y": -0.3,
+      "z": -0.6
+    },
+    "rotation": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0,
+      "z": 0.5
+    },
+    "scale": 0.2
+  },
+  "fpHandTransform": {
+    "translation": {
+      "x": 0,
+      "y": 0.1,
+      "z": 0
+    },
+    "rotation": {
+      "x": 10,
+      "y": -60,
+      "z": 0
+    },
+    "origin": {
+      "x": 0.5,
+      "y": 0.3,
+      "z": 0.5
+    },
+    "scale": 0.4
+  }
+}

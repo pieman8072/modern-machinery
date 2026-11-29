@@ -57,7 +57,7 @@ namespace ModernMachinery
         private void RunRegistryTests()
         {
             IWorldAccessor world = sapi.World;
-            foreach (string code in new[] { "excavator", "dumptruck" })
+            foreach (string code in new[] { "excavator", "dumptruck", "bulldozer", "loader", "crane", "tractor" })
             {
                 EntityProperties type = world.GetEntityType(new AssetLocation(M, code));
                 Check($"entity type {code} registered", type != null, "GetEntityType returned null");
@@ -152,9 +152,9 @@ namespace ModernMachinery
                 string name = Member(r, "Name")?.ToString() ?? "";
                 if (s?.Collectible?.Code?.Domain == M || name.StartsWith(M + ":")) outputs.Add(s?.Collectible?.Code?.Path ?? "(unresolved)");
             }
-            string[] want = { "engine", "hydraulicram", "track", "wheel", "excavator", "dumptruck" };
+            string[] want = { "engine", "hydraulicram", "track", "wheel", "excavator", "dumptruck", "bulldozer", "loader", "crane", "tractor" };
             var missing = want.Where(wn => !outputs.Contains(wn)).ToList();
-            Check("all 6 crafting recipes loaded with resolved outputs", missing.Count == 0,
+            Check("all 10 crafting recipes loaded with resolved outputs", missing.Count == 0,
                 $"missing {string.Join(", ", missing)}; ours: [{string.Join(", ", outputs)}] of {total}");
         }
 
@@ -215,7 +215,7 @@ namespace ModernMachinery
         }
 
         private BlockPos floor;
-        private EntityMachine excavator, truck, oldTruck;
+        private EntityMachine excavator, truck, oldTruck, dozer, loader, crane, tractor;
         private Block soil;
 
         private void SetUpWorld()
@@ -229,8 +229,8 @@ namespace ModernMachinery
             if (granite == null || soil == null) { Fail("world setup", "granite or soil missing"); Finish(); return; }
 
             // a 16x16 stone pad with clear air above it
-            for (int dx = -8; dx <= 8; dx++)
-                for (int dz = -8; dz <= 8; dz++)
+            for (int dx = -12; dx <= 12; dx++)
+                for (int dz = -12; dz <= 12; dz++)
                 {
                     ba.SetBlock(granite.Id, floor.AddCopy(dx, 0, dz));
                     for (int dy = 1; dy <= 5; dy++) ba.SetBlock(0, floor.AddCopy(dx, dy, dz));
@@ -252,7 +252,12 @@ namespace ModernMachinery
             oldTruck = Spawn("dumptruck", floor.X - 6.5, floor.Y + 1, floor.Z - 6.5, oldTree);
             Check("excavator spawned", excavator != null, "CreateEntity/SpawnEntity failed");
             Check("dump truck spawned", truck != null, "CreateEntity/SpawnEntity failed");
-            if (excavator == null || truck == null || oldTruck == null) { Finish(); return; }
+            dozer = Spawn("bulldozer", floor.X - 7.5, floor.Y + 1, floor.Z + 6.5);
+            loader = Spawn("loader", floor.X + 6.5, floor.Y + 1, floor.Z - 6.5);
+            crane = Spawn("crane", floor.X - 7.5, floor.Y + 1, floor.Z - 0.5);
+            tractor = Spawn("tractor", floor.X + 9.5, floor.Y + 1, floor.Z + 6.5);
+            Check("bulldozer, loader, crane and tractor spawned", dozer != null && loader != null && crane != null && tractor != null, "one failed to spawn");
+            if (excavator == null || truck == null || oldTruck == null || dozer == null || loader == null || crane == null || tractor == null) { Finish(); return; }
 
             // let them initialise and settle for a moment
             sapi.Event.RegisterCallback(_ =>
@@ -394,10 +399,121 @@ namespace ModernMachinery
             Check("a 1.0.x truck load is moved into the bed", migrated == 23 && !old.WatchedAttributes.HasAttribute("mmCargo"),
                 $"{migrated} items, old attribute {(old.WatchedAttributes.HasAttribute("mmCargo") ? "still there" : "gone")}");
 
+            Guard("bulldozer tests", () => BulldozerTests(world, ba));
+            Guard("loader tests", () => LoaderTests(world, ba));
+            Guard("crane tests", () => CraneTests(world, ba));
+            Guard("tractor tests", () => TractorTests(world, ba));
+
             // Clean up.
+            foreach (var m in new[] { dozer, loader, crane, tractor }) m.Die(EnumDespawnReason.Removed);
             old.Die(EnumDespawnReason.Removed);
             excavator.Die(EnumDespawnReason.Removed);
             truck.Die(EnumDespawnReason.Removed);
+        }
+
+        private void BulldozerTests(IWorldAccessor world, IBlockAccessor ba)
+        {
+            Check("bulldozer: work is the blade, tracks turn in place", dozer.Work == "blade" && dozer.TurnInPlace && !dozer.ToolDown,
+                $"work {dozer.Work}, turnInPlace {dozer.TurnInPlace}, toolDown {dozer.ToolDown}");
+            dozer.SetToolDown(true);
+            Check("bulldozer: Jump lowers the blade", dozer.ToolDown, "still raised");
+            List<BlockPos> level = dozer.BladeTargets(false).Where(p => p.Y == floor.Y + 1).ToList();
+            foreach (BlockPos p in level) ba.SetBlock(soil.Id, p);
+            int cut = dozer.Scrape(null, false);
+            int left = level.Count(p => ba.GetBlock(p).Id == soil.Id);
+            int want = Math.Min(level.Count, dozer.MaxBlocksPerCut);
+            Check("bulldozer: the blade scrapes soil in front of it", cut == want && left == level.Count - want && level.Count >= 3,
+                $"{level.Count} soil in reach, cut {cut}, {left} left");
+            List<BlockPos> below = dozer.BladeTargets(true);
+            Check("bulldozer: Sprint cuts one layer below the ground", below.Count > 0 && below.All(p => p.Y == floor.Y), string.Join(" ", below.Select(p => p.Y - floor.Y)));
+            ba.SetBlock(soil.Id, below[0]);
+            int cutDown = dozer.Scrape(null, true);
+            Check("bulldozer: cutting down takes soil, leaves stone", cutDown == 1 && ba.GetBlock(below[0]).Id == 0
+                && below.Skip(1).All(p => ba.GetBlock(p).Code.Path == "rock-granite"), $"cut {cutDown}");
+            dozer.SetToolDown(false);
+            Check("bulldozer: Jump again raises the blade", !dozer.ToolDown, "still lowered");
+            Check("bulldozer: look-at shows the blade", dozer.MachineInfoText().Contains("Blade: raised"), dozer.MachineInfoText());
+        }
+
+        private void LoaderTests(IWorldAccessor world, IBlockAccessor ba)
+        {
+            Check("loader: a 6-stack bucket, not a truck", loader.Work == "loader" && loader.CargoInv?.Count == 6 && !loader.AcceptsLoads,
+                $"work {loader.Work}, bucket {loader.CargoInv?.Count}, acceptsLoads {loader.AcceptsLoads}");
+            Check("only the dump truck takes loads", truck.AcceptsLoads && !excavator.AcceptsLoads && !dozer.AcceptsLoads, "");
+            Entity dropped = world.SpawnItemEntity(new ItemStack(soil, 10), loader.BucketPoint);
+            List<BlockPos> front = loader.AreaTargets(loader.DigReachMin, loader.DigReachMax, 0.9, 0);
+            foreach (BlockPos p in front.Take(2)) ba.SetBlock(soil.Id, p);
+            int got = loader.LoaderScoop(null);
+            int inBucket = loader.Cargo.Sum(st => st.StackSize);
+            Check("loader: scoops dropped items and loose blocks", got >= 3 && inBucket >= 12 && !dropped.Alive
+                && front.Take(2).All(p => ba.GetBlock(p).Id == 0), $"scooped {got}, {inBucket} in the bucket, item entity alive {dropped.Alive}");
+            int truckBefore = truck.Cargo.Sum(st => st.StackSize);
+            int moved = loader.LoaderUnload(null);
+            Check("loader: Sprint + Jump empties the bucket into the nearby truck", moved == inBucket && loader.CargoEmpty
+                && truck.Cargo.Sum(st => st.StackSize) == truckBefore + inBucket, $"moved {moved}, truck {truckBefore} -> {truck.Cargo.Sum(st => st.StackSize)}");
+            Check("loader: look-at shows the bucket", loader.MachineInfoText().Contains("Bucket: 0 / 6 stacks"), loader.MachineInfoText());
+        }
+
+        private void CraneTests(IWorldAccessor world, IBlockAccessor ba)
+        {
+            Block granite = world.GetBlock(new AssetLocation("game:rock-granite"));
+            BlockPos from = floor.AddCopy(-10, 1, -1);
+            BlockPos to = floor.AddCopy(-11, 1, 3);
+            ba.SetBlock(granite.Id, from);
+            ba.SetBlock(0, to);
+            Check("crane: starts with an empty hook", crane.Work == "crane" && crane.HookBlock == null, crane.HookBlock?.Code?.ToString() ?? "");
+            Check("crane: lifts a block", crane.CranePick(from, null) && ba.GetBlock(from).Id == 0 && crane.HookBlock?.Id == granite.Id,
+                $"block there {ba.GetBlock(from).Code}, hook {crane.HookBlock?.Code}");
+            Check("crane: can't lift a second block", !crane.CranePick(floor.AddCopy(-10, 0, -1), null), "lifted");
+            Check("crane: look-at shows the hooked block", crane.MachineInfoText().Contains("On the hook: "), crane.MachineInfoText());
+            Check("crane: won't set a block down inside another", !crane.CranePlace(floor.AddCopy(-10, 0, 0), null), "placed into stone");
+            Check("crane: sets the block down", crane.CranePlace(to, null) && ba.GetBlock(to).Id == granite.Id && crane.HookBlock == null,
+                $"block there {ba.GetBlock(to).Code}, hook {crane.HookBlock?.Code}");
+            Check("crane: reach is limited", !crane.CranePick(floor.AddCopy(-7, 1, 30), null), "lifted a far block");
+            Block chest = world.GetBlock(new AssetLocation("game:chest-east"));
+            if (chest != null)
+            {
+                BlockPos cp = floor.AddCopy(-11, 1, -3);
+                ba.SetBlock(chest.Id, cp);
+                ba.SpawnBlockEntity(chest.EntityClass, cp);
+                Check("crane: won't lift a chest (it holds things)", !crane.CranePick(cp, null) && ba.GetBlock(cp).Id == chest.Id, "lifted");
+                ba.SetBlock(0, cp);
+            }
+            Block mantle = world.GetBlock(new AssetLocation("game:mantle"));
+            if (mantle != null) Check("crane: won't lift bedrock", !EntityMachine.CanLift(world, floor, mantle), "can");
+        }
+
+        private void TractorTests(IWorldAccessor world, IBlockAccessor ba)
+        {
+            Check("tractor: work is the plough, steers like a car", tractor.Work == "plough" && !tractor.TurnInPlace, tractor.Work);
+            List<BlockPos> strip = tractor.PloughTargets();
+            Check("tractor: the plough works a strip 3 wide behind it, in the ground",
+                strip.Count >= 3 && strip.All(p => p.Y == floor.Y), string.Join(" ", strip.Select(p => (p.X - floor.X) + "," + (p.Y - floor.Y) + "," + (p.Z - floor.Z))));
+            Block grass = world.GetBlock(new AssetLocation("game:tallgrass-tall-free"));
+            foreach (BlockPos p in strip) ba.SetBlock(soil.Id, p);
+            if (grass != null) ba.SetBlock(grass.Id, strip[0].UpCopy());
+            tractor.SetToolDown(true);
+            int tilled = tractor.Till(null);
+            int farm = strip.Count(p => ba.GetBlock(p).Code.Path.StartsWith("farmland-dry-medium"));
+            Check("tractor: ploughing turns soil into farmland", tilled == strip.Count && farm == strip.Count,
+                $"tilled {tilled}, farmland {farm} of {strip.Count}: {ba.GetBlock(strip[0]).Code}");
+            Check("tractor: farmland gets its block entity", ba.GetBlockEntity(strip[0]) is BlockEntityFarmland, ba.GetBlockEntity(strip[0])?.GetType().Name ?? "none");
+            if (grass != null) Check("tractor: tall grass on top is cleared", ba.GetBlock(strip[0].UpCopy()).Id == 0, ba.GetBlock(strip[0].UpCopy()).Code.ToString());
+            Check("tractor: ploughing again changes nothing", tractor.Till(null) == 0, "tilled farmland again");
+            tractor.SetToolDown(false);
+
+            Block ripe = world.GetBlock(new AssetLocation("game:crop-flax-9"));
+            Block young = world.GetBlock(new AssetLocation("game:crop-flax-3"));
+            if (ripe == null || young == null) { Fail("tractor: flax crop blocks exist", "game:crop-flax-9/-3 missing"); return; }
+            Check("tractor: ripe flax counts as ripe, young flax doesn't", EntityMachine.IsRipeCrop(ripe) && !EntityMachine.IsRipeCrop(young), "");
+            List<BlockPos> ahead = tractor.HarvestTargets();
+            ba.SetBlock(ripe.Id, ahead[0]);
+            ba.SetBlock(ripe.Id, ahead[1]);
+            ba.SetBlock(young.Id, ahead[2]);
+            int harvested = tractor.Harvest(null);
+            Check("tractor: harvests the ripe crops in front, leaves young ones", harvested == 2 && ba.GetBlock(ahead[0]).Id == 0
+                && ba.GetBlock(ahead[2]).Id == young.Id, $"harvested {harvested}, young now {ba.GetBlock(ahead[2]).Code}");
+            ba.SetBlock(0, ahead[2]);
         }
 
         private string[] SelBoxes(string code)

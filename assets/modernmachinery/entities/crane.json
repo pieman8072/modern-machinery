@@ -1,0 +1,128 @@
+{
+  "code": "crane",
+  "class": "modernmachinery.Machine",
+  "tags": [
+    "inanimate",
+    "vehicle"
+  ],
+  "weight": 4000,
+  "attributes": {
+    "machineType": "crane",
+    "work": "crane",
+    "maxSpeed": 0.06,
+    "reverseFactor": 0.5,
+    "turnSpeed": 0.03,
+    "turnInPlace": false,
+    "cargoSlots": 0,
+    "craneRange": 14,
+    "actionCooldownMs": 700,
+    "fuelCapacity": 2400,
+    "idleFuelPerSecond": 0.12,
+    "moveFuelPerSecond": 0.9,
+    "fuelPerAction": 2,
+    "stepProbe": 2.8,
+    "exhaust": [
+      1.4,
+      2.5,
+      -0.5
+    ],
+    "shouldSwivelFromMotion": false,
+    "speedMultiplier": 1,
+    "swimmingOffsetY": 0.2,
+    "requiresPaddlingTool": false,
+    "rightClickPickup": false,
+    "mountAnimations": {
+      "idle": "sitflooridle",
+      "ready": "sitflooridle",
+      "forwards": "sitflooridle",
+      "backwards": "sitflooridle"
+    }
+  },
+  "hitboxSize": {
+    "x": 3.0,
+    "y": 2.6,
+    "z": 3.0
+  },
+  "behaviorConfigs": {
+    "passivephysicsmultibox": {
+      "collisionBoxes": [
+        {
+          "x1": -1.1,
+          "y1": 0,
+          "z1": 0,
+          "x2": 1.1,
+          "y2": 1.9,
+          "z2": 2.5
+        },
+        {
+          "x1": -1.1,
+          "y1": 0,
+          "z1": -2.5,
+          "x2": 1.1,
+          "y2": 1.9,
+          "z2": 0
+        }
+      ],
+      "groundDragFactor": 1,
+      "airDragFallingFactor": 0.5,
+      "gravityFactor": 1.0
+    },
+    "selectionboxes": {
+      "selectionBoxes": [
+        "EngineAP"
+      ]
+    },
+    "creaturecarrier": {
+      "seats": [
+        {
+          "apName": "DriverAP",
+          "controllable": true,
+          "bodyYawLimit": null,
+          "eyeHeight": 1.2
+        }
+      ]
+    }
+  },
+  "client": {
+    "size": 1,
+    "renderer": "Shape",
+    "shape": {
+      "base": "modernmachinery:entity/crane"
+    },
+    "animations": [],
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "passivephysicsmultibox"
+      },
+      {
+        "code": "selectionboxes"
+      },
+      {
+        "code": "interpolateposition"
+      },
+      {
+        "code": "creaturecarrier"
+      }
+    ]
+  },
+  "server": {
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "passivephysicsmultibox"
+      },
+      {
+        "code": "selectionboxes"
+      },
+      {
+        "code": "creaturecarrier"
+      }
+    ]
+  },
+  "sounds": {}
+}

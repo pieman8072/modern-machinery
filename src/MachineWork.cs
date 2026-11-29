@@ -1,0 +1,421 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Vintagestory.API.Common;
+using Vintagestory.API.Common.Entities;
+using Vintagestory.API.Config;
+using Vintagestory.API.Datastructures;
+using Vintagestory.API.MathTools;
+using Vintagestory.GameContent;
+
+namespace ModernMachinery
+{
+    /// <summary>
+    /// The work of the machines added in 1.2.0, all server-side:
+    ///  - bulldozer ("blade"): Jump raises/lowers the blade; lowered + driving forward scrapes the ground in front
+    ///    (Sprint held = cut one layer below the ground).
+    ///  - tractor ("plough"): Jump raises/lowers the plough; lowered + driving tills a 3-wide strip behind into farmland.
+    ///    Sprint + Jump harvests ripe crops in front.
+    ///  - front loader ("loader"): Jump scoops loose blocks and dropped items into the bucket; Sprint + Jump (or Jump with
+    ///    nothing to scoop) empties the bucket into the nearest dump truck, or onto the ground.
+    ///  - mobile crane ("crane"): Jump picks up the block the driver looks at, Jump again sets it down where they look.
+    /// </summary>
+    public partial class EntityMachine
+    {
+        public const string ToolDownKey = "mmToolDown";
+        public const string HookKey = "mmHook";
+
+        public double BladeReachMin { get; private set; } = 2.0;
+        public double BladeReachMax { get; private set; } = 2.6;
+        public double BladeHalfWidth { get; private set; } = 1.4;
+        public int MaxBlocksPerCut { get; private set; } = 5;
+        public int WorkIntervalMs { get; private set; } = 400;
+        public double PloughReachMin { get; private set; } = 1.9;
+        public double PloughReachMax { get; private set; } = 2.5;
+        public double PloughHalfWidth { get; private set; } = 1.0;
+        public double HarvestReachMin { get; private set; } = 1.8;
+        public double HarvestReachMax { get; private set; } = 3.0;
+        public double UnloadRange { get; private set; } = 6;
+        public double CraneRange { get; private set; } = 14;
+
+        private long lastWorkMs;
+
+        private void ReadWorkAttributes(JsonObject a)
+        {
+            BladeReachMin = a["bladeReachMin"].AsDouble(BladeReachMin);
+            BladeReachMax = a["bladeReachMax"].AsDouble(BladeReachMax);
+            BladeHalfWidth = a["bladeHalfWidth"].AsDouble(BladeHalfWidth);
+            MaxBlocksPerCut = a["maxBlocksPerCut"].AsInt(MaxBlocksPerCut);
+            WorkIntervalMs = a["workIntervalMs"].AsInt(WorkIntervalMs);
+            PloughReachMin = a["ploughReachMin"].AsDouble(PloughReachMin);
+            PloughReachMax = a["ploughReachMax"].AsDouble(PloughReachMax);
+            PloughHalfWidth = a["ploughHalfWidth"].AsDouble(PloughHalfWidth);
+            HarvestReachMin = a["harvestReachMin"].AsDouble(HarvestReachMin);
+            HarvestReachMax = a["harvestReachMax"].AsDouble(HarvestReachMax);
+            UnloadRange = a["unloadRange"].AsDouble(UnloadRange);
+            CraneRange = a["craneRange"].AsDouble(CraneRange);
+        }
+
+        // ------------------------------------------------------------------ blade / plough up and down
+
+        public bool ToolDown => WatchedAttributes.GetBool(ToolDownKey);
+
+        public void SetToolDown(bool down)
+        {
+            WatchedAttributes.SetBool(ToolDownKey, down);
+            if (down) StartAnimation("tooldown"); else StopAnimation("tooldown");
+        }
+
+        /// <summary>Restores the lowered-tool animation after loading (server; animations sync to clients).</summary>
+        public override void OnEntitySpawn()
+        {
+            base.OnEntitySpawn();
+            if (World.Side == EnumAppSide.Server && ToolDown) StartAnimation("tooldown");
+        }
+
+        public override void OnEntityLoaded()
+        {
+            base.OnEntityLoaded();
+            if (World.Side == EnumAppSide.Server && ToolDown) StartAnimation("tooldown");
+        }
+
+        /// <summary>Blade and plough work while the tool is down and the machine is driving.</summary>
+        private void TickContinuousWork(IPlayer player, EntityControls c)
+        {
+            if (!ToolDown || !HasFuel) return;
+            if (Work != "blade" && Work != "plough") return;
+            bool driving = Work == "blade" ? c.Forward : (c.Forward || c.Backward);
+            if (!driving || World.ElapsedMilliseconds - lastWorkMs < WorkIntervalMs) return;
+            lastWorkMs = World.ElapsedMilliseconds;
+            if (Work == "blade") Scrape(player, c.Sprint);
+            else Till(player);
+        }
+
+        /// <summary>Block positions in a rectangle relative to the machine (forward range, half width, height offsets).</summary>
+        public List<BlockPos> AreaTargets(double fwdMin, double fwdMax, double halfWidth, params int[] yOffsets)
+        {
+            var list = new List<BlockPos>();
+            var seen = new HashSet<BlockPos>();
+            int baseY = (int)Math.Floor(Pos.Y + 0.05);
+            double fStep = Math.Max(0.3, Math.Min(0.5, Math.Abs(fwdMax - fwdMin)));
+            foreach (int dy in yOffsets)
+            {
+                for (double f = fwdMin; f <= fwdMax + 1e-6; f += fStep)
+                {
+                    for (double side = -halfWidth; side <= halfWidth + 1e-6; side += Math.Max(0.5, halfWidth / 2))
+                    {
+                        Vec3d p = Local(f, 0, side);
+                        var bp = new BlockPos((int)Math.Floor(p.X), baseY + dy, (int)Math.Floor(p.Z), Pos.Dimension);
+                        if (seen.Add(bp)) list.Add(bp);
+                    }
+                }
+            }
+            return list;
+        }
+
+        private bool MayBreak(IPlayer player, BlockPos bp)
+        {
+            return player == null || World.Claims.TryAccess(player, bp, EnumBlockAccessFlags.BuildOrBreak);
+        }
+
+        // ------------------------------------------------------------------ bulldozer
+
+        public List<BlockPos> BladeTargets(bool cut)
+        {
+            return cut ? AreaTargets(BladeReachMin, BladeReachMax, BladeHalfWidth, -1)
+                       : AreaTargets(BladeReachMin, BladeReachMax, BladeHalfWidth, 0, 1);
+        }
+
+        /// <summary>Scrapes diggable blocks in front of the blade. Returns how many were removed.</summary>
+        public int Scrape(IPlayer player, bool cut)
+        {
+            IBlockAccessor ba = World.BlockAccessor;
+            var drops = new List<ItemStack>();
+            int n = 0;
+            foreach (BlockPos bp in BladeTargets(cut))
+            {
+                if (n >= MaxBlocksPerCut) break;
+                Block b = ba.GetBlock(bp);
+                if (!IsDiggable(b) || !MayBreak(player, bp)) continue;
+                ItemStack[] d = b.GetDrops(World, bp, player);
+                if (d != null) drops.AddRange(d.Where(s => s != null && s.StackSize > 0));
+                ba.BreakBlock(bp, player, 0f);
+                n++;
+            }
+            if (n == 0) return 0;
+            if (ModernMachineryModSystem.Config.RequireFuel) SetFuel(serverFuel - FuelPerAction, forceSync: true);
+            Deliver(drops, Local(BladeReachMax + 0.8, cut ? 0.2 : 1.0, 0));
+            return n;
+        }
+
+        // ------------------------------------------------------------------ tractor
+
+        public List<BlockPos> PloughTargets()
+        {
+            return AreaTargets(-PloughReachMax, -PloughReachMin, PloughHalfWidth, -1);
+        }
+
+        /// <summary>Tills soil behind the tractor into farmland, the way the vanilla hoe does. Returns how many blocks.</summary>
+        public int Till(IPlayer player)
+        {
+            IBlockAccessor ba = World.BlockAccessor;
+            int n = 0;
+            foreach (BlockPos bp in PloughTargets())
+            {
+                Block soil = ba.GetBlock(bp);
+                if (soil?.Code == null || !soil.Code.PathStartsWith("soil")) continue;
+                if (!MayBreak(player, bp)) continue;
+                BlockPos above = bp.UpCopy();
+                Block up = ba.GetBlock(above);
+                if (up.Id != 0)
+                {
+                    if (up.Replaceable < 6000 || up.IsLiquid() || !MayBreak(player, above)) continue;
+                    ba.BreakBlock(above, player, 0f);   // tall grass and the like
+                }
+                Block farmland = World.GetBlock(new AssetLocation("farmland-dry-" + soil.LastCodePart(1)));
+                if (farmland == null) continue;
+                TreeAttribute nutrients = null;
+                if (ba.GetBlockEntity(bp) is BlockEntitySoilNutrition sn)
+                {
+                    nutrients = new TreeAttribute();
+                    sn.ToTreeAttributes(nutrients);
+                }
+                ba.SetBlock(farmland.BlockId, bp);
+                if (ba.GetBlockEntity(bp) is BlockEntityFarmland be) be.OnCreatedFromSoil(soil, nutrients);
+                ba.MarkBlockDirty(bp);
+                n++;
+            }
+            return n;
+        }
+
+        public List<BlockPos> HarvestTargets()
+        {
+            return AreaTargets(HarvestReachMin, HarvestReachMax, 1.0, 0);
+        }
+
+        public static bool IsRipeCrop(Block b)
+        {
+            return b is BlockCrop crop && crop.CropProps != null && crop.CurrentCropStage >= crop.CropProps.GrowthStages;
+        }
+
+        /// <summary>Harvests ripe crops in front of the tractor. Returns how many plants.</summary>
+        public int Harvest(IPlayer player)
+        {
+            IBlockAccessor ba = World.BlockAccessor;
+            var drops = new List<ItemStack>();
+            int n = 0;
+            foreach (BlockPos bp in HarvestTargets())
+            {
+                Block b = ba.GetBlock(bp);
+                if (!IsRipeCrop(b) || !MayBreak(player, bp)) continue;
+                ItemStack[] d = b.GetDrops(World, bp, player);
+                if (d != null) drops.AddRange(d.Where(s => s != null && s.StackSize > 0));
+                ba.BreakBlock(bp, player, 0f);
+                n++;
+            }
+            if (n == 0) return 0;
+            if (ModernMachineryModSystem.Config.RequireFuel) SetFuel(serverFuel - FuelPerAction, forceSync: true);
+            Deliver(drops, Local((HarvestReachMin + HarvestReachMax) / 2, 0.6, 0));
+            return n;
+        }
+
+        // ------------------------------------------------------------------ front loader
+
+        public Vec3d BucketPoint => Local(2.6, 0.5, 0);
+
+        /// <summary>Scoops dropped items and loose blocks in front into the bucket. Returns how many things it took.</summary>
+        public int LoaderScoop(IPlayer player)
+        {
+            if (CargoInv == null) return 0;
+            if (FreeSpaceFor() == 0)
+            {
+                Tell(player, "bucketfull", Lang.Get("modernmachinery:bucketfull"));
+                return -1;
+            }
+            int n = 0;
+            Entity[] items = World.GetEntitiesAround(BucketPoint, 2.2f, 2f, e => e is EntityItem ei && ei.Alive && ei.Itemstack != null);
+            foreach (EntityItem ei in items.OfType<EntityItem>())
+            {
+                ItemStack s = ei.Itemstack.Clone();
+                int moved = AddToCargo(s);
+                if (moved <= 0) continue;
+                n++;
+                if (s.StackSize <= 0) ei.Die();
+                else ei.Itemstack = s;
+            }
+
+            IBlockAccessor ba = World.BlockAccessor;
+            int blocks = 0;
+            foreach (BlockPos bp in AreaTargets(DigReachMin, DigReachMax, 0.9, 0, 1))
+            {
+                if (blocks >= MaxBlocksPerDig || FreeSpaceFor() == 0) break;
+                Block b = ba.GetBlock(bp);
+                if (!IsDiggable(b) || !MayBreak(player, bp)) continue;
+                ItemStack[] d = b.GetDrops(World, bp, player);
+                ba.BreakBlock(bp, player, 0f);
+                blocks++;
+                if (d == null) continue;
+                foreach (ItemStack s in d.Where(x => x != null && x.StackSize > 0))
+                {
+                    AddToCargo(s);
+                    if (s.StackSize > 0) World.SpawnItemEntity(s, BucketPoint);
+                }
+            }
+            n += blocks;
+            if (n == 0) return 0;
+            if (ModernMachineryModSystem.Config.RequireFuel) SetFuel(serverFuel - FuelPerAction, forceSync: true);
+            StartAnimation("scoop");
+            wasWorking = true;
+            return n;
+        }
+
+        /// <summary>Empties the bucket into the nearest dump truck in reach, or onto the ground. Returns how many items.</summary>
+        public int LoaderUnload(IPlayer player)
+        {
+            if (CargoInv == null || CargoEmpty)
+            {
+                Tell(player, "bucketempty", Lang.Get("modernmachinery:bucketempty"));
+                return 0;
+            }
+            EntityMachine truck = NearestTruck(BucketPoint, (float)UnloadRange);
+            int items = 0;
+            foreach (ItemSlot slot in CargoInv)
+            {
+                if (slot.Empty) continue;
+                ItemStack s = slot.Itemstack;
+                int before = s.StackSize;
+                if (truck != null) truck.AddToCargo(s);
+                if (truck == null)
+                {
+                    World.SpawnItemEntity(s.Clone(), Local(3.0, 1.0, 0));
+                    s.StackSize = 0;
+                }
+                items += before - s.StackSize;
+                if (s.StackSize <= 0) slot.Itemstack = null;
+                slot.MarkDirty();
+            }
+            if (truck != null && !CargoEmpty) Tell(player, "bedfull", Lang.Get("modernmachinery:bedfull"));
+            StartAnimation("scoop");
+            wasWorking = true;
+            return items;
+        }
+
+        // ------------------------------------------------------------------ crane
+
+        /// <summary>The block on the crane hook, or null.</summary>
+        public Block HookBlock
+        {
+            get
+            {
+                ItemStack s = (WatchedAttributes[HookKey] as ITreeAttribute)?.GetItemstack("block");
+                if (s == null) return null;
+                s.ResolveBlockOrItem(World);
+                return s.Block;
+            }
+        }
+
+        private void SetHook(Block block)
+        {
+            if (block == null)
+            {
+                WatchedAttributes.RemoveAttribute(HookKey);
+                return;
+            }
+            var tree = new TreeAttribute();
+            tree.SetItemstack("block", new ItemStack(block));
+            WatchedAttributes[HookKey] = tree;
+            WatchedAttributes.MarkPathDirty(HookKey);
+        }
+
+        private void CraneAction(IPlayer player)
+        {
+            Entity driver = DriverSeat()?.Passenger;
+            if (driver == null) return;
+            Vec3d from = driver.Pos.XYZ.Add(driver.LocalEyePos);
+            Vec3f d = EntityPos.GetViewVector(driver.Pos.Pitch, driver.Pos.Yaw);
+            Vec3d to = from.AddCopy(d.X * CraneRange, d.Y * CraneRange, d.Z * CraneRange);
+            BlockSelection bs = null;
+            EntitySelection es = null;
+            World.RayTraceForSelection(from, to, ref bs, ref es,
+                (pos, block) => block != null && block.Id != 0 && !block.IsLiquid(),
+                e => false);
+            if (bs?.Position == null)
+            {
+                Tell(player, "cranenotarget", Lang.Get("modernmachinery:cranenotarget"));
+                return;
+            }
+            bool ok = HookBlock == null ? CranePick(bs.Position, player) : CranePlace(bs.Position.AddCopy(bs.Face), player);
+            if (!ok)
+            {
+                Tell(player, HookBlock == null ? "cranecantlift" : "cranecantplace",
+                    Lang.Get(HookBlock == null ? "modernmachinery:cranecantlift" : "modernmachinery:cranecantplace"));
+            }
+        }
+
+        private bool InCraneRange(BlockPos bp)
+        {
+            return bp.ToVec3d().Add(0.5, 0.5, 0.5).DistanceTo(Pos.XYZ) <= CraneRange + 1;
+        }
+
+        public static bool CanLift(IWorldAccessor world, BlockPos bp, Block b)
+        {
+            if (b == null || b.Id == 0 || b.IsLiquid()) return false;
+            if (b.BlockMaterial == EnumBlockMaterial.Mantle) return false;          // bedrock
+            if (world.BlockAccessor.GetBlockEntity(bp) != null) return false;      // chests, doors, machines...
+            return true;
+        }
+
+        /// <summary>Lifts the block at <paramref name="bp"/> onto the hook (server).</summary>
+        public bool CranePick(BlockPos bp, IPlayer player)
+        {
+            if (HookBlock != null || !InCraneRange(bp)) return false;
+            IBlockAccessor ba = World.BlockAccessor;
+            Block b = ba.GetBlock(bp);
+            if (!CanLift(World, bp, b) || !MayBreak(player, bp)) return false;
+            SetHook(b);
+            ba.SetBlock(0, bp);
+            ba.TriggerNeighbourBlockUpdate(bp);
+            if (ModernMachineryModSystem.Config.RequireFuel) SetFuel(serverFuel - FuelPerAction, forceSync: true);
+            return true;
+        }
+
+        /// <summary>Sets the hooked block down at <paramref name="bp"/>, if that spot is free (server).</summary>
+        public bool CranePlace(BlockPos bp, IPlayer player)
+        {
+            Block hook = HookBlock;
+            if (hook == null || !InCraneRange(bp)) return false;
+            IBlockAccessor ba = World.BlockAccessor;
+            Block there = ba.GetBlock(bp);
+            if (there.Id != 0 && there.Replaceable < 6000) return false;
+            if (!MayBreak(player, bp)) return false;
+            ba.SetBlock(hook.BlockId, bp);
+            ba.TriggerNeighbourBlockUpdate(bp);
+            SetHook(null);
+            return true;
+        }
+
+        private void DropHook(Vec3d at)
+        {
+            Block hook = HookBlock;
+            if (hook == null) return;
+            World.SpawnItemEntity(new ItemStack(hook), at);
+            SetHook(null);
+        }
+
+        // ------------------------------------------------------------------ look-at lines for the new machines
+
+        private string WorkInfoText()
+        {
+            switch (Work)
+            {
+                case "blade": return Lang.Get(ToolDown ? "modernmachinery:info-blade-down" : "modernmachinery:info-blade-up");
+                case "plough": return Lang.Get(ToolDown ? "modernmachinery:info-plough-down" : "modernmachinery:info-plough-up");
+                case "crane":
+                    Block hook = HookBlock;
+                    return hook == null ? Lang.Get("modernmachinery:info-hook-empty")
+                                        : Lang.Get("modernmachinery:info-hook", hook.GetPlacedBlockName(World, Pos.AsBlockPos));
+                default: return null;
+            }
+        }
+    }
+}

@@ -8,6 +8,8 @@
   "weight": 4000,
   "attributes": {
     "machineType": "dumptruck",
+    "work": "dump",
+    "acceptsLoads": true,
     "maxSpeed": 0.1,
     "reverseFactor": 0.4,
     "turnSpeed": 0.04,

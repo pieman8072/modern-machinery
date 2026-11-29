@@ -1,0 +1,141 @@
+{
+  "code": "tractor",
+  "class": "modernmachinery.Machine",
+  "tags": [
+    "inanimate",
+    "vehicle"
+  ],
+  "weight": 4000,
+  "attributes": {
+    "machineType": "tractor",
+    "work": "plough",
+    "maxSpeed": 0.09,
+    "reverseFactor": 0.5,
+    "turnSpeed": 0.045,
+    "turnInPlace": false,
+    "cargoSlots": 0,
+    "ploughReachMin": 1.9,
+    "ploughReachMax": 2.5,
+    "ploughHalfWidth": 1.0,
+    "workIntervalMs": 300,
+    "harvestReachMin": 1.8,
+    "harvestReachMax": 3.0,
+    "actionCooldownMs": 700,
+    "fuelCapacity": 1600,
+    "idleFuelPerSecond": 0.08,
+    "moveFuelPerSecond": 0.6,
+    "fuelPerAction": 1,
+    "stepProbe": 1.9,
+    "exhaust": [
+      0.55,
+      2.25,
+      -0.25
+    ],
+    "shouldSwivelFromMotion": false,
+    "speedMultiplier": 1,
+    "swimmingOffsetY": 0.2,
+    "requiresPaddlingTool": false,
+    "rightClickPickup": false,
+    "mountAnimations": {
+      "idle": "sitflooridle",
+      "ready": "sitflooridle",
+      "forwards": "sitflooridle",
+      "backwards": "sitflooridle"
+    }
+  },
+  "hitboxSize": {
+    "x": 2.4,
+    "y": 2.5,
+    "z": 2.4
+  },
+  "behaviorConfigs": {
+    "passivephysicsmultibox": {
+      "collisionBoxes": [
+        {
+          "x1": -1.05,
+          "y1": 0,
+          "z1": 0,
+          "x2": 1.05,
+          "y2": 1.5,
+          "z2": 1.7
+        },
+        {
+          "x1": -1.05,
+          "y1": 0,
+          "z1": -1.7,
+          "x2": 1.05,
+          "y2": 1.5,
+          "z2": 0
+        }
+      ],
+      "groundDragFactor": 1,
+      "airDragFallingFactor": 0.5,
+      "gravityFactor": 1.0
+    },
+    "selectionboxes": {
+      "selectionBoxes": [
+        "EngineAP"
+      ]
+    },
+    "creaturecarrier": {
+      "seats": [
+        {
+          "apName": "DriverAP",
+          "controllable": true,
+          "bodyYawLimit": null,
+          "eyeHeight": 1.25
+        }
+      ]
+    }
+  },
+  "client": {
+    "size": 1,
+    "renderer": "Shape",
+    "shape": {
+      "base": "modernmachinery:entity/tractor"
+    },
+    "animations": [
+      {
+        "code": "tooldown",
+        "animation": "tooldown",
+        "animationSpeed": 1,
+        "easeInSpeed": 4,
+        "easeOutSpeed": 3
+      }
+    ],
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "passivephysicsmultibox"
+      },
+      {
+        "code": "selectionboxes"
+      },
+      {
+        "code": "interpolateposition"
+      },
+      {
+        "code": "creaturecarrier"
+      }
+    ]
+  },
+  "server": {
+    "behaviors": [
+      {
+        "code": "repulseagents"
+      },
+      {
+        "code": "passivephysicsmultibox"
+      },
+      {
+        "code": "selectionboxes"
+      },
+      {
+        "code": "creaturecarrier"
+      }
+    ]
+  },
+  "sounds": {}
+}

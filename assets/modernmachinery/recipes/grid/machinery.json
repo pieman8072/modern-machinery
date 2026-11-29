@@ -165,5 +165,138 @@
       "code": "modernmachinery:dumptruck",
       "quantity": 1
     }
+  },
+  {
+    "ingredientPattern": "PPP,HEH,TPT",
+    "ingredients": {
+      "H": {
+        "type": "item",
+        "code": "modernmachinery:hydraulicram",
+        "quantity": 1
+      },
+      "P": {
+        "type": "item",
+        "code": "game:metalplate-steel",
+        "quantity": 1
+      },
+      "E": {
+        "type": "item",
+        "code": "modernmachinery:engine",
+        "quantity": 1
+      },
+      "T": {
+        "type": "item",
+        "code": "modernmachinery:track",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "modernmachinery:bulldozer",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "HPH,PEP,WPW",
+    "ingredients": {
+      "H": {
+        "type": "item",
+        "code": "modernmachinery:hydraulicram",
+        "quantity": 1
+      },
+      "P": {
+        "type": "item",
+        "code": "game:metalplate-steel",
+        "quantity": 1
+      },
+      "E": {
+        "type": "item",
+        "code": "modernmachinery:engine",
+        "quantity": 1
+      },
+      "W": {
+        "type": "item",
+        "code": "modernmachinery:wheel",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "modernmachinery:loader",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": "CI ,HEP,WWW",
+    "ingredients": {
+      "C": {
+        "type": "item",
+        "code": "game:metalchain-iron",
+        "quantity": 1
+      },
+      "I": {
+        "type": "item",
+        "code": "game:ingot-steel",
+        "quantity": 1
+      },
+      "H": {
+        "type": "item",
+        "code": "modernmachinery:hydraulicram",
+        "quantity": 1
+      },
+      "E": {
+        "type": "item",
+        "code": "modernmachinery:engine",
+        "quantity": 1
+      },
+      "P": {
+        "type": "item",
+        "code": "game:metalplate-steel",
+        "quantity": 1
+      },
+      "W": {
+        "type": "item",
+        "code": "modernmachinery:wheel",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 3,
+    "output": {
+      "type": "item",
+      "code": "modernmachinery:crane",
+      "quantity": 1
+    }
+  },
+  {
+    "ingredientPattern": " E ,WPW",
+    "ingredients": {
+      "E": {
+        "type": "item",
+        "code": "modernmachinery:engine",
+        "quantity": 1
+      },
+      "P": {
+        "type": "item",
+        "code": "game:metalplate-iron",
+        "quantity": 1
+      },
+      "W": {
+        "type": "item",
+        "code": "modernmachinery:wheel",
+        "quantity": 1
+      }
+    },
+    "width": 3,
+    "height": 2,
+    "output": {
+      "type": "item",
+      "code": "modernmachinery:tractor",
+      "quantity": 1
+    }
   }
 ]
