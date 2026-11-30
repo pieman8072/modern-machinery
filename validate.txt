@@ -1,0 +1,46 @@
+
+OK  assets/modernmachinery/itemtypes/wheel.json: 1 variants expand
+OK  assets/modernmachinery/itemtypes/engine.json: 1 variants expand
+OK  assets/modernmachinery/itemtypes/crane.json: 1 variants expand
+OK  assets/modernmachinery/itemtypes/excavator.json: 1 variants expand
+OK  assets/modernmachinery/itemtypes/dumptruck.json: 1 variants expand
+OK  assets/modernmachinery/itemtypes/loader.json: 1 variants expand
+OK  assets/modernmachinery/itemtypes/hydraulicram.json: 1 variants expand
+OK  assets/modernmachinery/itemtypes/tractor.json: 1 variants expand
+OK  assets/modernmachinery/itemtypes/track.json: 1 variants expand
+OK  assets/modernmachinery/itemtypes/bulldozer.json: 1 variants expand
+OK  assets/modernmachinery/entities/crane.json: class registered, shape, seats and animations found
+OK  assets/modernmachinery/entities/excavator.json: class registered, shape, seats and animations found
+OK  assets/modernmachinery/entities/dumptruck.json: class registered, shape, seats and animations found
+OK  assets/modernmachinery/entities/loader.json: class registered, shape, seats and animations found
+OK  assets/modernmachinery/entities/tractor.json: class registered, shape, seats and animations found
+OK  assets/modernmachinery/entities/bulldozer.json: class registered, shape, seats and animations found
+OK  29 lang keys used in C# are translated
+OK  assets/modernmachinery/itemtypes/crane.json: handbook extraSections keys translated
+OK  assets/modernmachinery/itemtypes/excavator.json: handbook extraSections keys translated
+OK  assets/modernmachinery/itemtypes/dumptruck.json: handbook extraSections keys translated
+OK  assets/modernmachinery/itemtypes/loader.json: handbook extraSections keys translated
+OK  assets/modernmachinery/itemtypes/tractor.json: handbook extraSections keys translated
+OK  assets/modernmachinery/itemtypes/bulldozer.json: handbook extraSections keys translated
+OK  assets/modernmachinery/recipes/grid/machinery.json[0]: game:metalplate-steel -> vanilla 'metalplate' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[0]: game:ingot-steel -> vanilla 'ingot' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[0]: game:gear-rusty -> vanilla 'gear' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[0]: game:metalchain-iron -> vanilla 'metalchain' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[1]: game:ingot-steel -> vanilla 'ingot' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[1]: game:leather-normal-plain -> vanilla 'leather' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[2]: game:metalchain-iron -> vanilla 'metalchain' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[2]: game:metalplate-iron -> vanilla 'metalplate' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[2]: game:gear-rusty -> vanilla 'gear' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[3]: game:leather-normal-plain -> vanilla 'leather' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[3]: game:metalplate-iron -> vanilla 'metalplate' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[4]: game:metalplate-steel -> vanilla 'metalplate' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[5]: game:metalplate-steel -> vanilla 'metalplate' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[6]: game:metalplate-steel -> vanilla 'metalplate' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[7]: game:metalplate-steel -> vanilla 'metalplate' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[8]: game:metalchain-iron -> vanilla 'metalchain' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[8]: game:ingot-steel -> vanilla 'ingot' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[8]: game:metalplate-steel -> vanilla 'metalplate' exists
+OK  assets/modernmachinery/recipes/grid/machinery.json[9]: game:metalplate-iron -> vanilla 'metalplate' exists
+OK  vanilla uses handbook extraSections too (18 files, e.g. assets/survival/itemtypes/resource/charcoal.json)
+
+29 JSON files checked: 0 errors, 0 warnings

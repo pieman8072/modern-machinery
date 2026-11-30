@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  Restored /home/runner/work/modern-machinery/modern-machinery/ModernMachinery.csproj (in 50 ms).
+  ModernMachinery -> /home/runner/work/modern-machinery/modern-machinery/bin/Release/ModernMachinery.dll
+  Zipping directory "/home/runner/work/modern-machinery/modern-machinery/obj/package/" to "/home/runner/work/modern-machinery/modern-machinery/bin/Release/modernmachinery_1.2.2.zip".
+  Packaged mod: /home/runner/work/modern-machinery/modern-machinery/bin/Release/modernmachinery_1.2.2.zip
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.52
