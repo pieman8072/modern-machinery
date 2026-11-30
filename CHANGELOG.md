@@ -2,6 +2,10 @@
 
 All notable changes to Modern Machinery are listed here.
 
+## [1.2.2] - 2026-11-30
+### Added
+- **Modern Machinery creative tab.** All the machines and parts now have their own tab in the creative inventory (they're still in the General tab too).
+
 ## [1.2.1] - 2026-11-29
 ### Fixed
 - **The tractor works from farmland.** Standing on farmland (or a slab or path) it reached one row too low, so it couldn't harvest the crops it was driving through or plough next to them. The same fix applies to every machine's digging and to climbing steps from farmland.

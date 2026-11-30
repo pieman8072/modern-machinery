@@ -570,7 +570,7 @@ def machine_item(code):
             "handbook": {"extraSections": [{"title": f"{MODID}:handbook-{code}-title", "text": f"{MODID}:handbook-{code}-text"}]},
         },
         "shape": {"base": f"{MODID}:entity/{code}"},
-        "creativeinventory": {"general": ["*"], "items": ["*"]},
+        "creativeinventory": {"general": ["*"], "modernmachinery": ["*"]},
         **transforms(0.5, 0.9, 0.2, (3, 6)),
     }
 
@@ -580,7 +580,7 @@ def part_item(code):
         "code": code,
         "maxstacksize": 8,
         "shape": {"base": f"{MODID}:item/{code}"},
-        "creativeinventory": {"general": ["*"], "items": ["*"]},
+        "creativeinventory": {"general": ["*"], "modernmachinery": ["*"]},
         **transforms(1.6, 1.6, 0.6, (0, 2)),
     }
 
@@ -635,6 +635,8 @@ CONTROLS = ("Right-click to climb in, sneak to climb out. W and S drive, A and D
             "refuel by right-clicking the machine with fuel in your hand. "
             "Sneak + right-click with an empty hand picks the machine up again (the fuel stays in it).")
 LANG = {
+    # creative inventory tab (the game looks tab names up as game:tabname-<tab code>)
+    "game:tabname-modernmachinery": "Modern Machinery",
     "item-excavator": "Excavator",
     "item-dumptruck": "Dump truck",
     "item-engine": "Diesel engine",

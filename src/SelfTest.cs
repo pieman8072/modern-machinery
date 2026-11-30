@@ -77,6 +77,15 @@ namespace ModernMachinery
                 Check($"shape for {code} exists",
                     sapi.Assets.Exists(new AssetLocation(M, $"shapes/entity/{code}.json")), "asset missing");
             }
+            // Everything is in the mod's own creative tab, and the tab has a name.
+            var allItems = world.Items.Where(i => i?.Code?.Domain == M).ToList();
+            var notInTab = allItems.Where(i => i.CreativeInventoryTabs == null || !i.CreativeInventoryTabs.Contains(M)).Select(i => i.Code.Path).ToList();
+            Check($"all {allItems.Count} items are in the Modern Machinery creative tab", allItems.Count == 10 && notInTab.Count == 0,
+                $"{allItems.Count} items, not in the tab: {string.Join(", ", notInTab)}");
+            Check("the creative tab name is translated", Lang.Get("game:tabname-" + M) == "Modern Machinery", $"got '{Lang.Get("game:tabname-" + M)}'");
+            Check("vanilla tab names use the same lang key pattern", Lang.Get("game:tabname-general") != "game:tabname-general"
+                && Lang.Get("game:tabname-general") != "tabname-general", $"got '{Lang.Get("game:tabname-general")}'");
+
             foreach (string part in new[] { "engine", "hydraulicram", "track", "wheel" })
             {
                 Item item = world.GetItem(new AssetLocation(M, part));
