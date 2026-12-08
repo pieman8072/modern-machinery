@@ -1,0 +1,394 @@
+8.12.2026 22:38:09 [Notification] Server logger started.
+8.12.2026 22:38:09 [Notification] Game Version: v1.22.7 (Stable)
+8.12.2026 22:38:09 [Notification] C# Framework: .net 10.0.16
+8.12.2026 22:38:09 [Notification] Zstd Version: 1.5.7
+8.12.2026 22:38:09 [Notification] Operating System: Linux (Ubuntu 26.04.1 LTS) [Kernel 7.0.0.1020]
+8.12.2026 22:38:09 [Notification] CPU Cores: 4
+8.12.2026 22:38:09 [Notification] CPU: AMD EPYC 7763 64-Core Processor
+8.12.2026 22:38:09 [Notification] Available RAM: 15983 MB
+8.12.2026 22:38:09 [Event] It begins...
+8.12.2026 22:38:09 [Event] Launching server...
+8.12.2026 22:38:09 [Event] It senses...
+8.12.2026 22:38:09 [Event] Server v1.22.7, network v1.22.6, api v1.22.0
+8.12.2026 22:38:09 [Notification] Entering runphase Initialization
+8.12.2026 22:38:09 [Event] Loading configuration...
+8.12.2026 22:38:09 [Notification] Entering runphase Configuration
+8.12.2026 22:38:09 [Notification] serverconfig.json not found, creating new one
+8.12.2026 22:38:09 [Notification] Loading savegame
+8.12.2026 22:38:09 [Notification] Create new save game data. Playstyle: surviveandbuild
+8.12.2026 22:38:09 [Notification] Savegame /tmp/tmp.wc3a5t1gJR/data/Saves/default.vcdbs loaded
+8.12.2026 22:38:09 [Notification] World size = 1024000 256 1024000
+8.12.2026 22:38:09 [Notification] Start discovering assets
+8.12.2026 22:38:09 [Notification] Found 2 base assets in category blocktypes
+8.12.2026 22:38:09 [Notification] Found 0 base assets in category itemtypes
+8.12.2026 22:38:09 [Notification] Found 35 base assets in category lang
+8.12.2026 22:38:09 [Notification] Found 0 base assets in category patches
+8.12.2026 22:38:09 [Notification] Found 24 base assets in category config
+8.12.2026 22:38:09 [Notification] Found 0 base assets in category worldproperties
+8.12.2026 22:38:09 [Notification] Found 1 base assets in category sounds
+8.12.2026 22:38:09 [Notification] Found 230 base assets in category shapes
+8.12.2026 22:38:09 [Notification] Found 21 base assets in category textures
+8.12.2026 22:38:09 [Notification] Found 0 base assets in category recipes
+8.12.2026 22:38:09 [Notification] Found 0 base assets in category worldgen
+8.12.2026 22:38:09 [Notification] Found 3 base assets in category entities
+8.12.2026 22:38:09 [Notification] Found 316 base assets in total
+8.12.2026 22:38:09 [Event] Building assets...
+8.12.2026 22:38:09 [Notification] Entering runphase LoadAssets
+8.12.2026 22:38:10 [Notification] Will search the following paths for mods:
+8.12.2026 22:38:10 [Notification]     ~/work/modern-machinery/modern-machinery/vs/Mods
+8.12.2026 22:38:10 [Notification]     /tmp/tmp.wc3a5t1gJR/data/Mods
+8.12.2026 22:38:10 [Notification] Found 5 mods (0 disabled)
+8.12.2026 22:38:10 [Notification] Mods, sorted by dependency: game, modernmachinery, vintagedoctor, creative, survival
+8.12.2026 22:38:10 [Notification] Instantiated 150 mod systems from 5 enabled mods
+8.12.2026 22:38:10 [Notification] External Origins in load order: modorigin@~/work/modern-machinery/modern-machinery/vs/assets/creative/, modorigin@~/work/modern-machinery/modern-machinery/vs/assets/survival/, mod@modernmachinery_1.2.3.zip, mod@vintagedoctor_1.13.1.zip
+8.12.2026 22:38:10 [Notification] Found 541 external assets in category blocktypes
+8.12.2026 22:38:10 [Notification] Found 325 external assets in category itemtypes
+8.12.2026 22:38:10 [Notification] Found 2 external assets in category lang
+8.12.2026 22:38:10 [Notification] Found 10 external assets in category patches
+8.12.2026 22:38:10 [Notification] Found 129 external assets in category config
+8.12.2026 22:38:10 [Notification] Found 25 external assets in category worldproperties
+8.12.2026 22:38:10 [Notification] Found 1 external assets in category sounds
+8.12.2026 22:38:10 [Notification] Found 6133 external assets in category shapes
+8.12.2026 22:38:10 [Notification] Found 34 external assets in category textures
+8.12.2026 22:38:10 [Notification] Found 420 external assets in category recipes
+8.12.2026 22:38:10 [Notification] Found 1455 external assets in category worldgen
+8.12.2026 22:38:10 [Notification] Found 80 external assets in category entities
+8.12.2026 22:38:10 [Notification] Found 0 external assets in category compatibility
+8.12.2026 22:38:10 [Notification] Reloaded lang file with mod assets
+8.12.2026 22:38:10 [Notification] Compatibility lib: 0 assets added, 0 assets replaced.
+8.12.2026 22:38:10 [Notification] JsonPatch Loader: 14 patches total, successfully applied 14 patches, unmet conditions on 23 patches, no errors
+8.12.2026 22:38:11 [Event] It remembers...
+8.12.2026 22:38:13 [Notification] Loaded 4478 unique items
+8.12.2026 22:38:13 [Event] All that came before...
+8.12.2026 22:38:17 [Notification] Loaded 14089 unique blocks
+8.12.2026 22:38:17 [Notification] Loaded 826 unique entitiess
+8.12.2026 22:38:17 [Notification] BlockLoader: Entities, Blocks and Items loaded
+8.12.2026 22:38:17 [Event] Remapping blocks and items...
+8.12.2026 22:38:17 [Event] 15 cooking recipes loaded
+8.12.2026 22:38:17 [Event] Taste and smell...
+8.12.2026 22:38:17 [Event] 9 metal alloys loaded
+8.12.2026 22:38:17 [Event] Glimmers in the soil...
+8.12.2026 22:38:19 [Event] 1162 grid recipes loaded from 269 files
+8.12.2026 22:38:19 [Event] Grand inventions...
+8.12.2026 22:38:19 [Event] 44 smithing recipes loaded from 43 files
+8.12.2026 22:38:19 [Event] Burning sparks...
+8.12.2026 22:38:19 [Event] 31 clay forming recipes loaded from 31 files
+8.12.2026 22:38:19 [Event] Molded forms...
+8.12.2026 22:38:19 [Event] 12 knapping recipes loaded from 12 files
+8.12.2026 22:38:19 [Event] Simple tools...
+8.12.2026 22:38:19 [Event] 90 barrel recipe recipes loaded from 41 files
+8.12.2026 22:38:19 [Notification] Tags registry was locked.
+8.12.2026 22:38:19 [Notification] Entering runphase AssetsFinalize
+8.12.2026 22:38:19 [Event] Server assets loaded, parsed, registered and finalized
+8.12.2026 22:38:19 [Event] Initialising systems...
+8.12.2026 22:38:19 [Notification] Entering runphase LoadGamePre
+8.12.2026 22:38:20 [Notification] Reloaded 19 weather patterns, 5 wind patterns and 5 weather events
+8.12.2026 22:38:20 [Notification] [modernmachinery] SelfTestOnStart is on: the self-test will run once the world is loaded.
+8.12.2026 22:38:20 [Notification] Started 127 systems on Server:
+8.12.2026 22:38:20 [Notification]     Mod 'VSEssentials.dll' (game):
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.Core
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenTerra
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenSnowLayer
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.EntityPartitioning
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ErrorReporter
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenTerraPostProcess
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.ModCompatiblityUtil
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.NoObf.ModJsonPatchLoader
+8.12.2026 22:38:20 [Notification]         FluffyClouds.FluffyCloudsModSystem
+8.12.2026 22:38:20 [Notification]         Vintagestory.Systems.ModSystemTfEditFromAttributes
+8.12.2026 22:38:20 [Notification]         Vintagestory.Essentials.PathfindSystem
+8.12.2026 22:38:20 [Notification]         Vintagestory.Essentials.PathFindDebug
+8.12.2026 22:38:20 [Notification]         Vintagestory.Essentials.PathfindingAsync
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.JsonExport
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.ModBasicBlocksLoader
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenMaps
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenRockStrataNew
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenHotSprings
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenCreatures
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.ModSystemWorldGenStructures
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemItemRendererOptimizer
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.AiRuntimeConfig
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemSyncHarvestableDropsToClient
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemEmotes
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.LeafBlockDecay
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.POIRegistry
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.RoomRegistry
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.WeatherSystemCommands
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.WeatherSystemServer
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.SystemRemotePlayerTracking
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.WorldMapManager
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenDeposits
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.NoObf.ModRegistryObjectTypeLoader
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.LoadColorMaps
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenCaves
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenStructures
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.WgenCommands
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenBlockLayers
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenPonds
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ClothManager
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenStructuresPosPass
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenVegetationAndPatches
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenRivulets
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenLightSurvival
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.CollectibleBuffDebug
+8.12.2026 22:38:20 [Notification]     Mod 'VSSurvivalMod.dll' (survival):
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemControlPoints
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.SurvivalCoreSystem
+8.12.2026 22:38:20 [Notification]         Vintagestory.Systems.StoryLockableDoor
+8.12.2026 22:38:20 [Notification]         Vintagestory.Client.NoObf.StoryGenFailedSystem
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.UpgradeTasks
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.ChiselBlockBulkSetMaterial
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.ModSystemDetailModeSync
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.NpcControl
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.ModSystemTiledDungeons
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemExplosionAffectedStability
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.MyceliumSystem
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModsystemButterflySpawnCondsExtra
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemFishInstaFlee
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemCatchCreature
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.FishingSupportModSystem
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemGliding
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemSnowShoveling
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemSubTongsDurability
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemSwoopDev
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.Timeswitch
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ClutterBookshelfUtil
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ScreenshakeToClientModSystem
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemResoArchiveCommands
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.StoryStructuresSpawnConditions
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemNPCHairStyling
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemSkinnableAdditions
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemVillagerDebug
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemAuction
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemBlockReinforcement
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.Core
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemBoatingSoundAndRatlineStamina
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.CharacterSystem
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.CustomSpawnConditions
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.VariablesModSystem
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModsystemElevator
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ActivityModSystem
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ActivityEditorSystem
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemFarming
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemCommandHandbook
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemTutorial
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.HeldItemMouseInputHandler
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemCorpseReturnTeleporter
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemNightVision
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.TobiasTeleporter
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModJournal
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.LiquidItemStackRenderer
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemStructureLocator
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModLootRandomizer
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemEntityOwnership
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemRifts
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemRiftWeather
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSleeping
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemSupportBeamPlacer
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.TeleporterManager
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModTemperature
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.SystemTemporalStability
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.TemporalStabilityEffects
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemClimateSpecificTraderTypes
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemWearableStats
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemEditableBook
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.Mechanics.ModSystemWindTurbulence
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.Mechanics.MechanicalPowerMod
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenDungeons
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.GenStoryStructures
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.WgenCommandsExt
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenDevastationLayer
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.RecipeRegistrySystem
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.RecipeLoader
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemFishDepletion
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemWormGrunting
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemFireFromLightning
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemOreMap
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemSnowballs
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.HumanoidOutfits
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.ModSystemDevastationEffects
+8.12.2026 22:38:20 [Notification]         Vintagestory.GameContent.DisableRecipeRegisteringSystem
+8.12.2026 22:38:20 [Notification]     Mod 'VSCreativeMod.dll' (creative):
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.Core
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.WorldEdit.WorldEdit
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenBlockLayersFlat
+8.12.2026 22:38:20 [Notification]         Vintagestory.ServerMods.GenLightCreative
+8.12.2026 22:38:20 [Notification]     Mod 'vintagedoctor_1.13.1.zip' (vintagedoctor):
+8.12.2026 22:38:20 [Notification]         VintageDoctor.VintageDoctorSystem
+8.12.2026 22:38:20 [Notification]     Mod 'modernmachinery_1.2.3.zip' (modernmachinery):
+8.12.2026 22:38:20 [Notification]         ModernMachinery.ModernMachineryModSystem
+8.12.2026 22:38:20 [Event] 26 traits loaded from 1 files
+8.12.2026 22:38:20 [Event] 6 classes loaded from 1 files
+8.12.2026 22:38:22 [Notification] Server map set
+8.12.2026 22:38:22 [Event] A world unbroken...
+8.12.2026 22:38:22 [Notification] Entering runphase GameReady
+8.12.2026 22:38:22 [Notification] Entering runphase WorldReady
+8.12.2026 22:38:22 [Event] The center unfolding...
+8.12.2026 22:38:22 [Event] Starting world generators...
+8.12.2026 22:38:27 [Notification] Reloaded 35 tree generators
+8.12.2026 22:38:27 [Event] Loading 7x7x8 spawn chunks...
+8.12.2026 22:38:27 [Event] 0% (49 in queue)
+8.12.2026 22:38:27 [Event] The carved mountains...
+8.12.2026 22:38:30 [Event] 0% (49 in queue)
+8.12.2026 22:38:30 [Event] The rolling hills...
+8.12.2026 22:38:32 [Event] 0% (81 in queue)
+8.12.2026 22:38:32 [Event] The sheer cliffs...
+8.12.2026 22:38:33 [Event] 0% (113 in queue)
+8.12.2026 22:38:33 [Event] The endless plains...
+8.12.2026 22:38:35 [Event] 0% (152 in queue)
+8.12.2026 22:38:35 [Event] The winter snows...
+8.12.2026 22:38:36 [Event] 0% (178 in queue)
+8.12.2026 22:38:36 [Event] And scorching deserts...
+8.12.2026 22:38:38 [Event] Begin game ticking...
+8.12.2026 22:38:38 [Event] ... it calls to you
+8.12.2026 22:38:38 [Notification] Entering runphase RunGame
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity type excavator registered
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity excavator uses EntityMachine
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity excavator has the creature carrier (seat) behaviour
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item excavator registered as ItemMachine
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item excavator places entity excavator
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item excavator in the creative inventory
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS shape for excavator exists
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity type dumptruck registered
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity dumptruck uses EntityMachine
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity dumptruck has the creature carrier (seat) behaviour
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item dumptruck registered as ItemMachine
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item dumptruck places entity dumptruck
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item dumptruck in the creative inventory
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS shape for dumptruck exists
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity type bulldozer registered
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity bulldozer uses EntityMachine
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity bulldozer has the creature carrier (seat) behaviour
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item bulldozer registered as ItemMachine
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item bulldozer places entity bulldozer
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item bulldozer in the creative inventory
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS shape for bulldozer exists
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity type loader registered
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity loader uses EntityMachine
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity loader has the creature carrier (seat) behaviour
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item loader registered as ItemMachine
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item loader places entity loader
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item loader in the creative inventory
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS shape for loader exists
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity type crane registered
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity crane uses EntityMachine
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity crane has the creature carrier (seat) behaviour
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item crane registered as ItemMachine
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item crane places entity crane
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item crane in the creative inventory
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS shape for crane exists
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity type tractor registered
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity tractor uses EntityMachine
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS entity tractor has the creature carrier (seat) behaviour
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item tractor registered as ItemMachine
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item tractor places entity tractor
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS item tractor in the creative inventory
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS shape for tractor exists
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS all 10 items are in the Modern Machinery creative tab
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS the creative tab name is translated
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS vanilla tab names use the same lang key pattern
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS part engine registered
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS part hydraulicram registered
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS part track registered
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS part wheel registered
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS game:charcoal is a fuel
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS game:coke is a fuel
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS game:firewood is not a fuel
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS game:ore-bituminouscoal is a fuel
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS game:ore-anthracite is a fuel
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] INFO lignite (brown coal) fuel value: 308, burns at 1100
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS game:soil-medium-none is diggable
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS game:gravel-granite is diggable
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS game:sand-granite is diggable
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS game:rock-granite is not diggable
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS air is not diggable
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS all 10 crafting recipes loaded with resolved outputs
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS lang 'item-excavator' translated
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS lang 'item-dumptruck' translated
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS lang 'item-creature-excavator' translated
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS lang 'handbook-excavator-text' translated
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS lang 'handbook-dumptruck-text' translated
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS lang 'nofuel' translated
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS lang 'help-refuel' translated
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS fuel info text
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS excavator spawned
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS dump truck spawned
+8.12.2026 22:38:38 [Notification] [modernmachinery] [selftest] PASS bulldozer, loader, crane and tractor spawned
+8.12.2026 22:38:38 [Notification] Starting server threads
+8.12.2026 22:38:38 [Event] Dedicated Server now running on Port 42420 and all ips!
+8.12.2026 22:38:38 [Event] Return again.
+8.12.2026 22:38:38 [Notification] Please be aware that as of 1.20, servers default configurations have changed - servers no longer register themselves to the public servers list and are invite-only (whitelisted) out of the box. If you desire so, you can enable server advertising with '/serverconfig advertise on' and disable the whitelist mode with '/serverconfig whitelistmode off'
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS excavator alive and loaded
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS excavator settings from JSON
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS truck settings from JSON
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS excavator has one controllable driver seat on DriverAP
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS a new machine has no fuel
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS a machine sinks (density above water)
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS yaw 0 faces +z
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS refuelling with charcoal fills the tank
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS firewood is refused
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS the bucket reaches the 6 soil blocks in front
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS one scoop digs all 6 soil blocks
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS digging uses fuel
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS dug soil goes into the nearby dump truck
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS Ctrl + Jump on flat ground digs nothing (no holes)
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS the next scoop digs below ground level
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS digging down leaves the stone
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS the scoop reaches 3 layers below ground
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS nothing left to dig gives 0
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS truck load survives save and load
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS the bed takes at most 24 stacks
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS tipping dumps everything
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS dumped items lie behind the truck
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS an empty tank reads as no fuel
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS looking at a machine shows its fuel
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS looking at a truck shows its load
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS engine bay has one fuel slot on both machines
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS only the truck has a bed inventory (24 slots)
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS inventory ids are unique per machine
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS the fuel slot takes charcoal
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS the fuel slot refuses firewood
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS the fuel slot refuses soil
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS fuel in the engine bay is fed into the tank
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS the tank is not overfilled from the slot
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS the engine bay contents are saved
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS selection boxes for the engine and the bed are configured
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS a 1.0.x truck load is moved into the bed
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS bulldozer: work is the blade, tracks turn in place
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS bulldozer: Jump lowers the blade
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS bulldozer: the blade scrapes soil in front of it
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS bulldozer: Sprint cuts one layer below the ground
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS bulldozer: cutting down takes soil, leaves stone
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS bulldozer: Jump again raises the blade
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS bulldozer: holding Jump lowers the blade once; the next press raises it
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS bulldozer: look-at shows the blade
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS loader: a 6-stack bucket, not a truck
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS only the dump truck takes loads
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS loader: the bucket covers the same width left and right
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS loader: scoops dropped items and loose blocks
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS loader: Sprint + Jump empties the bucket into the nearby truck
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS loader: look-at shows the bucket
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS crane: starts with an empty hook
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS crane: lifts a block
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS crane: can't lift a second block
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS crane: look-at shows the hooked block
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS crane: won't set a block down inside another
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS crane: sets the block down
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS crane: reach is limited
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS crane: won't set a block down inside a machine or creature
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS crane: won't lift a chest (it holds things)
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS crane: won't lift bedrock
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS crane: hook loaded before the destruction test
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS crane: a destroyed crane drops the block on its hook
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS tractor: work is the plough, steers like a car
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS tractor: on farmland or slabs it still ploughs the ground and harvests the crops on it
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS tractor: the plough works a strip 3 wide behind it, in the ground
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS tractor: ploughing turns soil into farmland
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS tractor: farmland gets its block entity
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS tractor: tall grass on top is cleared
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS tractor: ploughing again changes nothing
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS tractor: ripe flax counts as ripe, young flax doesn't
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] PASS tractor: harvests the ripe crops in front, leaves young ones
+8.12.2026 22:38:39 [Notification] [modernmachinery] [selftest] DONE 142 passed, 0 failed (game 1.22.7)
+8.12.2026 22:38:42 [Notification] [vintagedoctor] Check-up after start-up: nothing wrong (19 ms to read the logs and folders).
+8.12.2026 22:38:48 [Warning] Server overloaded. A tick took 633ms to complete.

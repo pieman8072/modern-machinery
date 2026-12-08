@@ -1,0 +1,7 @@
+== Modern Machinery 1.2.3 ==
+• Log deep scan: Modern Machinery wrote 2 kind(s) of ordinary line(s) that sound like trouble (2 line(s))
+  [modernmachinery] [selftest] PASS firewood is refused
+  [modernmachinery] [selftest] PASS crane: can't lift a second block
+  The mod didn't mark these as errors, so they may be nothing: a setting it filled in by itself, something it skipped on purpose. They are worth a look when the mod misbehaves.
+  Log deep scan: Modern Machinery (/doctor deepscan modernmachinery)
+Everything about Modern Machinery (/doctor mod modernmachinery)

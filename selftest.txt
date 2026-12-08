@@ -1,0 +1,144 @@
+PASS entity type excavator registered
+PASS entity excavator uses EntityMachine
+PASS entity excavator has the creature carrier (seat) behaviour
+PASS item excavator registered as ItemMachine
+PASS item excavator places entity excavator
+PASS item excavator in the creative inventory
+PASS shape for excavator exists
+PASS entity type dumptruck registered
+PASS entity dumptruck uses EntityMachine
+PASS entity dumptruck has the creature carrier (seat) behaviour
+PASS item dumptruck registered as ItemMachine
+PASS item dumptruck places entity dumptruck
+PASS item dumptruck in the creative inventory
+PASS shape for dumptruck exists
+PASS entity type bulldozer registered
+PASS entity bulldozer uses EntityMachine
+PASS entity bulldozer has the creature carrier (seat) behaviour
+PASS item bulldozer registered as ItemMachine
+PASS item bulldozer places entity bulldozer
+PASS item bulldozer in the creative inventory
+PASS shape for bulldozer exists
+PASS entity type loader registered
+PASS entity loader uses EntityMachine
+PASS entity loader has the creature carrier (seat) behaviour
+PASS item loader registered as ItemMachine
+PASS item loader places entity loader
+PASS item loader in the creative inventory
+PASS shape for loader exists
+PASS entity type crane registered
+PASS entity crane uses EntityMachine
+PASS entity crane has the creature carrier (seat) behaviour
+PASS item crane registered as ItemMachine
+PASS item crane places entity crane
+PASS item crane in the creative inventory
+PASS shape for crane exists
+PASS entity type tractor registered
+PASS entity tractor uses EntityMachine
+PASS entity tractor has the creature carrier (seat) behaviour
+PASS item tractor registered as ItemMachine
+PASS item tractor places entity tractor
+PASS item tractor in the creative inventory
+PASS shape for tractor exists
+PASS all 10 items are in the Modern Machinery creative tab
+PASS the creative tab name is translated
+PASS vanilla tab names use the same lang key pattern
+PASS part engine registered
+PASS part hydraulicram registered
+PASS part track registered
+PASS part wheel registered
+PASS game:charcoal is a fuel
+PASS game:coke is a fuel
+PASS game:firewood is not a fuel
+PASS game:ore-bituminouscoal is a fuel
+PASS game:ore-anthracite is a fuel
+INFO lignite (brown coal) fuel value: 308, burns at 1100
+PASS game:soil-medium-none is diggable
+PASS game:gravel-granite is diggable
+PASS game:sand-granite is diggable
+PASS game:rock-granite is not diggable
+PASS air is not diggable
+PASS all 10 crafting recipes loaded with resolved outputs
+PASS lang 'item-excavator' translated
+PASS lang 'item-dumptruck' translated
+PASS lang 'item-creature-excavator' translated
+PASS lang 'handbook-excavator-text' translated
+PASS lang 'handbook-dumptruck-text' translated
+PASS lang 'nofuel' translated
+PASS lang 'help-refuel' translated
+PASS fuel info text
+PASS excavator spawned
+PASS dump truck spawned
+PASS bulldozer, loader, crane and tractor spawned
+PASS excavator alive and loaded
+PASS excavator settings from JSON
+PASS truck settings from JSON
+PASS excavator has one controllable driver seat on DriverAP
+PASS a new machine has no fuel
+PASS a machine sinks (density above water)
+PASS yaw 0 faces +z
+PASS refuelling with charcoal fills the tank
+PASS firewood is refused
+PASS the bucket reaches the 6 soil blocks in front
+PASS one scoop digs all 6 soil blocks
+PASS digging uses fuel
+PASS dug soil goes into the nearby dump truck
+PASS Ctrl + Jump on flat ground digs nothing (no holes)
+PASS the next scoop digs below ground level
+PASS digging down leaves the stone
+PASS the scoop reaches 3 layers below ground
+PASS nothing left to dig gives 0
+PASS truck load survives save and load
+PASS the bed takes at most 24 stacks
+PASS tipping dumps everything
+PASS dumped items lie behind the truck
+PASS an empty tank reads as no fuel
+PASS looking at a machine shows its fuel
+PASS looking at a truck shows its load
+PASS engine bay has one fuel slot on both machines
+PASS only the truck has a bed inventory (24 slots)
+PASS inventory ids are unique per machine
+PASS the fuel slot takes charcoal
+PASS the fuel slot refuses firewood
+PASS the fuel slot refuses soil
+PASS fuel in the engine bay is fed into the tank
+PASS the tank is not overfilled from the slot
+PASS the engine bay contents are saved
+PASS selection boxes for the engine and the bed are configured
+PASS a 1.0.x truck load is moved into the bed
+PASS bulldozer: work is the blade, tracks turn in place
+PASS bulldozer: Jump lowers the blade
+PASS bulldozer: the blade scrapes soil in front of it
+PASS bulldozer: Sprint cuts one layer below the ground
+PASS bulldozer: cutting down takes soil, leaves stone
+PASS bulldozer: Jump again raises the blade
+PASS bulldozer: holding Jump lowers the blade once; the next press raises it
+PASS bulldozer: look-at shows the blade
+PASS loader: a 6-stack bucket, not a truck
+PASS only the dump truck takes loads
+PASS loader: the bucket covers the same width left and right
+PASS loader: scoops dropped items and loose blocks
+PASS loader: Sprint + Jump empties the bucket into the nearby truck
+PASS loader: look-at shows the bucket
+PASS crane: starts with an empty hook
+PASS crane: lifts a block
+PASS crane: can't lift a second block
+PASS crane: look-at shows the hooked block
+PASS crane: won't set a block down inside another
+PASS crane: sets the block down
+PASS crane: reach is limited
+PASS crane: won't set a block down inside a machine or creature
+PASS crane: won't lift a chest (it holds things)
+PASS crane: won't lift bedrock
+PASS crane: hook loaded before the destruction test
+PASS crane: a destroyed crane drops the block on its hook
+PASS tractor: work is the plough, steers like a car
+PASS tractor: on farmland or slabs it still ploughs the ground and harvests the crops on it
+PASS tractor: the plough works a strip 3 wide behind it, in the ground
+PASS tractor: ploughing turns soil into farmland
+PASS tractor: farmland gets its block entity
+PASS tractor: tall grass on top is cleared
+PASS tractor: ploughing again changes nothing
+PASS tractor: ripe flax counts as ripe, young flax doesn't
+PASS tractor: harvests the ripe crops in front, leaves young ones
+DONE 142 passed, 0 failed (game 1.22.7)
