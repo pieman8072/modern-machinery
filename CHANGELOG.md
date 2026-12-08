@@ -2,6 +2,13 @@
 
 All notable changes to Modern Machinery are listed here.
 
+## [1.2.3] - 2026-12-09
+### Fixed
+- **Holding Jump no longer flips the bulldozer blade or tractor plough up and down.** It now switches once per press. Digging, scooping and harvesting still repeat while you hold it.
+- **Holding Jump on the crane no longer puts the block straight back.** The crane picks up or sets down once per press.
+- **The loader's bucket stops moving when you climb out** in the middle of a scoop. It kept repeating the scoop animation.
+- **"Refuelled" and "Loaded" messages are shown as normal notices** instead of red error messages.
+
 ## [1.2.2] - 2026-11-30
 ### Added
 - **Modern Machinery creative tab.** All the machines and parts now have their own tab in the creative inventory (they're still in the General tab too).

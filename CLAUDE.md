@@ -49,6 +49,9 @@ Follows the project's `claude/mod-workflow.md`. Mod id `modernmachinery`, repo `
 - Crane: refuse `BlockMultiblock`, block entities, mantle, liquids; never place into an entity (`GetIntersectingEntities`).
 - Per-instance particle properties (the async particle thread ticks all machines). Static caches reset in `Dispose`.
 
+- Jump: `ProcessControls` repeats dig/scoop/harvest while held but acts once per press for switches (blade,
+  plough), the crane and tipping (`jumpWasDown`). Stop every repeating animation when the driver leaves.
+
 ## Orientation (check in game first if a machine drives backwards)
 - Movement direction = `(sin yaw, cos yaw)` (same as vanilla boat motion = -viewVector * ForwardSpeed).
 - Model front is **-X** in shape space (vanilla raft: FrontSeatAP at lower X). Collision boxes are given at yaw 0,

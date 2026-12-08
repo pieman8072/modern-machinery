@@ -441,6 +441,22 @@ namespace ModernMachinery
                 && below.Skip(1).All(p => ba.GetBlock(p).Code.Path == "rock-granite"), $"cut {cutDown}");
             dozer.SetToolDown(false);
             Check("bulldozer: Jump again raises the blade", !dozer.ToolDown, "still lowered");
+
+            // Holding Jump switches the blade once, not on and off every half second.
+            dozer.SetFuel(500, forceSync: true);
+            var held = new EntityControls { Jump = true };
+            dozer.ResetActionCooldown();
+            dozer.ProcessControls(null, held, 0.05f);
+            bool afterPress = dozer.ToolDown;
+            dozer.ResetActionCooldown();
+            dozer.ProcessControls(null, held, 0.05f);    // still held
+            bool afterHold = dozer.ToolDown;
+            dozer.ResetActionCooldown();
+            dozer.ProcessControls(null, new EntityControls(), 0.05f);   // released
+            dozer.ResetActionCooldown();
+            dozer.ProcessControls(null, held, 0.05f);    // pressed again
+            Check("bulldozer: holding Jump lowers the blade once; the next press raises it", afterPress && afterHold && !dozer.ToolDown,
+                $"press {afterPress}, held {afterHold}, second press {dozer.ToolDown}");
             Check("bulldozer: look-at shows the blade", dozer.MachineInfoText().Contains("Blade: raised"), dozer.MachineInfoText());
         }
 

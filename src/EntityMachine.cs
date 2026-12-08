@@ -296,10 +296,23 @@ namespace ModernMachinery
             IMountableSeat seat = DriverSeat();
             if (seat == null)
             {
-                if (wasWorking) { StopAnimation("dig"); wasWorking = false; }
+                // the loader's scoop animation repeats, so it must be stopped too when the driver gets out
+                if (wasWorking) { StopAnimation("dig"); StopAnimation("scoop"); wasWorking = false; }
+                jumpWasDown = false;
                 return;
             }
-            EntityControls c = seat.Controls;
+            ProcessControls(PlayerOf(seat.Passenger), seat.Controls, dt);
+        }
+
+        private bool jumpWasDown;
+
+        /// <summary>
+        /// Fuel use and the Jump action for one server tick. Digging, scooping and harvesting repeat while Jump is held;
+        /// switches (blade, plough) and the crane act once per press, otherwise holding Jump flipped the blade up and
+        /// down, or put the crane's block straight back where it was picked up.
+        /// </summary>
+        public void ProcessControls(IPlayer player, EntityControls c, float dt)
+        {
             bool moving = c.Forward || c.Backward || c.Left || c.Right;
             if (serverFuel > 0 && ModernMachineryModSystem.Config.RequireFuel)
             {
@@ -313,14 +326,22 @@ namespace ModernMachinery
                 wasWorking = false;
             }
 
-            IPlayer player = PlayerOf(seat.Passenger);
-            if (c.Jump && World.ElapsedMilliseconds - lastActionMs > ActionCooldownMs)
+            bool pressed = c.Jump && !jumpWasDown;
+            jumpWasDown = c.Jump;
+            bool repeats = Work == "dig" || Work == "loader" || (Work == "plough" && c.Sprint);
+            if ((repeats ? c.Jump : pressed) && World.ElapsedMilliseconds - lastActionMs > ActionCooldownMs)
             {
                 lastActionMs = World.ElapsedMilliseconds;
                 if (!HasFuel) Tell(player, "nofuel", Lang.Get("modernmachinery:nofuel"));
                 else DoAction(player, c);
             }
             TickContinuousWork(player, c);
+        }
+
+        /// <summary>Lets the self-test press Jump again straight away.</summary>
+        public void ResetActionCooldown()
+        {
+            lastActionMs = -100000;
         }
 
         /// <summary>What the Jump key does, by machine.</summary>
@@ -371,6 +392,12 @@ namespace ModernMachinery
             (player as IServerPlayer)?.SendIngameError("modernmachinery-" + code, text);
         }
 
+        /// <summary>Good news (refuelled, loaded) as a normal notification, not as a red error.</summary>
+        private static void Inform(IPlayer player, string text)
+        {
+            (player as IServerPlayer)?.SendMessage(GlobalConstants.CurrentChatGroup, text, EnumChatType.Notification);
+        }
+
         public void SetFuel(double value, bool forceSync = false)
         {
             serverFuel = GameMath.Clamp(value, 0, FuelCapacity);
@@ -412,7 +439,7 @@ namespace ModernMachinery
                 slot.MarkDirty();
             }
             SetFuel(serverFuel + n * per, forceSync: true);
-            Tell(player, "refuelled", Lang.Get("modernmachinery:refuelled", (int)serverFuel, (int)FuelCapacity));
+            Inform(player, Lang.Get("modernmachinery:refuelled", (int)serverFuel, (int)FuelCapacity));
             return n;
         }
 
@@ -601,7 +628,7 @@ namespace ModernMachinery
             }
             slot.TakeOut(moved);
             slot.MarkDirty();
-            Tell(player, "loaded", Lang.Get("modernmachinery:loaded", moved));
+            Inform(player, Lang.Get("modernmachinery:loaded", moved));
         }
 
         private void TryPickUp(EntityAgent byEntity, IPlayer player)
