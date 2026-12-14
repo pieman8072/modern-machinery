@@ -1,0 +1,398 @@
+14.12.2026 10:21:42 [Notification] External Origins in load order: modorigin@~/work/modern-machinery/modern-machinery/vs/assets/creative/, modorigin@~/work/modern-machinery/modern-machinery/vs/assets/survival/, mod@modernmachinery_1.7.1.zip, mod@vintagedoctor_1.13.1.zip
+14.12.2026 10:21:42 [Notification] Mods, sorted by dependency: game, modernmachinery, vintagedoctor, creative, survival
+14.12.2026 10:21:42 [Server Notification] External Origins in load order: modorigin@~/work/modern-machinery/modern-machinery/vs/assets/creative/, modorigin@~/work/modern-machinery/modern-machinery/vs/assets/survival/, mod@modernmachinery_1.7.1.zip, mod@vintagedoctor_1.13.1.zip
+14.12.2026 10:21:42 [Server Notification] Mods, sorted by dependency: game, modernmachinery, vintagedoctor, creative, survival
+14.12.2026 10:21:42.166 [VerboseDebug] [modernmachinery] Check for mod systems in mod /tmp/tmp.Qmb3Aw1Wka/data/Cache/unpack/modernmachinery_1.7.1.zip_e50f45b288f3/ModernMachinery.dll
+14.12.2026 10:21:42.168 [VerboseDebug] [modernmachinery] Loaded assembly /tmp/tmp.Qmb3Aw1Wka/data/Cache/unpack/modernmachinery_1.7.1.zip_e50f45b288f3/ModernMachinery.dll
+14.12.2026 10:21:42.180 [VerboseDebug] Instantiate mod systems for modernmachinery
+14.12.2026 10:21:52 [Notification]         ModernMachinery.ModernMachineryModSystem
+14.12.2026 10:21:52 [Notification]     Mod 'modernmachinery_1.7.1.zip' (modernmachinery):
+14.12.2026 10:21:52 [Notification] [modernmachinery] SelfTestOnStart is on: the self-test will run once the world is loaded.
+14.12.2026 10:21:52 [Server Notification]         ModernMachinery.ModernMachineryModSystem
+14.12.2026 10:21:52 [Server Notification]     Mod 'modernmachinery_1.7.1.zip' (modernmachinery):
+14.12.2026 10:21:52 [Server Notification] [modernmachinery] SelfTestOnStart is on: the self-test will run once the world is loaded.
+14.12.2026 10:21:52.151 [VerboseDebug] Starting system: ModernMachineryModSystem
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] INFO lignite (brown coal) fuel value: 308, burns at 1100
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS air is not diggable
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS all 10 crafting recipes loaded with resolved outputs
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS all 10 items are in the Modern Machinery creative tab
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS bulldozer, loader, crane and tractor spawned
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS dump truck spawned
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity bulldozer has the creature carrier (seat) behaviour
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity bulldozer uses EntityMachine
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity crane has the creature carrier (seat) behaviour
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity crane uses EntityMachine
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity dumptruck has the creature carrier (seat) behaviour
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity dumptruck uses EntityMachine
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity excavator has the creature carrier (seat) behaviour
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity excavator uses EntityMachine
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity loader has the creature carrier (seat) behaviour
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity loader uses EntityMachine
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity tractor has the creature carrier (seat) behaviour
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity tractor uses EntityMachine
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity type bulldozer registered
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity type crane registered
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity type dumptruck registered
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity type excavator registered
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity type loader registered
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS entity type tractor registered
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS excavator spawned
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS fuel info text
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS game:charcoal is a fuel
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS game:coke is a fuel
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS game:firewood is not a fuel
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS game:gravel-granite is diggable
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS game:ore-anthracite is a fuel
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS game:ore-bituminouscoal is a fuel
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS game:rock-granite is not diggable
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS game:sand-granite is diggable
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS game:soil-medium-none is diggable
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item bulldozer in the creative inventory
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item bulldozer places entity bulldozer
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item bulldozer registered as ItemMachine
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item crane in the creative inventory
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item crane places entity crane
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item crane registered as ItemMachine
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item dumptruck in the creative inventory
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item dumptruck places entity dumptruck
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item dumptruck registered as ItemMachine
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item excavator in the creative inventory
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item excavator places entity excavator
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item excavator registered as ItemMachine
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item loader in the creative inventory
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item loader places entity loader
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item loader registered as ItemMachine
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item tractor in the creative inventory
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item tractor places entity tractor
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS item tractor registered as ItemMachine
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS lang 'dlg-changelook' translated
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS lang 'handbook-dumptruck-text' translated
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS lang 'handbook-excavator-text' translated
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS lang 'help-refuel' translated
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS lang 'help-repaint' translated
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS lang 'help-rewood' translated
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS lang 'item-creature-excavator' translated
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS lang 'item-dumptruck' translated
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS lang 'item-excavator' translated
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS lang 'look-real' translated
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS lang 'nofuel' translated
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS lang 'paint-woad' translated
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS lang 'wood-baldcypress' translated
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS part engine registered
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS part hydraulicram registered
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS part track registered
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS part wheel registered
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS shape for bulldozer exists
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS shape for crane exists
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS shape for dumptruck exists
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS shape for excavator exists
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS shape for loader exists
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS shape for tractor exists
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS the creative tab name is translated
+14.12.2026 10:22:08 [Notification] [modernmachinery] [selftest] PASS vanilla tab names use the same lang key pattern
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] INFO lignite (brown coal) fuel value: 308, burns at 1100
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS air is not diggable
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS all 10 crafting recipes loaded with resolved outputs
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS all 10 items are in the Modern Machinery creative tab
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS bulldozer, loader, crane and tractor spawned
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS dump truck spawned
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity bulldozer has the creature carrier (seat) behaviour
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity bulldozer uses EntityMachine
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity crane has the creature carrier (seat) behaviour
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity crane uses EntityMachine
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity dumptruck has the creature carrier (seat) behaviour
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity dumptruck uses EntityMachine
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity excavator has the creature carrier (seat) behaviour
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity excavator uses EntityMachine
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity loader has the creature carrier (seat) behaviour
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity loader uses EntityMachine
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity tractor has the creature carrier (seat) behaviour
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity tractor uses EntityMachine
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity type bulldozer registered
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity type crane registered
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity type dumptruck registered
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity type excavator registered
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity type loader registered
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS entity type tractor registered
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS excavator spawned
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS fuel info text
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS game:charcoal is a fuel
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS game:coke is a fuel
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS game:firewood is not a fuel
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS game:gravel-granite is diggable
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS game:ore-anthracite is a fuel
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS game:ore-bituminouscoal is a fuel
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS game:rock-granite is not diggable
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS game:sand-granite is diggable
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS game:soil-medium-none is diggable
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item bulldozer in the creative inventory
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item bulldozer places entity bulldozer
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item bulldozer registered as ItemMachine
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item crane in the creative inventory
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item crane places entity crane
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item crane registered as ItemMachine
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item dumptruck in the creative inventory
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item dumptruck places entity dumptruck
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item dumptruck registered as ItemMachine
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item excavator in the creative inventory
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item excavator places entity excavator
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item excavator registered as ItemMachine
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item loader in the creative inventory
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item loader places entity loader
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item loader registered as ItemMachine
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item tractor in the creative inventory
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item tractor places entity tractor
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS item tractor registered as ItemMachine
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS lang 'dlg-changelook' translated
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS lang 'handbook-dumptruck-text' translated
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS lang 'handbook-excavator-text' translated
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS lang 'help-refuel' translated
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS lang 'help-repaint' translated
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS lang 'help-rewood' translated
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS lang 'item-creature-excavator' translated
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS lang 'item-dumptruck' translated
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS lang 'item-excavator' translated
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS lang 'look-real' translated
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS lang 'nofuel' translated
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS lang 'paint-woad' translated
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS lang 'wood-baldcypress' translated
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS part engine registered
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS part hydraulicram registered
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS part track registered
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS part wheel registered
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS shape for bulldozer exists
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS shape for crane exists
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS shape for dumptruck exists
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS shape for excavator exists
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS shape for loader exists
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS shape for tractor exists
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS the creative tab name is translated
+14.12.2026 10:22:08 [Server Notification] [modernmachinery] [selftest] PASS vanilla tab names use the same lang key pattern
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] DONE 190 passed, 0 failed (game 1.22.7)
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS Change look cycles back to pixel art
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS Change look switches to realistic
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS Ctrl + Jump on flat ground digs nothing (no holes)
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS a 1.0.x truck load is moved into the bed
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS a machine sinks (density above water)
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS a new machine has no fuel
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS a new machine has the pixel-art look
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS a new machine is yellow with oak
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS a picked-up machine keeps its looks
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS an empty tank reads as no fuel
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS bulldozer: Jump again raises the blade
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS bulldozer: Jump lowers the blade
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS bulldozer: Sprint cuts one layer below the ground
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS bulldozer: cutting down takes soil, leaves stone
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS bulldozer: holding Jump lowers the blade once; the next press raises it
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS bulldozer: look-at shows the blade
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS bulldozer: the blade scrapes soil in front of it
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS bulldozer: work is the blade, tracks turn in place
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS crane: a destroyed crane drops the block on its hook
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS crane: can't lift a second block
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS crane: hook loaded before the destruction test
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS crane: lifts a block
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS crane: look-at shows the hooked block
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS crane: reach is limited
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS crane: sets the block down
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS crane: starts with an empty hook
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS crane: won't lift a chest (it holds things)
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS crane: won't lift bedrock
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS crane: won't set a block down inside a machine or creature
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS crane: won't set a block down inside another
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS digging down leaves the stone
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS digging uses fuel
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS dug soil goes into the nearby dump truck
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS dumped items lie behind the truck
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS dye in a bucket is recognised
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS dye-black exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS dye-blue exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS dye-gray exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS dye-green exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS dye-orange exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS dye-pink exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS dye-purple exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS dye-red exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS dye-white exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS dye-woad exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS dye-yellow exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS engine bay has one fuel slot on both machines
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS every paint colour and wood is a client texture
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS excavator alive and loaded
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS excavator has one controllable driver seat on DriverAP
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS excavator settings from JSON
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS firewood is refused
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS fuel in the engine bay is fed into the tank
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS half a litre isn't enough
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS inventory ids are unique per machine
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS loader: Sprint + Jump empties the bucket into the nearby truck
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS loader: a 6-stack bucket, not a truck
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS loader: look-at shows the bucket
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS loader: scoops dropped items and loose blocks
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS loader: the bucket covers the same width left and right
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS looking at a machine shows its fuel
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS looking at a truck shows its load
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS looking at it shows the paint, wood and look
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS nothing left to dig gives 0
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS one plank isn't enough
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS one scoop digs all 6 soil blocks
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS only the dump truck takes loads
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS only the truck has a bed inventory (24 slots)
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS placing it again restores the looks
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS plain machines still stack (no looks attributes)
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS plank-acacia exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS plank-aged exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS plank-baldcypress exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS plank-birch exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS plank-ebony exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS plank-kapok exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS plank-larch exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS plank-maple exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS plank-oak exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS plank-pine exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS plank-purpleheart exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS plank-redwood exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS plank-walnut exists
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS planks are recognised
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS planks change the wood
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS refuelling with charcoal fills the tank
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS repainting the same colour again does nothing
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS repainting uses 1 litre of dye
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS repainting with red dye makes the machine red
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS selection boxes for the engine and the bed are configured
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS the bed takes at most 24 stacks
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS the bucket reaches the 6 soil blocks in front
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS the engine bay contents are saved
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS the fuel slot refuses firewood
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS the fuel slot refuses soil
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS the fuel slot takes charcoal
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS the next scoop digs below ground level
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS the scoop reaches 3 layers below ground
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS the tank is not overfilled from the slot
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS the wooden bucket is a liquid container
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS tipping dumps everything
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS tractor: farmland gets its block entity
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS tractor: harvests the ripe crops in front, leaves young ones
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS tractor: on farmland or slabs it still ploughs the ground and harvests the crops on it
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS tractor: ploughing again changes nothing
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS tractor: ploughing turns soil into farmland
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS tractor: ripe flax counts as ripe, young flax doesn't
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS tractor: tall grass on top is cleared
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS tractor: the plough works a strip 3 wide behind it, in the ground
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS tractor: work is the plough, steers like a car
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS truck load survives save and load
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS truck settings from JSON
+14.12.2026 10:22:10 [Notification] [modernmachinery] [selftest] PASS yaw 0 faces +z
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] DONE 190 passed, 0 failed (game 1.22.7)
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS Change look cycles back to pixel art
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS Change look switches to realistic
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS Ctrl + Jump on flat ground digs nothing (no holes)
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS a 1.0.x truck load is moved into the bed
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS a machine sinks (density above water)
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS a new machine has no fuel
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS a new machine has the pixel-art look
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS a new machine is yellow with oak
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS a picked-up machine keeps its looks
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS an empty tank reads as no fuel
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: Jump again raises the blade
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: Jump lowers the blade
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: Sprint cuts one layer below the ground
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: cutting down takes soil, leaves stone
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: holding Jump lowers the blade once; the next press raises it
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: look-at shows the blade
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: the blade scrapes soil in front of it
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: work is the blade, tracks turn in place
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS crane: a destroyed crane drops the block on its hook
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS crane: can't lift a second block
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS crane: hook loaded before the destruction test
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS crane: lifts a block
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS crane: look-at shows the hooked block
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS crane: reach is limited
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS crane: sets the block down
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS crane: starts with an empty hook
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS crane: won't lift a chest (it holds things)
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS crane: won't lift bedrock
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS crane: won't set a block down inside a machine or creature
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS crane: won't set a block down inside another
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS digging down leaves the stone
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS digging uses fuel
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS dug soil goes into the nearby dump truck
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS dumped items lie behind the truck
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS dye in a bucket is recognised
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS dye-black exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS dye-blue exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS dye-gray exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS dye-green exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS dye-orange exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS dye-pink exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS dye-purple exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS dye-red exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS dye-white exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS dye-woad exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS dye-yellow exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS engine bay has one fuel slot on both machines
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS every paint colour and wood is a client texture
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS excavator alive and loaded
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS excavator has one controllable driver seat on DriverAP
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS excavator settings from JSON
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS firewood is refused
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS fuel in the engine bay is fed into the tank
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS half a litre isn't enough
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS inventory ids are unique per machine
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS loader: Sprint + Jump empties the bucket into the nearby truck
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS loader: a 6-stack bucket, not a truck
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS loader: look-at shows the bucket
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS loader: scoops dropped items and loose blocks
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS loader: the bucket covers the same width left and right
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS looking at a machine shows its fuel
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS looking at a truck shows its load
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS looking at it shows the paint, wood and look
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS nothing left to dig gives 0
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS one plank isn't enough
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS one scoop digs all 6 soil blocks
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS only the dump truck takes loads
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS only the truck has a bed inventory (24 slots)
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS placing it again restores the looks
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS plain machines still stack (no looks attributes)
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS plank-acacia exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS plank-aged exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS plank-baldcypress exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS plank-birch exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS plank-ebony exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS plank-kapok exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS plank-larch exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS plank-maple exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS plank-oak exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS plank-pine exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS plank-purpleheart exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS plank-redwood exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS plank-walnut exists
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS planks are recognised
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS planks change the wood
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS refuelling with charcoal fills the tank
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS repainting the same colour again does nothing
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS repainting uses 1 litre of dye
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS repainting with red dye makes the machine red
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS selection boxes for the engine and the bed are configured
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS the bed takes at most 24 stacks
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS the bucket reaches the 6 soil blocks in front
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS the engine bay contents are saved
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS the fuel slot refuses firewood
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS the fuel slot refuses soil
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS the fuel slot takes charcoal
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS the next scoop digs below ground level
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS the scoop reaches 3 layers below ground
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS the tank is not overfilled from the slot
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS the wooden bucket is a liquid container
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS tipping dumps everything
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS tractor: farmland gets its block entity
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS tractor: harvests the ripe crops in front, leaves young ones
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS tractor: on farmland or slabs it still ploughs the ground and harvests the crops on it
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS tractor: ploughing again changes nothing
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS tractor: ploughing turns soil into farmland
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS tractor: ripe flax counts as ripe, young flax doesn't
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS tractor: tall grass on top is cleared
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS tractor: the plough works a strip 3 wide behind it, in the ground
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS tractor: work is the plough, steers like a car
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS truck load survives save and load
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS truck settings from JSON
+14.12.2026 10:22:10 [Server Notification] [modernmachinery] [selftest] PASS yaw 0 faces +z
