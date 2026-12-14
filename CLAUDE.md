@@ -46,7 +46,7 @@ Follows the project's `claude/mod-workflow.md`. Mod id `modernmachinery`, repo `
   entity's source and maps `paint` -> `paint-{colour}`, `wood` -> `wood-{wood}` (all variants declared as client textures
   in the entity JSON so they're in the entity atlas; change listeners call `MarkShapeModified`). Dye = vanilla
   `game:dye-{color}` in any `BlockLiquidContainerBase` (1 L), wood = `game:plank-{wood}` (2). Colours are 5-tone
-  palettes in `vintage_textures.PAINTS`; wood uses `game:block/wood/planks/{wood}1`. Kept on the item when picked up.
+  palettes in `vintage_textures.PAINTS` (Ctrl on a cargo machine = load by hand, not paint/wood); wood uses `game:block/wood/planks/{wood}1`. Kept on the item when picked up.
 - Looks (1.7.0): `WatchedAttributes["mmStyle"]` = `pixel` | `real`, switched by the engine dialog's Change look button
   (entity packet 9003, `CycleStyle`). `real` maps paint/steel/rubber/rust to client textures `real-*` =
   `textures/entity/realistic/`, made by `tools/amuse_textures.py` from the user's Amuse pictures in `art/amuse/`
@@ -58,7 +58,8 @@ Follows the project's `claude/mod-workflow.md`. Mod id `modernmachinery`, repo `
   limited to git). Edit `.github/decompile-request.txt` (suffix, type regex, asset regex) and push to main:
   `decompile.yml` pushes the matching decompiled types + `type-index.txt` + `asset-index.txt` to `ci-decompile-<suffix>`.
   `ci-decompile-5` has ItemHoe, BlockCrop, farmland; `ci-decompile-1` has EntityBoat, seats, mounts, passive physics, Entity; `-3` mount position sync and
-  interpolation; `-4` entity inventories, dialogs, InventoryBase/Generic. Line 4 of the request = content regex.
+  interpolation; `-4` entity inventories, dialogs, InventoryBase/Generic; `-6` EntityShapeRenderer, liquid containers, dye;
+  `-7` EntityTextureAtlasManager (shape textures first, then client textures merged in), TextureSource. Line 4 of the request = content regex.
 
 ## Rules learnt from the 1.2.1 bug review
 - Work areas use `GroundY` = floor(Pos.Y + 0.5) (the row above the ground). Flooring Pos.Y put everything a row low on

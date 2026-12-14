@@ -593,7 +593,9 @@ namespace ModernMachinery
                     return;
                 }
                 // Dye in a bucket/jug repaints, planks change the wood (1.6.0); anywhere on the machine.
-                if (!itemslot.Empty && (DyeIn(itemslot.Itemstack, out _) != null || PlankWood(itemslot.Itemstack) != null))
+                // (Ctrl + right-click on a truck/loader still throws the stack in, planks and dye buckets included.)
+                bool loading = CargoSlots > 0 && byEntity.Controls.CtrlKey;
+                if (!loading && !itemslot.Empty && (DyeIn(itemslot.Itemstack, out _) != null || PlankWood(itemslot.Itemstack) != null))
                 {
                     if (server)
                     {

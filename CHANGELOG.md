@@ -2,6 +2,10 @@
 
 All notable changes to Modern Machinery are listed here.
 
+## [1.7.1] - 2026-12-14
+### Fixed
+- Ctrl + right-clicking the dump truck or front loader with planks or a bucket of dye throws them in again, like any other stack, instead of changing the wood or the paint. (Plain right-click still changes the wood or paint.)
+
 ## [1.7.0] - 2026-12-14
 ### Added
 - **Two looks to choose from.** Open a machine's engine bay (right-click the hood) and press **Change look** to switch that machine between the **pixel-art** textures and new **realistic** ones (grimy worn paint, darker steel, deep tyre tread and heavier rust). Dye colours and wood work with both looks, and a machine keeps its look when you pick it up.
