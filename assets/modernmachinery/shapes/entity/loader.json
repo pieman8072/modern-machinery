@@ -7,9 +7,9 @@
     "steel": "modernmachinery:entity/vintage/steel",
     "rubber": "modernmachinery:entity/vintage/rubber",
     "rust": "modernmachinery:entity/vintage/rust",
-    "wood": "modernmachinery:entity/vintage/wood",
     "glass": "modernmachinery:entity/vintage/glass",
-    "dirt": "modernmachinery:entity/machine/dirt"
+    "dirt": "modernmachinery:entity/machine/dirt",
+    "wood": "game:block/wood/planks/oak1"
   },
   "elements": [
     {

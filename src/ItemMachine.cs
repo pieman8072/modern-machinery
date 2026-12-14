@@ -44,6 +44,7 @@ namespace ModernMachinery
             entity.WatchedAttributes.SetString("createdByPlayername", player?.PlayerName);
             entity.WatchedAttributes.SetString("createdByPlayerUID", player?.PlayerUID);
             if (fuel > 0) entity.WatchedAttributes.SetFloat(EntityMachine.FuelKey, fuel);
+            EntityMachine.LoadLooksFrom(slot.Itemstack, entity);
 
             if (player?.WorldData.CurrentGameMode != EnumGameMode.Creative)
             {
@@ -67,6 +68,13 @@ namespace ModernMachinery
             base.GetHeldItemInfo(inSlot, dsc, world, withDebugInfo);
             float fuel = inSlot.Itemstack?.Attributes.GetFloat(EntityMachine.FuelKey) ?? 0;
             if (fuel > 0) dsc.AppendLine(Lang.Get("modernmachinery:heldinfo-fuel", (int)fuel));
+            string paint = inSlot.Itemstack?.Attributes.GetString(EntityMachine.PaintKey);
+            string wood = inSlot.Itemstack?.Attributes.GetString(EntityMachine.WoodKey);
+            if (paint != null || wood != null)
+            {
+                dsc.AppendLine(Lang.Get("modernmachinery:heldinfo-looks", EntityMachine.PaintName(paint ?? EntityMachine.DefaultPaint),
+                    EntityMachine.WoodName(wood ?? EntityMachine.DefaultWood)));
+            }
         }
     }
 }

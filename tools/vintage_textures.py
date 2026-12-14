@@ -34,11 +34,35 @@ def _palette(levels, value):
     return pal[idx]
 
 
-def paint():
+# Paint colours (1.6.0): 5 tones dark -> light, plus a scratch and a rivet highlight/shadow colour.
+# "yellow" is the original 1.5.0 paint. Keys match the vanilla dye colours, so a dye repaints a machine.
+PAINTS = {
+    "yellow": [(160, 108, 22), (196, 138, 28), (222, 164, 36), (236, 182, 52), (246, 200, 78)],
+    "orange": [(150, 64, 16), (190, 86, 22), (216, 104, 30), (232, 122, 42), (244, 144, 64)],
+    "red":    [(112, 26, 22), (146, 34, 28), (170, 44, 34), (188, 58, 44), (204, 80, 62)],
+    "green":  [(42, 74, 30), (56, 96, 38), (70, 116, 44), (86, 132, 54), (108, 150, 70)],
+    "blue":   [(26, 50, 96), (34, 66, 124), (44, 82, 148), (58, 98, 166), (80, 118, 182)],
+    "purple": [(62, 34, 86), (80, 44, 110), (98, 56, 130), (116, 70, 148), (136, 90, 164)],
+    "pink":   [(170, 84, 110), (196, 104, 132), (214, 124, 150), (228, 144, 166), (238, 166, 184)],
+    "white":  [(170, 168, 160), (196, 194, 186), (214, 212, 204), (228, 226, 218), (240, 238, 232)],
+    "gray":   [(84, 86, 88), (102, 104, 106), (118, 120, 122), (134, 136, 138), (152, 154, 156)],
+    "black":  [(26, 26, 28), (36, 36, 38), (46, 46, 48), (56, 56, 60), (70, 70, 74)],
+    "woad":   [(22, 30, 62), (30, 40, 80), (38, 52, 98), (50, 64, 114), (66, 82, 132)],
+}
+
+
+def _lighten(c, k):
+    return tuple(int(v + (255 - v) * k) for v in c)
+
+
+def paint(color="yellow"):
+    levels = PAINTS[color]
     rng = _rng(11)
-    # sun-faded mottling + fine grain, banded into 5 yellows
+    # sun-faded mottling + fine grain, banded into 5 tones
     v = 0.55 * _smooth_noise(rng, 4) + 0.3 * _smooth_noise(rng, 8) + 0.15 * rng.random((N, N))
-    img = _palette([(160, 108, 22), (196, 138, 28), (222, 164, 36), (236, 182, 52), (246, 200, 78)], v)
+    img = _palette(levels, v)
+    scratch = _lighten(levels[3], 0.35)
+    rivet_hi, rivet_lo = _lighten(levels[4], 0.3), tuple(int(c * 0.6) for c in levels[0])
     # grime towards the bottom with a few vertical drip streaks
     for y in range(N - 7, N):
         k = (y - (N - 8)) / 8
@@ -51,7 +75,7 @@ def paint():
     for _ in range(2):
         x, y, ln = rng.integers(0, N), rng.integers(2, N - 10), rng.integers(3, 6)
         for i in range(ln):
-            img[(y + i) % N, (x + i) % N] = (242, 208, 118)
+            img[(y + i) % N, (x + i) % N] = scratch
     # chipped paint showing dark primer, with a rust rim and a rust run below one chip
     for c in range(3):
         cx, cy = rng.integers(1, N - 2), rng.integers(1, N - 9)
@@ -69,8 +93,8 @@ def paint():
                 img[y, cx] = (128, 74, 36) if (y - cy) % 3 else (150, 90, 44)
     # a row of rivets near the top
     for x in range(3, N, 8):
-        img[2, x] = (250, 214, 110)
-        img[3, x] = (120, 84, 20)
+        img[2, x] = rivet_hi
+        img[3, x] = rivet_lo
     return img
 
 
@@ -159,13 +183,15 @@ def glass():
     return img
 
 
-TEXTURES = {"paint": paint, "steel": steel, "rubber": rubber, "rust": rust, "wood": wood, "glass": glass}
+TEXTURES = {"paint": paint, "steel": steel, "rubber": rubber, "rust": rust, "glass": glass}
 
 
 def write_textures(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     for name, fn in TEXTURES.items():
         Image.fromarray(fn(), "RGB").save(os.path.join(out_dir, name + ".png"))
+    for color in PAINTS:
+        Image.fromarray(paint(color), "RGB").save(os.path.join(out_dir, "paint-" + color + ".png"))
     return list(TEXTURES)
 
 

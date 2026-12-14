@@ -174,9 +174,15 @@ def cab_frame(prefix, x1, x2, y1, y2, z1, z2, t="paint"):
 # bulldozer textures stay in art/vintage-bulldozer/ (not shipped).
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vintage_textures  # noqa: E402
+# Repainting / wood (1.6.0): every paint colour and wood is declared in the entity's client textures so it is in
+# the entity atlas; EntityMachine.GetTextureSource maps "paint"/"wood" to the machine's own choice.
+PAINT_COLORS = list(vintage_textures.PAINTS)
+WOOD_TYPES = ["oak", "acacia", "aged", "baldcypress", "birch", "ebony", "kapok", "larch", "maple", "pine",
+              "purpleheart", "redwood", "walnut"]
 VINTAGE_TEX = vintage_textures.write_textures(os.path.join(A, "textures", "entity", "vintage"))
 VT = {t: f"{MODID}:entity/vintage/{t}" for t in VINTAGE_TEX}
 VT["dirt"] = f"{MODID}:entity/machine/dirt"
+VT["wood"] = "game:block/wood/planks/oak1"   # the game's own oak planks for seats and wooden parts (user's choice)
 
 
 def vshape(elements, aps, animations=None):
@@ -703,6 +709,8 @@ def entity(code, attrs, hitbox_size, boxes, eye, anims, selboxes):
             "size": 1,
             "renderer": "Shape",
             "shape": {"base": f"{MODID}:entity/{code}"},
+            "textures": {**{f"paint-{c}": {"base": f"{MODID}:entity/vintage/paint-{c}"} for c in PAINT_COLORS},
+                         **{f"wood-{w}": {"base": f"game:block/wood/planks/{w}1"} for w in WOOD_TYPES}},
             "animations": anims,
             "behaviors": beh_common[:] + [{"code": "interpolateposition"}, {"code": "creaturecarrier"}],
         },
@@ -909,7 +917,9 @@ CONTROLS = ("Right-click to climb in, sneak to climb out. W and S drive, A and D
             "Right-click the engine (the hood, or the engine house at the back of the excavator) to open the "
             "engine bay: coal, charcoal or coke put in its fuel slot is fed into the tank as it empties. You can also "
             "refuel by right-clicking the machine with fuel in your hand. "
-            "Sneak + right-click with an empty hand picks the machine up again (the fuel stays in it).")
+            "Sneak + right-click with an empty hand picks the machine up again (the fuel stays in it). "
+            "Right-click it with a bucket or jug of dye to repaint it (uses 1 litre), or with 2 planks to change "
+            "the wood of the seat and wooden parts.")
 LANG = {
     # creative inventory tab (the game looks tab names up as game:tabname-<tab code>)
     "game:tabname-modernmachinery": "Modern Machinery",
@@ -1013,6 +1023,18 @@ LANG = {
     "dlg-fuelslot": "Fuel: coal, charcoal or coke",
     "dlg-tank": "Tank: {0} / {1} s",
     "dlg-cargo-title": "Load",
+    "repainted": "Repainted {0}.",
+    "alreadypainted": "It's already painted {0}.",
+    "needdye": "You need at least 1 litre of dye to repaint a machine.",
+    "rewooded": "The wooden parts are now {0}.",
+    "alreadywood": "The wooden parts are already {0}.",
+    "needplanks": "You need 2 planks to redo the wooden parts.",
+    "info-looks": "Paint: {0}, wood: {1}",
+    "heldinfo-looks": "Paint: {0}, wood: {1}",
+    "help-repaint": "Repaint",
+    "help-rewood": "Change the wood",
+    **{f"paint-{c}": {"gray": "grey", "woad": "woad blue"}.get(c, c) for c in PAINT_COLORS},
+    **{f"wood-{w}": {"baldcypress": "bald cypress"}.get(w, w) for w in WOOD_TYPES},
 }
 w("lang/en.json", LANG)
 

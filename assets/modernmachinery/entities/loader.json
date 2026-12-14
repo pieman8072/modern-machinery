@@ -93,6 +93,80 @@
     "shape": {
       "base": "modernmachinery:entity/loader"
     },
+    "textures": {
+      "paint-yellow": {
+        "base": "modernmachinery:entity/vintage/paint-yellow"
+      },
+      "paint-orange": {
+        "base": "modernmachinery:entity/vintage/paint-orange"
+      },
+      "paint-red": {
+        "base": "modernmachinery:entity/vintage/paint-red"
+      },
+      "paint-green": {
+        "base": "modernmachinery:entity/vintage/paint-green"
+      },
+      "paint-blue": {
+        "base": "modernmachinery:entity/vintage/paint-blue"
+      },
+      "paint-purple": {
+        "base": "modernmachinery:entity/vintage/paint-purple"
+      },
+      "paint-pink": {
+        "base": "modernmachinery:entity/vintage/paint-pink"
+      },
+      "paint-white": {
+        "base": "modernmachinery:entity/vintage/paint-white"
+      },
+      "paint-gray": {
+        "base": "modernmachinery:entity/vintage/paint-gray"
+      },
+      "paint-black": {
+        "base": "modernmachinery:entity/vintage/paint-black"
+      },
+      "paint-woad": {
+        "base": "modernmachinery:entity/vintage/paint-woad"
+      },
+      "wood-oak": {
+        "base": "game:block/wood/planks/oak1"
+      },
+      "wood-acacia": {
+        "base": "game:block/wood/planks/acacia1"
+      },
+      "wood-aged": {
+        "base": "game:block/wood/planks/aged1"
+      },
+      "wood-baldcypress": {
+        "base": "game:block/wood/planks/baldcypress1"
+      },
+      "wood-birch": {
+        "base": "game:block/wood/planks/birch1"
+      },
+      "wood-ebony": {
+        "base": "game:block/wood/planks/ebony1"
+      },
+      "wood-kapok": {
+        "base": "game:block/wood/planks/kapok1"
+      },
+      "wood-larch": {
+        "base": "game:block/wood/planks/larch1"
+      },
+      "wood-maple": {
+        "base": "game:block/wood/planks/maple1"
+      },
+      "wood-pine": {
+        "base": "game:block/wood/planks/pine1"
+      },
+      "wood-purpleheart": {
+        "base": "game:block/wood/planks/purpleheart1"
+      },
+      "wood-redwood": {
+        "base": "game:block/wood/planks/redwood1"
+      },
+      "wood-walnut": {
+        "base": "game:block/wood/planks/walnut1"
+      }
+    },
     "animations": [
       {
         "code": "scoop",

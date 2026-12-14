@@ -116,6 +116,7 @@ namespace ModernMachinery
             serverFuel = WatchedAttributes.GetFloat(FuelKey);
             capiM = api as ICoreClientAPI;
             InitInventories();
+            InitLooks();
         }
 
         // ------------------------------------------------------------------ driving (runs on the driving client)
@@ -591,6 +592,16 @@ namespace ModernMachinery
                     if (server) TryPickUp(byEntity, player);
                     return;
                 }
+                // Dye in a bucket/jug repaints, planks change the wood (1.6.0); anywhere on the machine.
+                if (!itemslot.Empty && (DyeIn(itemslot.Itemstack, out _) != null || PlankWood(itemslot.Itemstack) != null))
+                {
+                    if (server)
+                    {
+                        if (PlankWood(itemslot.Itemstack) != null) ChangeWood(itemslot, player);
+                        else Repaint(byEntity, itemslot, player);
+                    }
+                    return;
+                }
                 // Right-click on the hood / engine house opens the engine, on the back of the truck the bed.
                 string part = ClickedPart(byEntity);
                 if (part == EngineAP)
@@ -643,6 +654,7 @@ namespace ModernMachinery
             if (item == null) return;
             var stack = new ItemStack(item);
             if (serverFuel > 0) stack.Attributes.SetFloat(FuelKey, (float)serverFuel);
+            SaveLooksTo(stack);
             GiveEngineContents(byEntity);
             if (!byEntity.TryGiveItemStack(stack)) World.SpawnItemEntity(stack, Pos.XYZ);
             World.Logger.Audit("{0} picked up 1x{1} at {2}.", byEntity.GetName(), Code, Pos.AsBlockPos);
@@ -663,6 +675,33 @@ namespace ModernMachinery
             base.Die(reason, damageSourceForDeath);
         }
 
+        private static ItemStack[] dyeBucketStacks, plankStacks;
+
+        private static ItemStack[] DyeBucketStacks(IWorldAccessor world)
+        {
+            if (dyeBucketStacks != null) return dyeBucketStacks;
+            var list = new List<ItemStack>();
+            Block bucket = world.GetBlock(new AssetLocation("game:woodbucket"));
+            if (bucket is BlockLiquidContainerBase lc)
+            {
+                foreach (string c in PaintColors)
+                {
+                    Item dye = world.GetItem(new AssetLocation("game:dye-" + c));
+                    if (dye == null) continue;
+                    var s = new ItemStack(bucket);
+                    lc.SetContent(s, new ItemStack(dye, (int)(lc.CapacityLitres * 100)));
+                    list.Add(s);
+                }
+            }
+            return dyeBucketStacks = list.ToArray();
+        }
+
+        private static ItemStack[] PlankStacks(IWorldAccessor world)
+        {
+            return plankStacks ??= WoodTypes.Select(w => world.GetItem(new AssetLocation("game:plank-" + w)))
+                .Where(i => i != null).Select(i => new ItemStack(i, PlanksPerChange)).ToArray();
+        }
+
         public override WorldInteraction[] GetInteractionHelp(IClientWorldAccessor world, EntitySelection es, IClientPlayer player)
         {
             int index = (es?.SelectionBoxIndex ?? 0) - 1;
@@ -681,6 +720,8 @@ namespace ModernMachinery
             {
                 list.Add(new WorldInteraction { ActionLangCode = "modernmachinery:help-mount", MouseButton = EnumMouseButton.Right });
                 list.Add(new WorldInteraction { ActionLangCode = "modernmachinery:help-refuel", MouseButton = EnumMouseButton.Right, Itemstacks = FuelStacks(world) });
+                list.Add(new WorldInteraction { ActionLangCode = "modernmachinery:help-repaint", MouseButton = EnumMouseButton.Right, Itemstacks = DyeBucketStacks(world) });
+                list.Add(new WorldInteraction { ActionLangCode = "modernmachinery:help-rewood", MouseButton = EnumMouseButton.Right, Itemstacks = PlankStacks(world) });
                 if (CargoSlots > 0)
                 {
                     list.Add(new WorldInteraction { ActionLangCode = "modernmachinery:help-load", MouseButton = EnumMouseButton.Right, HotKeyCode = "ctrl" });
@@ -696,6 +737,8 @@ namespace ModernMachinery
         public static void ClearCaches()
         {
             fuelStacks = null;
+            dyeBucketStacks = null;
+            plankStacks = null;
         }
 
         private static ItemStack[] FuelStacks(IWorldAccessor world)
@@ -721,6 +764,11 @@ namespace ModernMachinery
         {
             var sb = new StringBuilder();
             sb.Append(Lang.Get("modernmachinery:info-fuel", (int)Math.Ceiling(Fuel), (int)FuelCapacity));
+            if (PaintColor != DefaultPaint || WoodType != DefaultWood)
+            {
+                sb.AppendLine();
+                sb.Append(LooksInfoText());
+            }
             if (CargoSlots > 0)
             {
                 sb.AppendLine();

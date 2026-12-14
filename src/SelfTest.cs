@@ -131,13 +131,74 @@ namespace ModernMachinery
         private void CheckLang()
         {
             foreach (string k in new[] { "item-excavator", "item-dumptruck", "item-creature-excavator", "handbook-excavator-text",
-                         "handbook-dumptruck-text", "nofuel", "help-refuel" })
+                         "handbook-dumptruck-text", "nofuel", "help-refuel", "help-repaint", "help-rewood", "paint-woad", "wood-baldcypress" })
             {
                 string full = M + ":" + k;
                 Check($"lang '{k}' translated", Lang.Get(full) != full, "missing");
             }
             string fuel = Lang.Get(M + ":info-fuel", 12, 1800);
             Check("fuel info text", fuel == "Fuel: 12 / 1800 s", $"got '{fuel}'");
+        }
+
+        /// <summary>Repainting with dye in a bucket, changing the wood with planks, and keeping both on the item (1.6.0).</summary>
+        private void CheckLooks(IWorldAccessor world, EntityMachine m)
+        {
+            Check("a new machine is yellow with oak", m.PaintColor == "yellow" && m.WoodType == "oak", $"{m.PaintColor}/{m.WoodType}");
+            var props = world.GetEntityType(m.Code)?.Client;
+            Check("every paint colour and wood is a client texture",
+                props?.Textures == null /* freed on a dedicated server */ ||
+                (EntityMachine.PaintColors.All(c => props.Textures.ContainsKey("paint-" + c)) &&
+                 EntityMachine.WoodTypes.All(w => props.Textures.ContainsKey("wood-" + w))),
+                string.Join(",", props?.Textures?.Keys ?? new string[0]));
+            foreach (string c in EntityMachine.PaintColors)
+                Check($"dye-{c} exists", world.GetItem(new AssetLocation("game:dye-" + c)) != null, "no such item");
+            foreach (string w in EntityMachine.WoodTypes)
+                Check($"plank-{w} exists", world.GetItem(new AssetLocation("game:plank-" + w)) != null, "no such item");
+
+            var bucket = world.GetBlock(new AssetLocation("game:woodbucket")) as BlockLiquidContainerBase;
+            Item red = world.GetItem(new AssetLocation("game:dye-red"));
+            Check("the wooden bucket is a liquid container", bucket != null, "not found");
+            if (bucket == null || red == null) return;
+            var stack = new ItemStack(bucket);
+            bucket.SetContent(stack, new ItemStack(red, 300));   // 3 litres
+            var slot = new DummySlot(stack);
+            Check("dye in a bucket is recognised", EntityMachine.DyeIn(stack, out float litres) == "red" && Math.Abs(litres - 3f) < 0.01f,
+                $"litres {litres}");
+            bool painted = m.Repaint(null, slot, null);
+            Check("repainting with red dye makes the machine red", painted && m.PaintColor == "red", m.PaintColor);
+            int left = bucket.GetContent(slot.Itemstack)?.StackSize ?? 0;
+            Check("repainting uses 1 litre of dye", left == 200, $"{left} dye items left");
+            Check("repainting the same colour again does nothing", !m.Repaint(null, slot, null) &&
+                (bucket.GetContent(slot.Itemstack)?.StackSize ?? 0) == 200, "dye used");
+            bucket.SetContent(slot.Itemstack, new ItemStack(world.GetItem(new AssetLocation("game:dye-blue")), 50));
+            Check("half a litre isn't enough", !m.Repaint(null, slot, null) && m.PaintColor == "red", m.PaintColor);
+
+            Item birch = world.GetItem(new AssetLocation("game:plank-birch"));
+            if (birch != null)
+            {
+                var planks = new DummySlot(new ItemStack(birch, 5));
+                Check("planks are recognised", EntityMachine.PlankWood(planks.Itemstack) == "birch", EntityMachine.PlankWood(planks.Itemstack) ?? "null");
+                Check("planks change the wood", m.ChangeWood(planks, null) && m.WoodType == "birch" && planks.StackSize == 3,
+                    $"{m.WoodType}, {planks.StackSize} planks left");
+                var one = new DummySlot(new ItemStack(world.GetItem(new AssetLocation("game:plank-pine")), 1));
+                Check("one plank isn't enough", !m.ChangeWood(one, null) && m.WoodType == "birch" && one.StackSize == 1, m.WoodType);
+            }
+            Check("looking at it shows the paint and wood", m.MachineInfoText().Contains("Paint: red, wood: birch"), m.MachineInfoText());
+
+            var item = new ItemStack(world.GetItem(m.Code));
+            m.SaveLooksTo(item);
+            Check("a picked-up machine keeps its looks", item.Attributes.GetString(EntityMachine.PaintKey) == "red" &&
+                item.Attributes.GetString(EntityMachine.WoodKey) == "birch", item.Attributes.ToJsonToken());
+            Entity fresh = world.ClassRegistry.CreateEntity(world.GetEntityType(m.Code));
+            EntityMachine.LoadLooksFrom(item, fresh);
+            Check("placing it again restores the looks", fresh.WatchedAttributes.GetString(EntityMachine.PaintKey) == "red" &&
+                fresh.WatchedAttributes.GetString(EntityMachine.WoodKey) == "birch", "lost");
+            var plain = new ItemStack(world.GetItem(m.Code));
+            m.WatchedAttributes.SetString(EntityMachine.PaintKey, EntityMachine.DefaultPaint);
+            m.WatchedAttributes.SetString(EntityMachine.WoodKey, EntityMachine.DefaultWood);
+            m.SaveLooksTo(plain);
+            Check("plain machines still stack (no looks attributes)", !plain.Attributes.HasAttribute(EntityMachine.PaintKey) &&
+                !plain.Attributes.HasAttribute(EntityMachine.WoodKey), plain.Attributes.ToJsonToken());
         }
 
         private void CheckRecipes()
@@ -374,6 +435,8 @@ namespace ModernMachinery
             string info = excavator.MachineInfoText();
             Check("looking at a machine shows its fuel", info.Contains("Fuel: 0 / 1800 s"), $"got '{info}'");
             Check("looking at a truck shows its load", truck.MachineInfoText().Contains("Load: 0 / 24 stacks"), truck.MachineInfoText());
+
+            CheckLooks(world, excavator);
 
             // Inventories: engine bay on both, bed only on the truck.
             Check("engine bay has one fuel slot on both machines",

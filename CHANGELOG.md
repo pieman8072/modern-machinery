@@ -2,6 +2,15 @@
 
 All notable changes to Modern Machinery are listed here.
 
+## [1.6.0] - 2026-12-14
+### Added
+- **Repaint your machines.** Right-click a machine with a bucket or jug of dye to paint it that colour; it uses 1 litre. All 11 dye colours work: yellow, orange, red, green, blue, woad blue, purple, pink, white, grey and black.
+- **Choose the wood.** Right-click a machine with 2 planks to redo its seat and wooden parts in that wood (oak, acacia, aged, bald cypress, birch, ebony, kapok, larch, maple, pine, purpleheart, redwood or walnut).
+- A machine keeps its paint and wood when you pick it up and put it down again, and looking at it (or at the item) shows them.
+
+### Changed
+- The wooden parts now use the game's own oak planks texture.
+
 ## [1.5.0] - 2026-12-14
 ### Changed
 - **Proper paintwork.** All six machines now wear weathered construction-yellow paint instead of plain brown, with faded patches, a few chips and scratches, a rust run and grime low down. Frames and parts are dark gunmetal with scuffs and bolt heads, tyres and tracks have a chevron tread, seats are wooden planks, and the lamps glow.

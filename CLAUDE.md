@@ -42,6 +42,11 @@ Follows the project's `claude/mod-workflow.md`. Mod id `modernmachinery`, repo `
 - Textures (1.5.0): our own 32x32 pixel art from `tools/vintage_textures.py` (paint, steel, rubber, rust, wood,
   glass) in `textures/entity/vintage/`, used by all six. The user may supply AI-made replacements: drop them in with
   the same names (square, 16 or 32 px, no alpha) and stop `write_textures` overwriting them.
+- Paint and wood (1.6.0, `src/MachineLooks.cs`): `WatchedAttributes["mmPaint"/"mmWood"]`; `GetTextureSource` wraps the
+  entity's source and maps `paint` -> `paint-{colour}`, `wood` -> `wood-{wood}` (all variants declared as client textures
+  in the entity JSON so they're in the entity atlas; change listeners call `MarkShapeModified`). Dye = vanilla
+  `game:dye-{color}` in any `BlockLiquidContainerBase` (1 L), wood = `game:plank-{wood}` (2). Colours are 5-tone
+  palettes in `vintage_textures.PAINTS`; wood uses `game:block/wood/planks/{wood}1`. Kept on the item when picked up.
 - Loader front (1.5.0): arms are children of `LoaderArms` (pivot on the tower, `LDR_PIVOT`); `scoop` animates its
   rotationZ (negative lifts the -x end, same convention as the truck bed). `beam()` builds a sloping bar.
 - `assets/` are **generated**: edit `tools/gen_assets.py` and run `python3 tools/gen_assets.py .`.
