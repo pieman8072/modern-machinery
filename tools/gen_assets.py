@@ -164,33 +164,174 @@ def cab_frame(prefix, x1, x2, y1, y2, z1, z2, t="paint"):
     ]
 
 
-# Excavator: 3.25 blocks long (tracks), 2.5 wide; cab front-left, boom front-right.
-EXC_DRIVER = (-6, 15, -10)
-arm_from = (-34, 8, 2)
-bucket = box("Bucket", -42, 0, 0, -28, 9, 12, "steel", faces={"west": "chrome"}, children=rel([
-    box("Teeth", -44, 0, 1, -42, 2, 11, "chrome"),
-], -42, 0, 0))
-arm = box("Arm", -34, 8, 2, -28, 32, 10, "paint", children=rel([bucket], *arm_from))
-excavator_elems = [
-    box("TrackL", -26, 0, -20, 26, 10, -10, "track", faces={"west": "steel", "east": "steel"}),
-    box("TrackR", -26, 0, 10, 26, 10, 20, "track", faces={"west": "steel", "east": "steel"}),
-    box("Undercarriage", -18, 3, -10, 18, 9, 10, "steel"),
-    box("Turntable", -12, 9, -12, 12, 12, 12, "steel"),
-    box("EngineHouse", -2, 12, -18, 24, 26, 18, "paint"),
-    box("Counterweight", 24, 12, -18, 29, 24, 18, "hazard"),
-    box("Exhaust", 18, 26, 12, 20, 34, 14, "steel"),
-    box("CabWall", -4, 13, -18, -2, 26, -2, "steel"),
-    *cab_frame("Cab", -18, -2, 12, 38, -18, -2),
-    box("Seat", -9, 13, -14, -3, 15, -6, "seat"),
-    box("SeatBack", -3, 15, -14, -1, 22, -6, "seat"),
-    box("Lever", -12, 13, -9, -11, 20, -8, "chrome"),
-    box("BoomFoot", -16, 12, 2, -2, 22, 10, "paint"),
-    box("Boom", -30, 22, 2, -12, 30, 10, "paint"),
-    box("Cylinder", -24, 16, 4, -10, 19, 8, "chrome"),
-    box("LightL", -19, 30, -16, -18, 33, -12, "light"),
-    arm,
-    hitbox("EngineBox", -1, 12, -19, 30, 27, 19, "EngineAP"),   # right-click the engine house: engine bay
-]
+# ---------------------------------------------------------------- vintage-style models (1.4.0)
+# All machines share the look of the user's vintage bulldozer (art/vintage-bulldozer): its six textures and its kind of
+# detail (crawler tracks with grousers and road wheels, louvred hoods with radiator grilles, roll-over frames with a
+# canopy, wooden seats with levers, exhaust stacks with a flap, rust patches). Coordinates are machine voxels as above
+# (front -x, up +y, side +z), centred on the machine. No glass in front of the driver: the glass texture isn't
+# see-through, so it is only used for lamps.
+VINTAGE_TEX = ["paint", "rust", "steel", "rubber", "wood", "glass"]
+VT = {t: f"{MODID}:entity/vintagebulldozer/{t}" for t in VINTAGE_TEX}
+VT["dirt"] = f"{MODID}:entity/machine/dirt"
+
+
+def vshape(elements, aps, animations=None):
+    s = shape(elements, aps, animations)
+    s["textures"] = dict(VT)
+    return s
+
+
+def rot45(name, cx, cy, size, z1, z2, t):
+    """A square turned 45 degrees about the side axis: hubs, idlers, the round ends of tracks."""
+    return box(name, cx - size / 2, cy - size / 2, z1, cx + size / 2, cy + size / 2, z2, t,
+               rotationZ=45, rotationOrigin=[cx, cy, (z1 + z2) / 2])
+
+
+def outer(z1, z2, out, depth=0.8):
+    """z range of a thin plate on the outer face of a part spanning z1..z2 (out = -1 for the -z side, +1 for +z)."""
+    return (z1 - depth, z1) if out < 0 else (z2, z2 + depth)
+
+
+def crawler(p, x1, x2, z1, z2, h, out):
+    """A crawler track: rubber belt with rounded ends, steel grousers, road wheels, idler, sprocket, guard, fender."""
+    els = [box(p + "Belt", x1 + h / 2, 1, z1, x2 - h / 2, h - 1, z2, "rubber")]
+    s = (h - 1.5) / 1.414
+    els += [rot45(p + "FrontEnd", x1 + h / 2, h / 2, s, z1, z2, "rubber"),
+            rot45(p + "RearEnd", x2 - h / 2, h / 2, s, z1, z2, "rubber")]
+    n = max(3, int((x2 - x1 - h) / 5))
+    for k in range(n):
+        xs = x1 + h / 2 + 1 + k * (x2 - x1 - h - 2) / max(1, n - 1) - 0.8
+        els.append(box(f"{p}GrouserTop{k}", xs, h - 1, z1, xs + 1.6, h - 0.2, z2, "steel"))
+        els.append(box(f"{p}GrouserBot{k}", xs, 0.2, z1, xs + 1.6, 1, z2, "steel"))
+    o1, o2 = outer(z1, z2, out)
+    nw = max(3, int((x2 - x1 - 2 * h) / 7) + 1)
+    for k in range(nw):
+        xc = x1 + h + k * (x2 - x1 - 2 * h) / max(1, nw - 1)
+        els.append(box(f"{p}RoadWheel{k}", xc - 2, 1.5, o1, xc + 2, 5.5, o2, "steel"))
+    els += [rot45(p + "Idler", x1 + h / 2, h / 2, 3.6, o1, o2, "steel"),
+            rot45(p + "Sprocket", x2 - h / 2, h / 2, 4.2, o1, o2, "steel"),
+            box(p + "Guard", x1 + h / 2 + 2, h * 0.62, o1, x2 - h / 2 - 2, h * 0.62 + 1.4, o2, "rust"),
+            box(p + "Fender", x1 + h / 2 - 1, h, z1 - 0.3, x2 - h / 2 + 1, h + 0.8, z2 + 0.3, "paint")]
+    return els
+
+
+def vtyre(p, cx, d, z1, z2, out):
+    """A big tyre: two crossed rubber blocks (round-ish), a steel hub and a rusty hub cap on the outer face."""
+    a = d * 0.6
+    o1, o2 = outer(z1, z2, out, 0.6)
+    return [box(p + "Tread", cx - d / 2, (d - a) / 2, z1, cx + d / 2, (d + a) / 2, z2, "rubber"),
+            box(p + "Wall", cx - a / 2, 0, z1, cx + a / 2, d, z2, "rubber"),
+            box(p + "Hub", cx - d * 0.22, d / 2 - d * 0.22, o1, cx + d * 0.22, d / 2 + d * 0.22, o2, "steel"),
+            rot45(p + "Cap", cx, d / 2, d * 0.2, *outer(o1, o2, out, 0.4), "rust")]
+
+
+def vhood(p, x1, x2, y1, y2, z1, z2, grille_side):
+    """Engine hood: body, bevelled top edges, grille with bars on one end (-1 = -x end, +1 = +x end), side louvres,
+    radiator cap and a rust patch."""
+    els = [box(p + "Body", x1, y1, z1, x2, y2, z2, "paint"),
+           box(p + "BevelL", x1, y2 - 1.2, z1, x2, y2 + 0.5, z1 + 1.6, "paint"),
+           box(p + "BevelR", x1, y2 - 1.2, z2 - 1.6, x2, y2 + 0.5, z2, "paint")]
+    gx1, gx2 = (x1 - 0.8, x1) if grille_side < 0 else (x2, x2 + 0.8)
+    els.append(box(p + "Grille", gx1, y1 + 1, z1 + 2, gx2, y2 - 1.5, z2 - 2, "steel"))
+    bx1, bx2 = (gx1 - 0.5, gx1) if grille_side < 0 else (gx2, gx2 + 0.5)
+    for k in range(5):
+        yb = y1 + 2 + k * (y2 - y1 - 4.5) / 4
+        els.append(box(f"{p}GrilleBar{k}", bx1, yb, z1 + 2, bx2, yb + 0.9, z2 - 2, "steel"))
+    lx1, lx2 = (x1 + 2, x1 + (x2 - x1) * 0.6) if grille_side < 0 else (x1 + (x2 - x1) * 0.4, x2 - 2)
+    for k in range(3):
+        yl = y1 + 2.5 + k * 2.4
+        els.append(box(f"{p}LouvreL{k}", lx1, yl, z1 - 0.45, lx2, yl + 0.9, z1, "steel"))
+        els.append(box(f"{p}LouvreR{k}", lx1, yl, z2, lx2, yl + 0.9, z2 + 0.45, "steel"))
+    cx = x1 + 3 if grille_side < 0 else x2 - 3
+    els += [box(p + "RadiatorCap", cx - 1.2, y2, (z1 + z2) / 2 - 1.2, cx + 1.2, y2 + 1.2, (z1 + z2) / 2 + 1.2, "steel"),
+            box(p + "Rust", x1 + (x2 - x1) * 0.35, y2, z1 + 2.5, x1 + (x2 - x1) * 0.6, y2 + 0.15, z1 + 6.5, "rust")]
+    return els
+
+
+def rops(p, x1, x2, z1, z2, y1, y2, lamps=True):
+    """Roll-over frame: four posts, front and rear beams, canopy roof, work lamps on the front corners."""
+    q = 1.8
+    els = [box(p + "PostFL", x1, y1, z1, x1 + q, y2, z1 + q, "paint"),
+           box(p + "PostFR", x1, y1, z2 - q, x1 + q, y2, z2, "paint"),
+           box(p + "PostRL", x2 - q, y1, z1, x2, y2, z1 + q, "paint"),
+           box(p + "PostRR", x2 - q, y1, z2 - q, x2, y2, z2, "paint"),
+           box(p + "BeamFront", x1, y2 - 1.8, z1, x1 + q, y2, z2, "paint"),
+           box(p + "BeamRear", x2 - q, y2 - 1.8, z1, x2, y2, z2, "paint"),
+           box(p + "Roof", x1 - 1.2, y2, z1 - 1.2, x2 + 1.2, y2 + 2.4, z2 + 1.2, "paint"),
+           box(p + "RoofRust", x1 + 2, y2 + 2.4, z1 + 3, x1 + 7, y2 + 2.55, z1 + 8, "rust")]
+    if lamps:
+        els += [box(p + "LampL", x1 - 0.6, y2 + 2.4, z1 + 0.6, x1 + 2.4, y2 + 4.2, z1 + 3.6, "glass"),
+                box(p + "LampR", x1 - 0.6, y2 + 2.4, z2 - 3.6, x1 + 2.4, y2 + 4.2, z2 - 0.6, "glass")]
+    return els
+
+
+def vseat(p, ax, ay, az, levers=True):
+    """Seat whose cushion top is at the driver's attachment point (ax, ay, az); back towards +x; two levers in front."""
+    by = ay - 5.7
+    els = [box(p + "Base", ax - 3, by, az - 3.6, ax + 3, by + 3.6, az + 3.6, "steel"),
+           box(p + "Cushion", ax - 3.6, by + 3.6, az - 5, ax + 3.6, ay, az + 5, "wood"),
+           box(p + "Back", ax + 3, ay, az - 5, ax + 4.8, ay + 8.5, az + 5, "wood")]
+    if levers:
+        for side, dz in (("L", -3.2), ("R", 3.2)):
+            lx = ax - 7
+            els += [box(p + "Lever" + side, lx - 0.5, by, az + dz - 0.5, lx + 0.5, by + 10, az + dz + 0.5, "steel",
+                        rotationZ=20, rotationOrigin=[lx, by, az + dz]),
+                    box(p + "Knob" + side, lx - 0.8, by + 9.4, az + dz - 0.8, lx + 0.8, by + 11, az + dz + 0.8, "wood",
+                        rotationZ=20, rotationOrigin=[lx, by, az + dz])]
+    return els
+
+
+def vexhaust(p, x, z, y1, y2):
+    """Exhaust stack with lip and a rusty rain flap. Returns (elements, smoke point in blocks [forward, up, side])."""
+    els = [box(p + "Stack", x - 1.2, y1, z - 1.2, x + 1.2, y2, z + 1.2, "steel"),
+           box(p + "Lip", x - 1.5, y2, z - 1.5, x + 1.5, y2 + 0.9, z + 1.5, "steel"),
+           box(p + "Flap", x - 1.5, y2 + 0.9, z - 1.5, x + 1.5, y2 + 1.2, z + 1.5, "rust",
+               rotationZ=-18, rotationOrigin=[x + 1.5, y2 + 0.9, z])]
+    return els, [round(-x / 16, 3), round((y2 + 1.5) / 16, 3), round(z / 16, 3)]
+
+
+def precleaner(p, x, z, y):
+    """Air pre-cleaner bowl on the hood."""
+    return [box(p + "Bowl", x - 1.4, y, z - 1.4, x + 1.4, y + 4, z + 1.4, "steel"),
+            box(p + "Cap", x - 1.8, y + 4, z - 1.8, x + 1.8, y + 4.8, z + 1.8, "rust")]
+
+
+# --- Excavator: 3.25 blocks long on tracks, 2.5 wide; cab front-left, boom front-right. -----------------------------
+EXC_DRIVER = (-8, 18.7, -10)
+exc_exhaust, EXC_EXHAUST = vexhaust("Exhaust", 16, 12, 26, 36)
+bucket_children = [
+    box("BucketBack", -30, 1, 0.5, -28, 9, 11.5, "rust"),
+    box("BucketSideL", -42, 0, -0.5, -28, 9, 0.5, "paint"),
+    box("BucketSideR", -42, 0, 11.5, -28, 9, 12.5, "paint"),
+    box("BucketLip", -43, 0, 0, -41, 2, 12, "steel"),
+] + [box(f"Tooth{k}", -45, 0, 0.8 + k * 2.8, -43, 1.6, 2.4 + k * 2.8, "steel") for k in range(4)]
+bucket = box("Bucket", -42, 0, 0, -28, 1.5, 12, "steel", children=rel(bucket_children, -42, 0, 0))
+arm_children = [box("ArmCylinder", -27, 18, 4.5, -25.5, 32, 7.5, "steel"),
+                box("ArmRust", -34.2, 20, 3, -34, 26, 8, "rust"),
+                bucket]
+arm = box("Arm", -34, 8, 2, -28, 32, 10, "paint", children=rel(arm_children, -34, 8, 2))
+excavator_elems = (
+    crawler("TrackL", -26, 26, -20, -10, 10, -1) + crawler("TrackR", -26, 26, 10, 20, 10, 1) + [
+        box("Undercarriage", -18, 3, -10, 18, 9, 10, "steel"),
+        box("Turntable", -12, 9, -12, 12, 12, 12, "steel"),
+        box("TurntableRing", -13, 11, -13, 13, 12, 13, "rust"),
+    ] + vhood("Engine", -2, 24, 12, 26, -18, 18, +1) + [
+        box("Counterweight", 24.8, 12, -18, 30, 24, 18, "paint"),
+        box("CounterweightRust", 30, 14, -12, 30.15, 20, -4, "rust"),
+        box("Deck", -18, 12, -18, -2, 13, -2, "steel"),
+        box("CabWall", -4, 13, -18, -2, 26, -2, "paint"),
+        box("Dash", -18, 13, -17, -15, 20, -3, "paint"),
+    ] + rops("Cab", -18, -2, -18, -2, 13, 38) + vseat("Seat", *EXC_DRIVER) + exc_exhaust
+    + precleaner("Precleaner", 6, -10, 26) + [
+        box("BoomFoot", -16, 12, 2, -2, 22, 10, "paint"),
+        box("Boom", -30, 22, 2, -12, 30, 10, "paint"),
+        box("BoomRust", -26, 30, 3, -20, 30.15, 8, "rust"),
+        box("BoomCylinder", -24, 15, 4, -10, 18, 8, "steel"),
+        box("BoomRod", -28, 15.5, 5, -24, 17.5, 7, "steel"),
+        box("BoomPin", -32, 26, 1, -28, 30, 11, "steel"),
+        arm,
+        hitbox("EngineBox", -1, 12, -19, 31, 27, 19, "EngineAP"),
+    ])
 dig_anim = [{
     "name": "dig", "code": "dig", "quantityframes": 30, "onActivityStopped": "EaseOut", "onAnimationEnd": "Repeat",
     "keyframes": [
@@ -199,50 +340,57 @@ dig_anim = [{
         {"frame": 20, "elements": {"Arm": {"offsetX": 3.0, "offsetY": -4.0}, "Bucket": {"offsetX": 2.0, "offsetY": 1.0}}},
     ],
 }]
-w("shapes/entity/excavator.json", shape(excavator_elems, [ap("DriverAP", *EXC_DRIVER)], dig_anim))
+w("shapes/entity/excavator.json", vshape(excavator_elems, [ap("DriverAP", *EXC_DRIVER)], dig_anim))
 
-# Dump truck: 4.5 blocks long, 2.1 wide; cab at the front (-x), tipping bed at the back.
-TRK_DRIVER = (-20, 14, -7)
-
-
-def wheel(name, cx, side):
-    z1, z2 = (-17, -10) if side < 0 else (10, 17)
-    return box(name, cx - 7, 0, z1, cx + 7, 14, z2, "tire", faces={"up": "track", "down": "track", "west": "track", "east": "track"})
-
-
+# --- Dump truck: 4.5 blocks long, 2.1 wide; hood and cab at the front (-x), tipping bed at the back. ---------------
+TRK_DRIVER = (-17, 19.7, -7)
+trk_exhaust, TRK_EXHAUST = vexhaust("Exhaust", -14, 18.2, 20, 40)   # outside the cab, clear of the tipping bed
 bed_hinge = (36, 14, 0)
 bed_parts = [
-    None,  # the floor is the Bed element itself
     box("BedSideL", -10, 16, -17, 36, 30, -15, "paint"),
     box("BedSideR", -10, 16, 15, 36, 30, 17, "paint"),
     box("BedFront", -12, 14, -17, -10, 34, 17, "paint"),
     box("BedCanopy", -16, 32, -17, -10, 34, 17, "paint"),
+    box("BedRail L", -10, 29, -17.6, 36, 30.6, -14.4, "steel"),
+    box("BedRailR", -10, 29, 14.4, 36, 30.6, 17.6, "steel"),
+    box("BedRustL", 10, 18, -17.15, 20, 24, -17, "rust"),
+    box("BedRustR", -2, 20, 17, 6, 27, 17.15, "rust"),
     box("Load", -9, 16, -14, 35, 26, 14, "dirt"),
-]
-# The Bed element itself is the floor; its children (walls, load heap) are relative to its 'from'.
-# rotationOrigin is in the parent's space, like from/to: the rear-bottom edge of the bed is the hinge.
-bed = box("Bed", -10, 14, -17, 36, 16, 17, "paint", children=rel(bed_parts[1:], -10, 14, -17),
+] + [box(f"BedRibL{k}", -4 + k * 12, 16, -17.8, -2.6 + k * 12, 29, -17, "steel") for k in range(4)] \
+  + [box(f"BedRibR{k}", -4 + k * 12, 16, 17, -2.6 + k * 12, 29, 17.8, "steel") for k in range(4)]
+bed_parts[4]["name"] = "BedRailL"
+bed = box("Bed", -10, 14, -17, 36, 16, 17, "steel", children=rel(bed_parts, -10, 14, -17),
           rotationOrigin=[float(bed_hinge[0]), float(bed_hinge[1]), float(bed_hinge[2])])
-truck_elems = [
+truck_elems = ([
     box("Chassis", -34, 8, -10, 36, 13, 10, "steel"),
-    wheel("WheelFL", -24, -1), wheel("WheelFR", -24, 1),
-    wheel("WheelRL1", 14, -1), wheel("WheelRR1", 14, 1),
-    wheel("WheelRL2", 28, -1), wheel("WheelRR2", 28, 1),
-    box("Bumper", -38, 6, -15, -36, 11, 15, "hazard"),
-    box("Hood", -36, 13, -14, -26, 24, 14, "paint", faces={"west": "steel"}),
-    box("HeadlightL", -37, 18, -12, -36, 21, -8, "light"),
-    box("HeadlightR", -37, 18, 8, -36, 21, 12, "light"),
-    box("Dash", -26, 13, -14, -24, 20, 14, "steel"),
-    *cab_frame("Cab", -26, -12, 13, 36, -15, 15),
-    box("CabBack", -14, 14, -15, -12, 34, 15, "paint"),
-    box("Seat", -22, 14, -12, -16, 16, -2, "seat"),
-    box("SeatBack", -16, 16, -12, -14, 22, -2, "seat"),
-    box("Exhaust", -12, 24, 13, -10, 40, 15, "steel"),
-    box("TipRam", -8, 13, -2, -2, 15, 2, "chrome"),
+    box("ChassisRust", 0, 8, -10.15, 12, 12, -10, "rust"),
+    box("Bumper", -39, 6, -15, -36, 11, 15, "steel"),
+    box("BumperRust", -39.15, 7, 4, -39, 10, 11, "rust"),
+] + vtyre("WheelFL", -24, 14, -17, -10, -1) + vtyre("WheelFR", -24, 14, 10, 17, 1)
+  + vtyre("WheelRL1", 14, 14, -17, -10, -1) + vtyre("WheelRR1", 14, 14, 10, 17, 1)
+  + vtyre("WheelRL2", 28, 14, -17, -10, -1) + vtyre("WheelRR2", 28, 14, 10, 17, 1)
+  + vhood("Hood", -36, -24, 12, 24, -12, 12, -1) + [
+    box("FenderFL", -32, 15, -17.5, -16, 16.5, -10, "paint"),
+    box("FenderFR", -32, 15, 10, -16, 16.5, 17.5, "paint"),
+    box("HeadlightL", -34, 16.5, -16, -31, 19.5, -13, "glass"),
+    box("HeadlightR", -34, 16.5, 13, -31, 19.5, 16, "glass"),
+    box("CabFloor", -24, 13, -15, -10, 14, 15, "steel"),
+    box("CabBack", -12, 14, -15, -10, 36, 15, "paint"),
+    box("DoorL", -24, 14, -15.5, -12, 24, -14.5, "paint"),
+    box("DoorR", -24, 14, 14.5, -12, 24, 15.5, "paint"),
+    box("DoorRust", -20, 16, -15.65, -16, 20, -15.5, "rust"),
+    box("PostFL", -24, 24, -15, -22.2, 34, -13.2, "paint"),
+    box("PostFR", -24, 24, 13.2, -22.2, 34, 15, "paint"),
+    box("CabRoof", -25.2, 34, -16.2, -8.8, 36.4, 16.2, "paint"),
+    box("Dash", -24, 14, -14, -22, 21, 14, "paint"),
+    box("SteeringColumn", -23, 14, -7.5, -21.6, 23, -6.5, "steel", rotationZ=-25, rotationOrigin=[-22, 14, -7]),
+    box("SteeringWheel", -24.5, 22, -10.5, -23.5, 23, -3.5, "wood", rotationZ=-25, rotationOrigin=[-22, 14, -7]),
+    box("TipRam", -8, 13, -2, -2, 15, 2, "steel"),
+] + vseat("Seat", *TRK_DRIVER, levers=False) + trk_exhaust + [
     bed,
-    hitbox("HoodBox", -39, 6, -15, -26, 25, 15, "EngineAP"),     # right-click the hood: engine bay
-    hitbox("TailgateBox", 30, 12, -18, 38, 32, 18, "CargoAP"),   # right-click the back: the bed
-]
+    hitbox("HoodBox", -40, 6, -13, -24, 26, 13, "EngineAP"),
+    hitbox("TailgateBox", 30, 12, -18, 38, 32, 18, "CargoAP"),
+])
 tip_anim = [{
     "name": "tip", "code": "tip", "quantityframes": 40, "onActivityStopped": "EaseOut", "onAnimationEnd": "Hold",
     "keyframes": [
@@ -251,7 +399,7 @@ tip_anim = [{
         {"frame": 39, "elements": {"Bed": {"rotationZ": -40.0}}},
     ],
 }]
-w("shapes/entity/dumptruck.json", shape(truck_elems, [ap("DriverAP", *TRK_DRIVER)], tip_anim))
+w("shapes/entity/dumptruck.json", vshape(truck_elems, [ap("DriverAP", *TRK_DRIVER)], tip_anim))
 
 
 # ---------------------------------------------------------------- more machines (1.2.0)
@@ -317,7 +465,10 @@ by_name = {e["name"]: e for e in doz_src["elements"]}
 # everything that moves with the blade (the model calls some of them cutting_edge, spill_guard, lift_rod_*)
 DOZ_BLADE_PARTS = ("blade_", "push_arm_", "cutting_edge", "spill_guard", "lift_rod_")
 blade_names = [e["name"] for e in doz_src["elements"] if e["name"].startswith(DOZ_BLADE_PARTS)]
-body = [doz_element(e) for e in doz_src["elements"] if e["name"] not in blade_names]
+# The windscreen pane is left out: the glass texture isn't see-through and the pane sits right in front of the
+# driver's eyes, so it would block the view forward. Its frame (ROPS posts and beams) stays.
+DOZ_SKIP = ("windscreen",)
+body = [doz_element(e) for e in doz_src["elements"] if e["name"] not in blade_names and e["name"] not in DOZ_SKIP]
 # Blade group: an empty element at the blade's lowest front corner, raised; its parts are children relative to it.
 blade_pts = [doz_point(*by_name[n][k]) for n in blade_names for k in ("from", "to")]
 blade_at = (min(p[0] for p in blade_pts), min(p[1] for p in blade_pts) + DOZ_BLADE_LIFT, min(p[2] for p in blade_pts))
@@ -350,85 +501,120 @@ doz_shape = shape(body + [blade_group, hitbox("EngineBox", hood_lo[0] - 1, hood_
 doz_shape["textures"] = {t: f"{MODID}:entity/vintagebulldozer/{t}" for t in DOZ_TEX}
 w("shapes/entity/bulldozer.json", doz_shape)
 
-# Front loader: 4.0 long on four big wheels, cab in the middle, arms and bucket at the front.
-LDR_DRIVER = (4, 16, 0)
-bucket_parts = [box("BucketLip", -46, 2, -18, -44, 4, 18, "chrome"), box("BucketBack", -38, 2, -18, -36, 16, 18, "steel")]
-loader_elems = [
-    tyre("WheelFL", -14, 18, -19, -11), tyre("WheelFR", -14, 18, 11, 19),
-    tyre("WheelRL", 20, 18, -19, -11), tyre("WheelRR", 20, 18, 11, 19),
-    box("FrontFrame", -26, 8, -10, 2, 16, 10, "paint"),
-    box("RearFrame", 2, 8, -11, 34, 18, 11, "paint"),
-    box("EngineHood", 14, 18, -10, 34, 28, 10, "paint", faces={"east": "steel"}),
-    box("Counterweight", 34, 8, -12, 38, 20, 12, "hazard"),
-    box("Exhaust", 24, 28, 6, 26, 38, 8, "steel"),
-    *cab_frame("Cab", -6, 14, 16, 42, -11, 11),
-    box("Seat", 1, 17, -5, 7, 19, 5, "seat"),
-    box("SeatBack", 7, 19, -5, 9, 26, 5, "seat"),
-    box("ArmL", -40, 12, -16, -20, 17, -12, "paint"),
-    box("ArmR", -40, 12, 12, -20, 17, 16, "paint"),
-    box("LiftRam", -30, 16, -3, -12, 19, 3, "chrome"),
-    box("Bucket", -44, 0, -19, -36, 3, 19, "steel", children=rel(bucket_parts, -44, 0, -19)),
-    hitbox("EngineBox", 14, 16, -11, 39, 29, 11, "EngineAP"),
-    hitbox("BucketBox", -47, 0, -20, -35, 17, 20, "CargoAP"),
-]
-w("shapes/entity/loader.json", shape(loader_elems, [ap("DriverAP", *LDR_DRIVER)], [
+# --- Front loader: 4.0 long on four big tyres, cab in the middle, engine at the back, arms and bucket in front. -----
+LDR_DRIVER = (4, 21.7, 0)
+ldr_exhaust, LDR_EXHAUST = vexhaust("Exhaust", 24, 6, 28, 38)
+bucket_parts = [box("BucketLip", -46, 0, -19, -44, 2, 19, "steel"),
+                box("BucketBack", -38, 0, -19, -36, 16, 19, "rust"),
+                box("BucketSideL", -46, 0, -19.6, -36, 12, -19, "paint"),
+                box("BucketSideR", -46, 0, 19, -36, 12, 19.6, "paint")] + \
+               [box(f"Tooth{k}", -48, 0, -17 + k * 6, -46, 1.4, -15 + k * 6, "steel") for k in range(6)]
+loader_elems = (
+    vtyre("WheelFL", -14, 18, -19, -11, -1) + vtyre("WheelFR", -14, 18, 11, 19, 1)
+    + vtyre("WheelRL", 20, 18, -19, -11, -1) + vtyre("WheelRR", 20, 18, 11, 19, 1) + [
+        box("FrontFrame", -26, 8, -10, 2, 16, 10, "paint"),
+        box("Pivot", 0, 9, -3, 4, 15, 3, "steel"),
+        box("RearFrame", 2, 8, -11, 34, 16, 11, "paint"),
+        box("FrameRust", 8, 9, -11.15, 16, 14, -11, "rust"),
+        box("FenderFL", -22, 18, -20, -6, 19.5, -10, "paint"),
+        box("FenderFR", -22, 18, 10, -6, 19.5, 20, "paint"),
+        box("FenderRL", 12, 18, -20, 28, 19.5, -10, "paint"),
+        box("FenderRR", 12, 18, 10, 28, 19.5, 20, "paint"),
+    ] + vhood("Engine", 14, 34, 16, 28, -10, 10, +1) + [
+        box("Counterweight", 34.8, 8, -12, 38, 18, 12, "steel"),
+        box("CounterweightRust", 38, 10, -6, 38.15, 15, 3, "rust"),
+        box("Deck", -6, 15, -11, 14, 16, 11, "steel"),
+        box("Dash", -6, 16, -9, -3.5, 22, 9, "paint"),
+    ] + rops("Cab", -6, 14, -11, 11, 16, 42) + vseat("Seat", *LDR_DRIVER) + ldr_exhaust
+    + precleaner("Precleaner", 18, -5, 28) + [
+        box("ArmL", -40, 12, -16, -18, 17, -12, "paint"),
+        box("ArmR", -40, 12, 12, -18, 17, 16, "paint"),
+        box("ArmCross", -34, 13, -12, -30, 16, 12, "steel"),
+        box("LiftCylL", -26, 15, -11, -10, 18.5, -8, "steel", rotationZ=-12, rotationOrigin=[-10, 16.5, -9.5]),
+        box("LiftCylR", -26, 15, 8, -10, 18.5, 11, "steel", rotationZ=-12, rotationOrigin=[-10, 16.5, 9.5]),
+        box("TiltRam", -30, 16, -3, -12, 19, 3, "steel"),
+        box("Bucket", -44, 0, -19, -36, 2, 19, "steel", children=rel(bucket_parts, -44, 0, -19)),
+        hitbox("EngineBox", 14, 16, -11, 39, 29, 11, "EngineAP"),
+        hitbox("BucketBox", -48, 0, -20, -35, 17, 20, "CargoAP"),
+    ])
+w("shapes/entity/loader.json", vshape(loader_elems, [ap("DriverAP", *LDR_DRIVER)], [
     tool_anim("scoop", "Bucket", [(0, {"offsetY": 0.0}), (8, {"offsetY": 2.0, "offsetX": -2.0}),
                                   (16, {"offsetY": 8.0, "offsetX": 1.0}), (24, {"offsetY": 0.0})], hold=False),
 ]))
 
-# Mobile crane: 5 long on three axles, cab front-left, turret and a long boom pointing up over the front.
-CRN_DRIVER = (-26, 16, -8)
+# --- Mobile crane: 5 long on three axles, cab front-left, turret and a lattice-braced boom over the front. ---------
+CRN_DRIVER = (-27, 19.7, -8)
+crn_exhaust, CRN_EXHAUST = vexhaust("Exhaust", 14, -8, 30, 40)
 boom = [
     box("Boom1", -26, 34, -4, 6, 40, 4, "paint"),
     box("Boom2", -46, 40, -3, -20, 46, 3, "paint"),
     box("Boom3", -62, 46, -3, -40, 51, 3, "paint"),
+    box("BoomRust", -40, 46, -3.15, -32, 45, -3, "rust"),
     box("BoomTip", -66, 44, -2, -60, 52, 2, "steel"),
+    box("Sheave", -66, 46, -1, -62, 50, 1, "rust"),
     box("Cable", -64, 20, -0.5, -63, 44, 0.5, "steel"),
-    box("Hook", -66, 14, -2, -61, 20, 2, "hazard"),
-]
-crane_elems = [
-    tyre("Wheel1L", -28, 14, -18, -11), tyre("Wheel1R", -28, 14, 11, 18),
-    tyre("Wheel2L", 12, 14, -18, -11), tyre("Wheel2R", 12, 14, 11, 18),
-    tyre("Wheel3L", 28, 14, -18, -11), tyre("Wheel3R", 28, 14, 11, 18),
-    box("Chassis", -40, 8, -14, 40, 14, 14, "paint"),
-    box("Bumper", -42, 6, -15, -40, 12, 15, "hazard"),
-    box("Outrigger", 34, 2, -22, 38, 6, 22, "steel"),
-    *cab_frame("Cab", -38, -20, 14, 40, -15, -1),
-    box("Seat", -30, 15, -12, -24, 17, -4, "seat"),
-    box("SeatBack", -24, 17, -12, -22, 24, -4, "seat"),
-    box("Turret", -8, 14, -10, 22, 30, 12, "paint", faces={"north": "hazard"}),
-    box("TurretRing", -4, 30, -6, 12, 34, 6, "steel"),
-    box("Counterweight", 22, 14, -11, 30, 30, 13, "steel"),
-    box("BoomRam", -14, 24, -2, -2, 34, 2, "chrome"),
-    *boom,
-    hitbox("EngineBox", -1, 13, -11, 31, 31, 14, "EngineAP"),
-]
-w("shapes/entity/crane.json", shape(crane_elems, [ap("DriverAP", *CRN_DRIVER)]))
+    box("HookBlock", -66, 17, -2, -61, 21, 2, "steel"),
+    box("Hook", -64.5, 13, -0.8, -62.5, 17, 0.8, "rust"),
+] + [box(f"Brace{k}", -22 - k * 10, 38 + k * 3, -4.6, -12 - k * 10, 39 + k * 3, -4, "steel",
+         rotationZ=-35, rotationOrigin=[-17 - k * 10, 38.5 + k * 3, -4.3]) for k in range(4)] \
+  + [box(f"BraceR{k}", -22 - k * 10, 38 + k * 3, 4, -12 - k * 10, 39 + k * 3, 4.6, "steel",
+         rotationZ=-35, rotationOrigin=[-17 - k * 10, 38.5 + k * 3, 4.3]) for k in range(4)]
+crane_elems = (
+    vtyre("Wheel1L", -28, 14, -18, -11, -1) + vtyre("Wheel1R", -28, 14, 11, 18, 1)
+    + vtyre("Wheel2L", 12, 14, -18, -11, -1) + vtyre("Wheel2R", 12, 14, 11, 18, 1)
+    + vtyre("Wheel3L", 28, 14, -18, -11, -1) + vtyre("Wheel3R", 28, 14, 11, 18, 1) + [
+        box("Chassis", -40, 8, -14, 40, 14, 14, "paint"),
+        box("ChassisRust", -10, 9, -14.15, 0, 13, -14, "rust"),
+        box("Bumper", -43, 6, -15, -40, 12, 15, "steel"),
+        box("Outrigger", 34, 2, -22, 38, 6, 22, "steel"),
+        box("OutriggerPadL", 33, 0, -24, 39, 2, -20, "rust"),
+        box("OutriggerPadR", 33, 0, 20, 39, 2, 24, "rust"),
+        box("CabFloor", -38, 14, -15, -20, 15, -1, "steel"),
+        box("CabBack", -22, 15, -15, -20, 38, -1, "paint"),
+        box("CabSide", -38, 15, -15.5, -22, 24, -14.5, "paint"),
+        box("Dash", -38, 15, -14, -35.5, 22, -2, "paint"),
+        box("HeadlightL", -43, 13, -14, -41, 16, -10, "glass"),
+        box("HeadlightR", -43, 13, 10, -41, 16, 14, "glass"),
+    ] + rops("Cab", -38, -20, -15, -1, 15, 40, lamps=False) + vseat("Seat", *CRN_DRIVER) + [
+        box("Turret", -8, 14, -10, 22, 30, 12, "paint"),
+        box("TurretRust", 4, 30, -6, 12, 30.15, 2, "rust"),
+    ] + [box(f"TurretLouvre{k}", 2, 18 + k * 3, 12, 18, 19 + k * 3, 12.5, "steel") for k in range(3)] + [
+        box("TurretRing", -4, 30, -6, 12, 34, 6, "steel"),
+        box("Counterweight", 22, 14, -11, 30, 30, 13, "steel"),
+        box("CounterweightRust", 30, 18, -6, 30.15, 26, 4, "rust"),
+        box("BoomRam", -14, 24, -2, -2, 34, 2, "steel"),
+    ] + crn_exhaust + boom + [
+        hitbox("EngineBox", -1, 13, -11, 31, 31, 14, "EngineAP"),
+    ])
+w("shapes/entity/crane.json", vshape(crane_elems, [ap("DriverAP", *CRN_DRIVER)]))
 
-# Tractor: big back wheels, small front wheels, hood in front, plough behind (+x). "tooldown" lowers the plough.
-TRC_DRIVER = (6, 18, 0)
-plough_parts = [box("Share1", 38, 0, -14, 42, 4, -10, "chrome"), box("Share2", 38, 0, -2, 42, 4, 2, "chrome"),
-                box("Share3", 38, 0, 10, 42, 4, 14, "chrome")]
-tractor_elems = [
-    tyre("WheelFL", -16, 12, -14, -9), tyre("WheelFR", -16, 12, 9, 14),
-    tyre("WheelRL", 10, 22, -17, -10), tyre("WheelRR", 10, 22, 10, 17),
-    box("Chassis", -26, 6, -7, 24, 12, 7, "steel"),
-    box("Hood", -28, 12, -7, -2, 24, 7, "paint", faces={"west": "steel"}),
-    box("HeadlightL", -29, 18, -6, -28, 21, -3, "light"),
-    box("HeadlightR", -29, 18, 3, -28, 21, 6, "light"),
-    box("Exhaust", -10, 24, -5, -8, 36, -3, "steel"),
-    box("Fender L", 0, 22, -18, 20, 24, -9, "paint"),
-    box("FenderR", 0, 22, 9, 20, 24, 18, "paint"),
-    *cab_frame("Cab", -2, 18, 12, 42, -10, 10),
-    box("Seat", 3, 15, -5, 9, 17, 5, "seat"),
-    box("SeatBack", 9, 17, -5, 11, 24, 5, "seat"),
-    box("Hitch", 24, 8, -3, 32, 12, 3, "steel"),
-    box("Plough", 30, 4, -16, 38, 8, 16, "paint", children=rel(plough_parts, 30, 4, -16)),
-    hitbox("EngineBox", -30, 10, -8, -1, 26, 8, "EngineAP"),
-]
-# the "Fender L" typo would break nothing, but keep names tidy
-tractor_elems[9]["name"] = "FenderL"
-w("shapes/entity/tractor.json", shape(tractor_elems, [ap("DriverAP", *TRC_DRIVER)], [
+# --- Tractor: big back tyres, small front tyres, narrow hood in front, plough behind (+x). -------------------------
+TRC_DRIVER = (7, 19.2, 0)
+trc_exhaust, TRC_EXHAUST = vexhaust("Exhaust", -10, -4, 24, 38)
+plough_parts = [box("PloughBeam", 30, 6, -16, 34, 9, 16, "rust")] + \
+               [box(f"Share{k}", 34, 0, -14 + k * 12, 39, 4, -10 + k * 12, "steel") for k in range(3)] + \
+               [box(f"Shank{k}", 33, 2, -13 + k * 12, 35, 7, -11 + k * 12, "steel") for k in range(3)]
+tractor_elems = (
+    vtyre("WheelFL", -16, 12, -14, -9, -1) + vtyre("WheelFR", -16, 12, 9, 14, 1)
+    + vtyre("WheelRL", 10, 22, -17, -10, -1) + vtyre("WheelRR", 10, 22, 10, 17, 1) + [
+        box("Chassis", -26, 6, -7, 24, 12, 7, "steel"),
+        box("FrontAxle", -18, 4, -9, -14, 8, 9, "steel"),
+    ] + vhood("Hood", -29, -2, 12, 24, -7, 7, -1) + [
+        box("HeadlightL", -27, 18, -8.5, -24, 21, -7, "glass"),
+        box("HeadlightR", -27, 18, 7, -24, 21, 8.5, "glass"),
+        box("FenderL", 0, 22, -18, 20, 23.5, -9, "paint"),
+        box("FenderR", 0, 22, 9, 20, 23.5, 18, "paint"),
+        box("FenderRust", 6, 23.5, -16, 12, 23.65, -12, "rust"),
+        box("Platform", -2, 12, -9, 18, 13.5, 9, "steel"),
+        box("SteeringColumn", -2.5, 13.5, -0.7, -1.1, 23, 0.7, "steel", rotationZ=-25, rotationOrigin=[-1.8, 13.5, 0]),
+        box("SteeringWheel", -4, 22, -3.5, -3, 23, 3.5, "wood", rotationZ=-25, rotationOrigin=[-1.8, 13.5, 0]),
+    ] + rops("Cab", -2, 18, -10, 10, 13.5, 42) + vseat("Seat", *TRC_DRIVER, levers=False) + trc_exhaust
+    + precleaner("Precleaner", -18, 4, 24) + [
+        box("Hitch", 24, 8, -3, 32, 12, 3, "steel"),
+        box("Plough", 30, 4, -16, 38, 6, 16, "paint", children=rel(plough_parts, 30, 4, -16)),
+        hitbox("EngineBox", -30, 10, -8, -1, 26, 8, "EngineAP"),
+    ])
+w("shapes/entity/tractor.json", vshape(tractor_elems, [ap("DriverAP", *TRC_DRIVER)], [
     tool_anim("tooldown", "Plough", [(0, {"offsetY": 0.0}), (10, {"offsetY": -5.0}), (19, {"offsetY": -5.0})]),
 ]))
 
@@ -512,7 +698,7 @@ EXCAVATOR = {
     "actionCooldownMs": 900,
     "fuelCapacity": 1800, "idleFuelPerSecond": 0.15, "moveFuelPerSecond": 1.0, "fuelPerAction": 3,
     "stepProbe": 2.0,
-    "exhaust": [-1.2, 2.15, 0.8],   # forward, up, side (blocks) of the exhaust pipe
+    "exhaust": EXC_EXHAUST,   # forward, up, side (blocks) of the exhaust pipe, from the model
 }
 DUMPTRUCK = {
     "machineType": "dumptruck",
@@ -528,7 +714,7 @@ DUMPTRUCK = {
     "actionCooldownMs": 2500,
     "fuelCapacity": 2400, "idleFuelPerSecond": 0.1, "moveFuelPerSecond": 0.8, "fuelPerAction": 1,
     "stepProbe": 2.6,
-    "exhaust": [0.7, 2.55, 0.9],
+    "exhaust": TRK_EXHAUST,
 }
 w("entities/excavator.json", entity(
     "excavator", EXCAVATOR, {"x": 3.0, "y": 2.4, "z": 3.0},
@@ -570,7 +756,7 @@ LOADER = {
     "digReachMin": 2.2, "digReachMax": 3.0, "maxBlocksPerDig": 6, "unloadRange": 6,
     "actionCooldownMs": 900,
     "fuelCapacity": 2000, "idleFuelPerSecond": 0.12, "moveFuelPerSecond": 0.9, "fuelPerAction": 2,
-    "stepProbe": 2.4, "exhaust": [-1.55, 2.4, 0.45],
+    "stepProbe": 2.4, "exhaust": LDR_EXHAUST,
 }
 CRANE = {
     "machineType": "crane", "work": "crane",
@@ -578,7 +764,7 @@ CRANE = {
     "cargoSlots": 0, "craneRange": 14,
     "actionCooldownMs": 700,
     "fuelCapacity": 2400, "idleFuelPerSecond": 0.12, "moveFuelPerSecond": 0.9, "fuelPerAction": 2,
-    "stepProbe": 2.8, "exhaust": [1.4, 2.5, -0.5],
+    "stepProbe": 2.8, "exhaust": CRN_EXHAUST,
 }
 TRACTOR = {
     "machineType": "tractor", "work": "plough",
@@ -588,7 +774,7 @@ TRACTOR = {
     "harvestReachMin": 1.8, "harvestReachMax": 3.0,
     "actionCooldownMs": 700,
     "fuelCapacity": 1600, "idleFuelPerSecond": 0.08, "moveFuelPerSecond": 0.6, "fuelPerAction": 1,
-    "stepProbe": 1.9, "exhaust": [0.55, 2.25, -0.25],
+    "stepProbe": 1.9, "exhaust": TRC_EXHAUST,
 }
 w("entities/bulldozer.json", entity("bulldozer", BULLDOZER,
                                      {"x": round(max(DOZ_SIZE[0], DOZ_SIZE[2]), 2), "y": round(DOZ_SIZE[1], 2),

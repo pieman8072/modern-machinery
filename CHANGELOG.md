@@ -2,6 +2,11 @@
 
 All notable changes to Modern Machinery are listed here.
 
+## [1.4.0] - 2026-12-14
+### Changed
+- **The whole fleet now has the vintage look of the bulldozer.** The excavator, dump truck, front loader, mobile crane and tractor are rebuilt in the same style and colours: crawler tracks with grousers and road wheels, chunky tyres with hubs, louvred hoods with radiator grilles, roll-over frames with canopies and work lamps, wooden seats and levers, exhaust stacks with rain flaps, and patches of rust. Each machine's seat, engine click zone and exhaust smoke are fitted to its new model.
+- **Clear view from the bulldozer's seat.** The bulldozer's windscreen pane is left out (its frame stays), because it sat right in front of the driver's eyes and blocked the view.
+
 ## [1.3.0] - 2026-12-14
 ### Changed
 - **New bulldozer model.** The bulldozer now has a detailed vintage look: crawler tracks with road wheels, a louvred engine hood with a radiator grille, an open cab with a roll-over frame and canopy, a curved blade on push arms that lowers to the ground when you press Jump, and a ripper at the back. Its size, seat, engine click zone and exhaust are fitted to the new model.

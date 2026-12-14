@@ -25,9 +25,9 @@
     "fuelPerAction": 2,
     "stepProbe": 2.4,
     "exhaust": [
-      -1.55,
-      2.4,
-      0.45
+      -1.5,
+      2.469,
+      0.375
     ],
     "shouldSwivelFromMotion": false,
     "speedMultiplier": 1,
