@@ -310,6 +310,11 @@ namespace ModernMachinery
                 if (allowed && inv != null) OpenOnServer(player, inv);
                 return;
             }
+            if (packetid == PacketCycleStyle)
+            {
+                if (allowed) CycleStyle();
+                return;
+            }
             if (packetid >= CargoPacketOffset && packetid < CargoPacketOffset + 1000)
             {
                 if (CargoInv == null) return;

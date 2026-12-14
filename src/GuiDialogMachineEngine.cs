@@ -14,7 +14,7 @@ namespace ModernMachinery
         private readonly InventoryGeneric inv;
         private readonly EntityMachine machine;
         private long tickId;
-        private string lastText;
+        private string lastText, lastLook;
 
         public override string ToggleKeyCombinationCode => null;
         public override bool PrefersUngrabbedMouse => false;
@@ -32,9 +32,11 @@ namespace ModernMachinery
             ElementBounds slotBounds = ElementStdBounds.SlotGrid(EnumDialogArea.None, 0.0, 30.0, 1, 1);
             ElementBounds labelBounds = ElementBounds.Fixed(64.0, 30.0, 240.0, 20.0);
             ElementBounds tankBounds = ElementBounds.Fixed(64.0, 52.0, 240.0, 20.0);
+            ElementBounds lookBounds = ElementBounds.Fixed(0.0, 92.0, 180.0, 20.0);
+            ElementBounds lookBtnBounds = ElementBounds.Fixed(184.0, 88.0, 120.0, 24.0);
             ElementBounds bg = ElementBounds.Fill.WithFixedPadding(GuiStyle.ElementToDialogPadding);
             bg.BothSizing = ElementSizing.FitToChildren;
-            bg.WithChildren(slotBounds, labelBounds, tankBounds);
+            bg.WithChildren(slotBounds, labelBounds, tankBounds, lookBounds, lookBtnBounds);
             ElementBounds dialog = ElementStdBounds.AutosizedMainDialog.WithAlignment(EnumDialogArea.RightMiddle)
                 .WithFixedAlignmentOffset(0.0 - GuiStyle.DialogToScreenPadding, 0.0);
 
@@ -45,6 +47,8 @@ namespace ModernMachinery
                     .AddItemSlotGrid(inv, SendInvPacket, 1, new[] { 0 }, slotBounds, "fuelslot")
                     .AddStaticText(Lang.Get("modernmachinery:dlg-fuelslot"), CairoFont.WhiteDetailText(), labelBounds)
                     .AddDynamicText(TankText(), CairoFont.WhiteDetailText(), tankBounds, "tank")
+                    .AddDynamicText(LookText(), CairoFont.WhiteDetailText(), lookBounds, "look")
+                    .AddSmallButton(Lang.Get("modernmachinery:dlg-changelook"), OnChangeLook, lookBtnBounds)
                 .EndChildElements()
                 .Compose();
         }
@@ -52,6 +56,14 @@ namespace ModernMachinery
         private string TankText()
         {
             return Lang.Get("modernmachinery:dlg-tank", (int)Math.Ceiling(machine.Fuel), (int)machine.FuelCapacity);
+        }
+
+        private string LookText() => Lang.Get("modernmachinery:dlg-look", EntityMachine.StyleName(machine.Style));
+
+        private bool OnChangeLook()
+        {
+            capi.Network.SendEntityPacket(machine.EntityId, EntityMachine.PacketCycleStyle);
+            return true;
         }
 
         private void SendInvPacket(object p)
@@ -69,6 +81,12 @@ namespace ModernMachinery
                 {
                     lastText = t;
                     SingleComposer?.GetDynamicText("tank")?.SetNewText(t);
+                }
+                string l = LookText();
+                if (l != lastLook)
+                {
+                    lastLook = l;
+                    SingleComposer?.GetDynamicText("look")?.SetNewText(l);
                 }
             }, 250);
         }

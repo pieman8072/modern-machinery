@@ -177,6 +177,10 @@ import vintage_textures  # noqa: E402
 # Repainting / wood (1.6.0): every paint colour and wood is declared in the entity's client textures so it is in
 # the entity atlas; EntityMachine.GetTextureSource maps "paint"/"wood" to the machine's own choice.
 PAINT_COLORS = list(vintage_textures.PAINTS)
+import amuse_textures  # noqa: E402
+# Looks (1.7.0): "pixel" = our pixel art, "real" = the user's Amuse textures (entity/realistic/, keys real-*).
+REAL_TEX = amuse_textures.write_textures(os.path.join(ROOT, "art", "amuse"),
+                                         os.path.join(A, "textures", "entity", "realistic"))
 WOOD_TYPES = ["oak", "acacia", "aged", "baldcypress", "birch", "ebony", "kapok", "larch", "maple", "pine",
               "purpleheart", "redwood", "walnut"]
 VINTAGE_TEX = vintage_textures.write_textures(os.path.join(A, "textures", "entity", "vintage"))
@@ -710,7 +714,8 @@ def entity(code, attrs, hitbox_size, boxes, eye, anims, selboxes):
             "renderer": "Shape",
             "shape": {"base": f"{MODID}:entity/{code}"},
             "textures": {**{f"paint-{c}": {"base": f"{MODID}:entity/vintage/paint-{c}"} for c in PAINT_COLORS},
-                         **{f"wood-{w}": {"base": f"game:block/wood/planks/{w}1"} for w in WOOD_TYPES}},
+                         **{f"wood-{w}": {"base": f"game:block/wood/planks/{w}1"} for w in WOOD_TYPES},
+                         **{f"real-{t}": {"base": f"{MODID}:entity/realistic/{t}"} for t in REAL_TEX}},
             "animations": anims,
             "behaviors": beh_common[:] + [{"code": "interpolateposition"}, {"code": "creaturecarrier"}],
         },
@@ -919,7 +924,8 @@ CONTROLS = ("Right-click to climb in, sneak to climb out. W and S drive, A and D
             "refuel by right-clicking the machine with fuel in your hand. "
             "Sneak + right-click with an empty hand picks the machine up again (the fuel stays in it). "
             "Right-click it with a bucket or jug of dye to repaint it (uses 1 litre), or with 2 planks to change "
-            "the wood of the seat and wooden parts.")
+            "the wood of the seat and wooden parts. The Look button in the engine bay switches between the pixel-art "
+            "and the realistic textures.")
 LANG = {
     # creative inventory tab (the game looks tab names up as game:tabname-<tab code>)
     "game:tabname-modernmachinery": "Modern Machinery",
@@ -1029,10 +1035,14 @@ LANG = {
     "rewooded": "The wooden parts are now {0}.",
     "alreadywood": "The wooden parts are already {0}.",
     "needplanks": "You need 2 planks to redo the wooden parts.",
-    "info-looks": "Paint: {0}, wood: {1}",
-    "heldinfo-looks": "Paint: {0}, wood: {1}",
+    "info-looks": "Paint: {0}, wood: {1}, look: {2}",
+    "heldinfo-looks": "Paint: {0}, wood: {1}, look: {2}",
     "help-repaint": "Repaint",
     "help-rewood": "Change the wood",
+    "dlg-look": "Look: {0}",
+    "dlg-changelook": "Change look",
+    "look-pixel": "pixel art",
+    "look-real": "realistic",
     **{f"paint-{c}": {"gray": "grey", "woad": "woad blue"}.get(c, c) for c in PAINT_COLORS},
     **{f"wood-{w}": {"baldcypress": "bald cypress"}.get(w, w) for w in WOOD_TYPES},
 }

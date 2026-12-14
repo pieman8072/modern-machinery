@@ -764,7 +764,7 @@ namespace ModernMachinery
         {
             var sb = new StringBuilder();
             sb.Append(Lang.Get("modernmachinery:info-fuel", (int)Math.Ceiling(Fuel), (int)FuelCapacity));
-            if (PaintColor != DefaultPaint || WoodType != DefaultWood)
+            if (PaintColor != DefaultPaint || WoodType != DefaultWood || Style != DefaultStyle)
             {
                 sb.AppendLine();
                 sb.Append(LooksInfoText());

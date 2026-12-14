@@ -18,6 +18,11 @@ namespace ModernMachinery
     {
         public const string PaintKey = "mmPaint";
         public const string WoodKey = "mmWood";
+        public const string StyleKey = "mmStyle";
+        public const string DefaultStyle = "pixel";
+        /// <summary>"pixel" = our pixel art, "real" = the user's Amuse textures (client textures real-*).</summary>
+        public static readonly string[] Styles = { "pixel", "real" };
+        public const int PacketCycleStyle = 9003;
         public const string DefaultPaint = "yellow";
         public const string DefaultWood = "oak";
         public const float DyeLitresPerCoat = 1f;
@@ -34,6 +39,15 @@ namespace ModernMachinery
 
         public string PaintColor => WatchedAttributes.GetString(PaintKey, DefaultPaint);
         public string WoodType => WatchedAttributes.GetString(WoodKey, DefaultWood);
+        public string Style => WatchedAttributes.GetString(StyleKey, DefaultStyle);
+        public static string StyleName(string style) => Lang.Get($"modernmachinery:look-{style}");
+
+        /// <summary>Switch to the next look (server).</summary>
+        public void CycleStyle()
+        {
+            int i = Array.IndexOf(Styles, Style);
+            WatchedAttributes.SetString(StyleKey, Styles[(i + 1) % Styles.Length]);
+        }
 
         public static string PaintName(string color) => Lang.Get($"modernmachinery:paint-{color}");
         public static string WoodName(string wood) => Lang.Get($"modernmachinery:wood-{wood}");
@@ -43,15 +57,16 @@ namespace ModernMachinery
             if (Api.Side != EnumAppSide.Client) return;
             WatchedAttributes.RegisterModifiedListener(PaintKey, MarkShapeModified);
             WatchedAttributes.RegisterModifiedListener(WoodKey, MarkShapeModified);
+            WatchedAttributes.RegisterModifiedListener(StyleKey, MarkShapeModified);
         }
 
         public override ITexPositionSource GetTextureSource()
         {
             ITexPositionSource inner = base.GetTextureSource();
             if (inner == null) return null;
-            string paint = PaintColor, wood = WoodType;
-            if (paint == DefaultPaint && wood == DefaultWood) return inner;
-            return new MachineTextureSource(inner, paint, wood);
+            string paint = PaintColor, wood = WoodType, style = Style;
+            if (paint == DefaultPaint && wood == DefaultWood && style == DefaultStyle) return inner;
+            return new MachineTextureSource(inner, paint, wood, style == "real");
         }
 
         // ------------------------------------------------------------------ what's in the hand
@@ -150,6 +165,7 @@ namespace ModernMachinery
         {
             if (PaintColor != DefaultPaint) stack.Attributes.SetString(PaintKey, PaintColor);
             if (WoodType != DefaultWood) stack.Attributes.SetString(WoodKey, WoodType);
+            if (Style != DefaultStyle) stack.Attributes.SetString(StyleKey, Style);
         }
 
         /// <summary>Give a placed machine the looks stored on its item.</summary>
@@ -159,9 +175,11 @@ namespace ModernMachinery
             string wood = stack?.Attributes.GetString(WoodKey);
             if (paint != null && PaintColors.Contains(paint)) entity.WatchedAttributes.SetString(PaintKey, paint);
             if (wood != null && WoodTypes.Contains(wood)) entity.WatchedAttributes.SetString(WoodKey, wood);
+            string style = stack?.Attributes.GetString(StyleKey);
+            if (style != null && Styles.Contains(style)) entity.WatchedAttributes.SetString(StyleKey, style);
         }
 
-        public string LooksInfoText() => Lang.Get("modernmachinery:info-looks", PaintName(PaintColor), WoodName(WoodType));
+        public string LooksInfoText() => Lang.Get("modernmachinery:info-looks", PaintName(PaintColor), WoodName(WoodType), StyleName(Style));
     }
 
     /// <summary>The entity's texture source, with "paint" and "wood" swapped for this machine's variants.</summary>
@@ -169,11 +187,13 @@ namespace ModernMachinery
     {
         private readonly ITexPositionSource inner;
         private readonly string paintKey, woodKey;
+        private readonly bool real;
 
-        public MachineTextureSource(ITexPositionSource inner, string paint, string wood)
+        public MachineTextureSource(ITexPositionSource inner, string paint, string wood, bool real)
         {
             this.inner = inner;
-            paintKey = paint == EntityMachine.DefaultPaint ? null : "paint-" + paint;
+            this.real = real;
+            paintKey = real ? "real-paint-" + paint : paint == EntityMachine.DefaultPaint ? null : "paint-" + paint;
             woodKey = wood == EntityMachine.DefaultWood ? null : "wood-" + wood;
         }
 
@@ -183,6 +203,8 @@ namespace ModernMachinery
             {
                 if (textureCode == "paint" && paintKey != null) return inner[paintKey] ?? inner[textureCode];
                 if (textureCode == "wood" && woodKey != null) return inner[woodKey] ?? inner[textureCode];
+                if (real && (textureCode == "steel" || textureCode == "rubber" || textureCode == "rust"))
+                    return inner["real-" + textureCode] ?? inner[textureCode];
                 return inner[textureCode];
             }
         }

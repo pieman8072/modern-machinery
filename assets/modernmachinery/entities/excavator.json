@@ -165,6 +165,48 @@
       },
       "wood-walnut": {
         "base": "game:block/wood/planks/walnut1"
+      },
+      "real-steel": {
+        "base": "modernmachinery:entity/realistic/steel"
+      },
+      "real-rubber": {
+        "base": "modernmachinery:entity/realistic/rubber"
+      },
+      "real-rust": {
+        "base": "modernmachinery:entity/realistic/rust"
+      },
+      "real-paint-yellow": {
+        "base": "modernmachinery:entity/realistic/paint-yellow"
+      },
+      "real-paint-orange": {
+        "base": "modernmachinery:entity/realistic/paint-orange"
+      },
+      "real-paint-red": {
+        "base": "modernmachinery:entity/realistic/paint-red"
+      },
+      "real-paint-green": {
+        "base": "modernmachinery:entity/realistic/paint-green"
+      },
+      "real-paint-blue": {
+        "base": "modernmachinery:entity/realistic/paint-blue"
+      },
+      "real-paint-purple": {
+        "base": "modernmachinery:entity/realistic/paint-purple"
+      },
+      "real-paint-pink": {
+        "base": "modernmachinery:entity/realistic/paint-pink"
+      },
+      "real-paint-white": {
+        "base": "modernmachinery:entity/realistic/paint-white"
+      },
+      "real-paint-gray": {
+        "base": "modernmachinery:entity/realistic/paint-gray"
+      },
+      "real-paint-black": {
+        "base": "modernmachinery:entity/realistic/paint-black"
+      },
+      "real-paint-woad": {
+        "base": "modernmachinery:entity/realistic/paint-woad"
       }
     },
     "animations": [

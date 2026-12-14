@@ -131,7 +131,7 @@ namespace ModernMachinery
         private void CheckLang()
         {
             foreach (string k in new[] { "item-excavator", "item-dumptruck", "item-creature-excavator", "handbook-excavator-text",
-                         "handbook-dumptruck-text", "nofuel", "help-refuel", "help-repaint", "help-rewood", "paint-woad", "wood-baldcypress" })
+                         "handbook-dumptruck-text", "nofuel", "help-refuel", "help-repaint", "help-rewood", "paint-woad", "wood-baldcypress", "look-real", "dlg-changelook" })
             {
                 string full = M + ":" + k;
                 Check($"lang '{k}' translated", Lang.Get(full) != full, "missing");
@@ -183,16 +183,29 @@ namespace ModernMachinery
                 var one = new DummySlot(new ItemStack(world.GetItem(new AssetLocation("game:plank-pine")), 1));
                 Check("one plank isn't enough", !m.ChangeWood(one, null) && m.WoodType == "birch" && one.StackSize == 1, m.WoodType);
             }
-            Check("looking at it shows the paint and wood", m.MachineInfoText().Contains("Paint: red, wood: birch"), m.MachineInfoText());
+            Check("a new machine has the pixel-art look", m.Style == "pixel", m.Style);
+            m.CycleStyle();
+            Check("Change look switches to realistic", m.Style == "real", m.Style);
+            Check("looking at it shows the paint, wood and look", m.MachineInfoText().Contains("Paint: red, wood: birch, look: realistic"), m.MachineInfoText());
+            if (props?.Textures != null)
+            {
+                Check("every realistic texture is a client texture",
+                    new[] { "steel", "rubber", "rust" }.Concat(EntityMachine.PaintColors.Select(c => "paint-" + c))
+                        .All(t => props.Textures.ContainsKey("real-" + t)), "missing");
+            }
 
             var item = new ItemStack(world.GetItem(m.Code));
             m.SaveLooksTo(item);
             Check("a picked-up machine keeps its looks", item.Attributes.GetString(EntityMachine.PaintKey) == "red" &&
-                item.Attributes.GetString(EntityMachine.WoodKey) == "birch", item.Attributes.ToJsonToken());
+                item.Attributes.GetString(EntityMachine.WoodKey) == "birch" && item.Attributes.GetString(EntityMachine.StyleKey) == "real",
+                item.Attributes.ToJsonToken());
             Entity fresh = world.ClassRegistry.CreateEntity(world.GetEntityType(m.Code));
             EntityMachine.LoadLooksFrom(item, fresh);
             Check("placing it again restores the looks", fresh.WatchedAttributes.GetString(EntityMachine.PaintKey) == "red" &&
-                fresh.WatchedAttributes.GetString(EntityMachine.WoodKey) == "birch", "lost");
+                fresh.WatchedAttributes.GetString(EntityMachine.WoodKey) == "birch" &&
+                fresh.WatchedAttributes.GetString(EntityMachine.StyleKey) == "real", "lost");
+            m.CycleStyle();
+            Check("Change look cycles back to pixel art", m.Style == "pixel", m.Style);
             var plain = new ItemStack(world.GetItem(m.Code));
             m.WatchedAttributes.SetString(EntityMachine.PaintKey, EntityMachine.DefaultPaint);
             m.WatchedAttributes.SetString(EntityMachine.WoodKey, EntityMachine.DefaultWood);

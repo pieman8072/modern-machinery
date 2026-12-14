@@ -47,6 +47,10 @@ Follows the project's `claude/mod-workflow.md`. Mod id `modernmachinery`, repo `
   in the entity JSON so they're in the entity atlas; change listeners call `MarkShapeModified`). Dye = vanilla
   `game:dye-{color}` in any `BlockLiquidContainerBase` (1 L), wood = `game:plank-{wood}` (2). Colours are 5-tone
   palettes in `vintage_textures.PAINTS`; wood uses `game:block/wood/planks/{wood}1`. Kept on the item when picked up.
+- Looks (1.7.0): `WatchedAttributes["mmStyle"]` = `pixel` | `real`, switched by the engine dialog's Change look button
+  (entity packet 9003, `CycleStyle`). `real` maps paint/steel/rubber/rust to client textures `real-*` =
+  `textures/entity/realistic/`, made by `tools/amuse_textures.py` from the user's Amuse pictures in `art/amuse/`
+  (paint recoloured per dye colour). To replace them, drop new 256+ px pictures into art/amuse/ and re-run gen_assets.
 - Loader front (1.5.0): arms are children of `LoaderArms` (pivot on the tower, `LDR_PIVOT`); `scoop` animates its
   rotationZ (negative lifts the -x end, same convention as the truck bed). `beam()` builds a sloping bar.
 - `assets/` are **generated**: edit `tools/gen_assets.py` and run `python3 tools/gen_assets.py .`.

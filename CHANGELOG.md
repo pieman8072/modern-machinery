@@ -2,6 +2,10 @@
 
 All notable changes to Modern Machinery are listed here.
 
+## [1.7.0] - 2026-12-14
+### Added
+- **Two looks to choose from.** Open a machine's engine bay (right-click the hood) and press **Change look** to switch that machine between the **pixel-art** textures and new **realistic** ones (grimy worn paint, darker steel, deep tyre tread and heavier rust). Dye colours and wood work with both looks, and a machine keeps its look when you pick it up.
+
 ## [1.6.0] - 2026-12-14
 ### Added
 - **Repaint your machines.** Right-click a machine with a bucket or jug of dye to paint it that colour; it uses 1 litre. All 11 dye colours work: yellow, orange, red, green, blue, woad blue, purple, pink, white, grey and black.

@@ -70,10 +70,11 @@ namespace ModernMachinery
             if (fuel > 0) dsc.AppendLine(Lang.Get("modernmachinery:heldinfo-fuel", (int)fuel));
             string paint = inSlot.Itemstack?.Attributes.GetString(EntityMachine.PaintKey);
             string wood = inSlot.Itemstack?.Attributes.GetString(EntityMachine.WoodKey);
-            if (paint != null || wood != null)
+            string style = inSlot.Itemstack?.Attributes.GetString(EntityMachine.StyleKey);
+            if (paint != null || wood != null || style != null)
             {
                 dsc.AppendLine(Lang.Get("modernmachinery:heldinfo-looks", EntityMachine.PaintName(paint ?? EntityMachine.DefaultPaint),
-                    EntityMachine.WoodName(wood ?? EntityMachine.DefaultWood)));
+                    EntityMachine.WoodName(wood ?? EntityMachine.DefaultWood), EntityMachine.StyleName(style ?? EntityMachine.DefaultStyle)));
             }
         }
     }
