@@ -38,7 +38,12 @@ Follows the project's `claude/mod-workflow.md`. Mod id `modernmachinery`, repo `
   (its `windscreen` pane is skipped: the glass texture is opaque and sat in front of the driver's eyes).
 - The other five (1.4.0) are built in gen_assets.py in the same style from shared part helpers (`crawler`, `vtyre`,
   `vhood`, `rops`, `vseat`, `vexhaust`, `precleaner`) with the bulldozer's textures (`VT`). No glass in front of
-  a driver. Exhaust smoke points come from `vexhaust`. `art/fleet-preview.png` is a rough render of all six.
+  a driver. Exhaust smoke points come from `vexhaust`. `art/fleet-preview.png` is a textured render of all six.
+- Textures (1.5.0): our own 32x32 pixel art from `tools/vintage_textures.py` (paint, steel, rubber, rust, wood,
+  glass) in `textures/entity/vintage/`, used by all six. The user may supply AI-made replacements: drop them in with
+  the same names (square, 16 or 32 px, no alpha) and stop `write_textures` overwriting them.
+- Loader front (1.5.0): arms are children of `LoaderArms` (pivot on the tower, `LDR_PIVOT`); `scoop` animates its
+  rotationZ (negative lifts the -x end, same convention as the truck bed). `beam()` builds a sloping bar.
 - `assets/` are **generated**: edit `tools/gen_assets.py` and run `python3 tools/gen_assets.py .`.
 - Reading game internals: sessions here can't dispatch workflows (`gh` has no valid token, the shell's network is
   limited to git). Edit `.github/decompile-request.txt` (suffix, type regex, asset regex) and push to main:

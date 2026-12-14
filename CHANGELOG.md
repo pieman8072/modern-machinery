@@ -2,6 +2,11 @@
 
 All notable changes to Modern Machinery are listed here.
 
+## [1.5.0] - 2026-12-14
+### Changed
+- **Proper paintwork.** All six machines now wear weathered construction-yellow paint instead of plain brown, with faded patches, a few chips and scratches, a rust run and grime low down. Frames and parts are dark gunmetal with scuffs and bolt heads, tyres and tracks have a chevron tread, seats are wooden planks, and the lamps glow.
+- **A proper front on the front loader.** Its lift arms now pivot on a tower in front of the cab and slope down to the back of the bucket, with lift and tilt cylinders that line up, and the bucket has a real shape (floor, tall back, stepped sides, top lip, teeth). The whole arm-and-bucket assembly swings up when it scoops, instead of the bucket floating away from the arms.
+
 ## [1.4.0] - 2026-12-14
 ### Changed
 - **The whole fleet now has the vintage look of the bulldozer.** The excavator, dump truck, front loader, mobile crane and tractor are rebuilt in the same style and colours: crawler tracks with grousers and road wheels, chunky tyres with hubs, louvred hoods with radiator grilles, roll-over frames with canopies and work lamps, wooden seats and levers, exhaust stacks with rain flaps, and patches of rust. Each machine's seat, engine click zone and exhaust smoke are fitted to its new model.

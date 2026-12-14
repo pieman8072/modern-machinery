@@ -8,7 +8,7 @@ Model coordinates in this file are in voxels (16 = one block), centred on the ma
   z = across the machine (+z = the driver's right-hand side... see CLAUDE.md "Orientation").
 The shape origin element sits at (8, 0, 8), the centre of the entity, like the vanilla raft.
 """
-import json, os, random, struct, sys, zlib
+import json, math, os, random, struct, sys, zlib
 
 ROOT = sys.argv[1]
 MODID = "modernmachinery"
@@ -170,8 +170,12 @@ def cab_frame(prefix, x1, x2, y1, y2, z1, z2, t="paint"):
 # canopy, wooden seats with levers, exhaust stacks with a flap, rust patches). Coordinates are machine voxels as above
 # (front -x, up +y, side +z), centred on the machine. No glass in front of the driver: the glass texture isn't
 # see-through, so it is only used for lamps.
-VINTAGE_TEX = ["paint", "rust", "steel", "rubber", "wood", "glass"]
-VT = {t: f"{MODID}:entity/vintagebulldozer/{t}" for t in VINTAGE_TEX}
+# Textures: our own 32x32 pixel art (tools/vintage_textures.py) in textures/entity/vintage/. The user's original
+# bulldozer textures stay in art/vintage-bulldozer/ (not shipped).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import vintage_textures  # noqa: E402
+VINTAGE_TEX = vintage_textures.write_textures(os.path.join(A, "textures", "entity", "vintage"))
+VT = {t: f"{MODID}:entity/vintage/{t}" for t in VINTAGE_TEX}
 VT["dirt"] = f"{MODID}:entity/machine/dirt"
 
 
@@ -427,13 +431,6 @@ DOZ_SRC = os.path.join(ROOT, "art", "vintage-bulldozer")
 DOZ_SCALE = 3.0
 DOZ_BLADE_LIFT = 4.0          # voxels the blade is raised when not working
 DOZ_TEX = ["paint", "rust", "steel", "rubber", "wood", "glass"]
-for t in DOZ_TEX:
-    os.makedirs(os.path.join(A, "textures", "entity", "vintagebulldozer"), exist_ok=True)
-    with open(os.path.join(DOZ_SRC, t + ".png"), "rb") as fsrc, \
-            open(os.path.join(A, "textures", "entity", "vintagebulldozer", t + ".png"), "wb") as fdst:
-        fdst.write(fsrc.read())
-
-
 def doz_point(x, y, z):
     return ((z - 8) * DOZ_SCALE, y * DOZ_SCALE, -(x - 8) * DOZ_SCALE)
 
@@ -498,26 +495,64 @@ doz_shape = shape(body + [blade_group, hitbox("EngineBox", hood_lo[0] - 1, hood_
                   [ap("DriverAP", *DOZ_DRIVER)],
                   [tool_anim("tooldown", "Blade", [(0, {"offsetY": 0.0}), (10, {"offsetY": -DOZ_BLADE_LIFT}),
                                                    (19, {"offsetY": -DOZ_BLADE_LIFT})])])
-doz_shape["textures"] = {t: f"{MODID}:entity/vintagebulldozer/{t}" for t in DOZ_TEX}
+doz_shape["textures"] = dict(VT)
 w("shapes/entity/bulldozer.json", doz_shape)
 
 # --- Front loader: 4.0 long on four big tyres, cab in the middle, engine at the back, arms and bucket in front. -----
 LDR_DRIVER = (4, 21.7, 0)
 ldr_exhaust, LDR_EXHAUST = vexhaust("Exhaust", 24, 6, 28, 38)
-bucket_parts = [box("BucketLip", -46, 0, -19, -44, 2, 19, "steel"),
-                box("BucketBack", -38, 0, -19, -36, 16, 19, "rust"),
-                box("BucketSideL", -46, 0, -19.6, -36, 12, -19, "paint"),
-                box("BucketSideR", -46, 0, 19, -36, 12, 19.6, "paint")] + \
-               [box(f"Tooth{k}", -48, 0, -17 + k * 6, -46, 1.4, -15 + k * 6, "steel") for k in range(6)]
+# Loader front: arms pivot on a tower in front of the cab (LDR_PIVOT) and slope down to the back of the bucket
+# (LDR_BUCKET_PIN). Arms, cylinders and bucket are children of "LoaderArms", which the "scoop" animation swings up
+# about the pivot (rotationZ < 0 lifts the -x end, the same convention as the truck's tipping bed).
+LDR_PIVOT = (-8.5, 26.0)
+LDR_BUCKET_PIN = (-35.0, 8.0)
+
+
+def beam(name, p1, p2, half, z1, z2, t):
+    """A bar from p1 to p2 (x, y in the side view), as a box along -x from p1 turned about p1."""
+    dx, dy = p2[0] - p1[0], p2[1] - p1[1]
+    length = math.hypot(dx, dy)
+    # box runs from p1 towards -x; turning it by +a drops its far end (standard rotation, +x towards +y)
+    a = -math.degrees(math.atan2(dy, -dx))
+    return box(name, p1[0] - length, p1[1] - half, z1, p1[0], p1[1] + half, z2, t,
+               rotationZ=round(a, 2), rotationOrigin=[p1[0], p1[1], (z1 + z2) / 2])
+
+
+bucket_parts = [
+    box("BucketBack", -36, 1.5, -19, -34, 16, 19, "rust"),
+    box("BucketSpill", -38, 16, -19, -33, 17.5, 19, "steel"),
+    box("BucketSideLowL", -46, 0, -19.6, -34, 6, -19, "paint"),
+    box("BucketSideUpL", -41, 6, -19.6, -34, 14, -19, "paint"),
+    box("BucketSideLowR", -46, 0, 19, -34, 6, 19.6, "paint"),
+    box("BucketSideUpR", -41, 6, 19, -34, 14, 19.6, "paint"),
+    box("BucketLip", -47, 0, -19, -45, 1.8, 19, "steel"),
+    box("BucketPin", -37, 6.5, -11, -33, 9.5, 11, "steel"),
+] + [box(f"Tooth{k}", -49, 0, -17 + k * 6, -47, 1.4, -15 + k * 6, "steel") for k in range(6)]
+bucket_el = box("Bucket", -46, 0, -19, -34, 1.5, 19, "steel", children=rel(bucket_parts, -46, 0, -19))
+mid = (LDR_PIVOT[0] + (LDR_BUCKET_PIN[0] - LDR_PIVOT[0]) * 0.45, LDR_PIVOT[1] + (LDR_BUCKET_PIN[1] - LDR_PIVOT[1]) * 0.45)
+arm_parts = [
+    beam("ArmL", LDR_PIVOT, LDR_BUCKET_PIN, 1.8, -10.4, -8, "paint"),
+    beam("ArmR", LDR_PIVOT, LDR_BUCKET_PIN, 1.8, 8, 10.4, "paint"),
+    box("ArmCrossTube", mid[0] - 1.5, mid[1] - 1.5, -8, mid[0] + 1.5, mid[1] + 1.5, 8, "steel"),
+    beam("LiftCylL", (-9, 15), mid, 1.3, -11.6, -10.4, "steel"),
+    beam("LiftCylR", (-9, 15), mid, 1.3, 10.4, 11.6, "steel"),
+    beam("TiltRam", (-7.5, 31), (-35.5, 16.8), 1.2, -1.2, 1.2, "steel"),
+    bucket_el,
+]
+loader_arms = {"name": "LoaderArms", "from": [LDR_PIVOT[0], LDR_PIVOT[1], 0.0], "to": [LDR_PIVOT[0], LDR_PIVOT[1], 0.0],
+               "faces": {}, "rotationOrigin": [LDR_PIVOT[0], LDR_PIVOT[1], 0.0],
+               "children": rel(arm_parts, LDR_PIVOT[0], LDR_PIVOT[1], 0.0)}
 loader_elems = (
     vtyre("WheelFL", -14, 18, -19, -11, -1) + vtyre("WheelFR", -14, 18, 11, 19, 1)
     + vtyre("WheelRL", 20, 18, -19, -11, -1) + vtyre("WheelRR", 20, 18, 11, 19, 1) + [
-        box("FrontFrame", -26, 8, -10, 2, 16, 10, "paint"),
+        box("FrontFrame", -26, 8, -8, 2, 16, 8, "paint"),
         box("Pivot", 0, 9, -3, 4, 15, 3, "steel"),
         box("RearFrame", 2, 8, -11, 34, 16, 11, "paint"),
         box("FrameRust", 8, 9, -11.15, 16, 14, -11, "rust"),
-        box("FenderFL", -22, 18, -20, -6, 19.5, -10, "paint"),
-        box("FenderFR", -22, 18, 10, -6, 19.5, 20, "paint"),
+        box("Tower", -11.5, 14, -11, -6.2, 28, 11, "paint"),
+        box("TowerPin", -10, 24.5, -12, -7, 27.5, 12, "steel"),
+        box("FenderFL", -22, 18, -20, -6, 19.5, -11, "paint"),
+        box("FenderFR", -22, 18, 11, -6, 19.5, 20, "paint"),
         box("FenderRL", 12, 18, -20, 28, 19.5, -10, "paint"),
         box("FenderRR", 12, 18, 10, 28, 19.5, 20, "paint"),
     ] + vhood("Engine", 14, 34, 16, 28, -10, 10, +1) + [
@@ -527,19 +562,13 @@ loader_elems = (
         box("Dash", -6, 16, -9, -3.5, 22, 9, "paint"),
     ] + rops("Cab", -6, 14, -11, 11, 16, 42) + vseat("Seat", *LDR_DRIVER) + ldr_exhaust
     + precleaner("Precleaner", 18, -5, 28) + [
-        box("ArmL", -40, 12, -16, -18, 17, -12, "paint"),
-        box("ArmR", -40, 12, 12, -18, 17, 16, "paint"),
-        box("ArmCross", -34, 13, -12, -30, 16, 12, "steel"),
-        box("LiftCylL", -26, 15, -11, -10, 18.5, -8, "steel", rotationZ=-12, rotationOrigin=[-10, 16.5, -9.5]),
-        box("LiftCylR", -26, 15, 8, -10, 18.5, 11, "steel", rotationZ=-12, rotationOrigin=[-10, 16.5, 9.5]),
-        box("TiltRam", -30, 16, -3, -12, 19, 3, "steel"),
-        box("Bucket", -44, 0, -19, -36, 2, 19, "steel", children=rel(bucket_parts, -44, 0, -19)),
+        loader_arms,
         hitbox("EngineBox", 14, 16, -11, 39, 29, 11, "EngineAP"),
-        hitbox("BucketBox", -48, 0, -20, -35, 17, 20, "CargoAP"),
+        hitbox("BucketBox", -49, 0, -20, -33, 18, 20, "CargoAP"),
     ])
 w("shapes/entity/loader.json", vshape(loader_elems, [ap("DriverAP", *LDR_DRIVER)], [
-    tool_anim("scoop", "Bucket", [(0, {"offsetY": 0.0}), (8, {"offsetY": 2.0, "offsetX": -2.0}),
-                                  (16, {"offsetY": 8.0, "offsetX": 1.0}), (24, {"offsetY": 0.0})], hold=False),
+    tool_anim("scoop", "LoaderArms", [(0, {"rotationZ": 0.0}), (8, {"rotationZ": 4.0}),
+                                      (16, {"rotationZ": -22.0}), (24, {"rotationZ": 0.0})], hold=False),
 ]))
 
 # --- Mobile crane: 5 long on three axles, cab front-left, turret and a lattice-braced boom over the front. ---------

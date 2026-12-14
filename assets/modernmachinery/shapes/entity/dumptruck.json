@@ -3,12 +3,12 @@
   "textureHeight": 16,
   "textureSizes": {},
   "textures": {
-    "paint": "modernmachinery:entity/vintagebulldozer/paint",
-    "rust": "modernmachinery:entity/vintagebulldozer/rust",
-    "steel": "modernmachinery:entity/vintagebulldozer/steel",
-    "rubber": "modernmachinery:entity/vintagebulldozer/rubber",
-    "wood": "modernmachinery:entity/vintagebulldozer/wood",
-    "glass": "modernmachinery:entity/vintagebulldozer/glass",
+    "paint": "modernmachinery:entity/vintage/paint",
+    "steel": "modernmachinery:entity/vintage/steel",
+    "rubber": "modernmachinery:entity/vintage/rubber",
+    "rust": "modernmachinery:entity/vintage/rust",
+    "wood": "modernmachinery:entity/vintage/wood",
+    "glass": "modernmachinery:entity/vintage/glass",
     "dirt": "modernmachinery:entity/machine/dirt"
   },
   "elements": [
