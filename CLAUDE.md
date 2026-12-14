@@ -34,6 +34,7 @@ Follows the project's `claude/mod-workflow.md`. Mod id `modernmachinery`, repo `
 - `src/SelfTest.cs`: registries, fuel and dig rules, recipes, then a real excavator + truck on a stone pad at spawn:
   refuel, dig 6 soil, dirt lands in the truck, dig down, cargo save/load, 24-stack limit, tip, info text; then
   bulldozer scrape/cut, loader scoop/unload into the truck, crane lift/place/limits, tractor till/harvest (pad is 25x25).
+- Bulldozer model (1.3.0): the user's art in `art/vintage-bulldozer/` (see its README), converted by gen_assets.py.
 - `assets/` are **generated**: edit `tools/gen_assets.py` and run `python3 tools/gen_assets.py .`.
 - Reading game internals: sessions here can't dispatch workflows (`gh` has no valid token, the shell's network is
   limited to git). Edit `.github/decompile-request.txt` (suffix, type regex, asset regex) and push to main:

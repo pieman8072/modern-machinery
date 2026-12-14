@@ -268,31 +268,87 @@ def tool_anim(code, element, frames, hold=True):
             "keyframes": [{"frame": f, "elements": {element: props}} for f, props in frames]}
 
 
-# Bulldozer: 3.4 long, 2.6 wide, blade across the front (-x). Blade raised; "tooldown" lowers it to the ground.
-DOZ_DRIVER = (2, 15, 0)
-bulldozer_elems = [
-    box("TrackL", -24, 0, -21, 24, 11, -11, "track", faces={"west": "steel", "east": "steel"}),
-    box("TrackR", -24, 0, 11, 24, 11, 21, "track", faces={"west": "steel", "east": "steel"}),
-    box("Frame", -20, 4, -11, 20, 12, 11, "steel"),
-    box("Hood", -20, 12, -12, -4, 24, 12, "paint", faces={"west": "steel"}),
-    box("Grille", -21, 14, -9, -20, 22, 9, "steel"),
-    box("Exhaust", -12, 24, 6, -10, 34, 8, "steel"),
-    box("Body", -4, 12, -12, 22, 15, 12, "paint"),
-    *cab_frame("Cab", -4, 14, 14, 40, -12, 12),
-    box("Seat", -1, 15, -5, 5, 17, 5, "seat"),
-    box("SeatBack", 5, 17, -5, 7, 24, 5, "seat"),
-    box("Ripper", 22, 6, -2, 30, 12, 2, "steel", children=rel([box("RipperTooth", 28, -2, -1, 30, 6, 1, "chrome")], 22, 6, -2)),
-    box("PushArmL", -32, 6, -20, -18, 9, -17, "paint"),
-    box("PushArmR", -32, 6, 17, -18, 9, 20, "paint"),
-    box("BladeRamL", -30, 10, -14, -16, 13, -11, "chrome"),
-    box("BladeRamR", -30, 10, 11, -16, 13, 14, "chrome"),
-    box("Blade", -36, 4, -24, -32, 20, 24, "paint", faces={"west": "steel"},
-        children=rel([box("BladeEdge", -37, 4, -24, -36, 6, 24, "chrome")], -36, 4, -24)),
-    hitbox("EngineBox", -22, 10, -13, -4, 26, 13, "EngineAP"),
-]
-w("shapes/entity/bulldozer.json", shape(bulldozer_elems, [ap("DriverAP", *DOZ_DRIVER)], [
-    tool_anim("tooldown", "Blade", [(0, {"offsetY": 0.0}), (10, {"offsetY": -4.0}), (19, {"offsetY": -4.0})]),
-]))
+# Bulldozer: the user's detailed vintage bulldozer model (art/vintage-bulldozer, made as a 1-block shape with the
+# blade facing north, -z), converted to a full-size machine: scaled by DOZ_SCALE about the block centre and turned a
+# quarter turn so the blade faces the machine's front (-x). Mapping of model (x, y, z) to machine voxels:
+#   mx = (z - 8) * S,  my = y * S,  mz = -(x - 8) * S
+# Element rotations follow the turn: rotationX (about +x, which becomes -z) -> rotationZ = -angle, rotationZ (about +z,
+# which becomes +x) -> rotationX = angle. Faces: north->west, south->east, east->north, west->south.
+# The blade parts are grouped under a "Blade" element, raised by DOZ_BLADE_LIFT; "tooldown" lowers it to the ground.
+DOZ_SRC = os.path.join(ROOT, "art", "vintage-bulldozer")
+DOZ_SCALE = 3.0
+DOZ_BLADE_LIFT = 4.0          # voxels the blade is raised when not working
+DOZ_TEX = ["paint", "rust", "steel", "rubber", "wood", "glass"]
+for t in DOZ_TEX:
+    os.makedirs(os.path.join(A, "textures", "entity", "vintagebulldozer"), exist_ok=True)
+    with open(os.path.join(DOZ_SRC, t + ".png"), "rb") as fsrc, \
+            open(os.path.join(A, "textures", "entity", "vintagebulldozer", t + ".png"), "wb") as fdst:
+        fdst.write(fsrc.read())
+
+
+def doz_point(x, y, z):
+    return ((z - 8) * DOZ_SCALE, y * DOZ_SCALE, -(x - 8) * DOZ_SCALE)
+
+
+DOZ_FACE = {"north": "west", "south": "east", "east": "north", "west": "south", "up": "up", "down": "down"}
+
+
+def doz_element(e, rel_to=(0.0, 0.0, 0.0)):
+    p1, p2 = doz_point(*e["from"]), doz_point(*e["to"])
+    lo = [min(p1[i], p2[i]) - rel_to[i] for i in range(3)]
+    hi = [max(p1[i], p2[i]) - rel_to[i] for i in range(3)]
+    out = {"name": e["name"], "from": [round(v, 4) for v in lo], "to": [round(v, 4) for v in hi],
+           "faces": {DOZ_FACE[k]: v for k, v in e.get("faces", {}).items()}}
+    if "rotationOrigin" in e:
+        o = doz_point(*e["rotationOrigin"])
+        out["rotationOrigin"] = [round(o[i] - rel_to[i], 4) for i in range(3)]
+    if e.get("rotationX"):
+        out["rotationZ"] = -e["rotationX"]
+    if e.get("rotationZ"):
+        out["rotationX"] = e["rotationZ"]
+    if e.get("rotationY"):
+        out["rotationY"] = e["rotationY"]
+    return out
+
+
+with open(os.path.join(DOZ_SRC, "bulldozer.json"), encoding="utf-8") as f:
+    doz_src = json.load(f)
+by_name = {e["name"]: e for e in doz_src["elements"]}
+# everything that moves with the blade (the model calls some of them cutting_edge, spill_guard, lift_rod_*)
+DOZ_BLADE_PARTS = ("blade_", "push_arm_", "cutting_edge", "spill_guard", "lift_rod_")
+blade_names = [e["name"] for e in doz_src["elements"] if e["name"].startswith(DOZ_BLADE_PARTS)]
+body = [doz_element(e) for e in doz_src["elements"] if e["name"] not in blade_names]
+# Blade group: an empty element at the blade's lowest front corner, raised; its parts are children relative to it.
+blade_pts = [doz_point(*by_name[n][k]) for n in blade_names for k in ("from", "to")]
+blade_at = (min(p[0] for p in blade_pts), min(p[1] for p in blade_pts) + DOZ_BLADE_LIFT, min(p[2] for p in blade_pts))
+blade_group = {"name": "Blade", "from": list(blade_at), "to": list(blade_at), "faces": {},
+               "children": [doz_element(by_name[n], rel_to=(blade_at[0], blade_at[1] - DOZ_BLADE_LIFT, blade_at[2]))
+                            for n in blade_names]}
+# (children are relative to the un-raised corner, so the whole group sits DOZ_BLADE_LIFT higher than modelled)
+
+
+def doz_bbox(*names):
+    pts = [doz_point(*by_name[n][k]) for n in names for k in ("from", "to")]
+    return [min(p[i] for p in pts) for i in range(3)], [max(p[i] for p in pts) for i in range(3)]
+
+
+seat_lo, seat_hi = doz_bbox("seat_cushion")
+DOZ_DRIVER = ((seat_lo[0] + seat_hi[0]) / 2, seat_hi[1], (seat_lo[2] + seat_hi[2]) / 2)
+hood_lo, hood_hi = doz_bbox("engine_hood", "hood_bevel_L", "hood_bevel_R", "grille")
+ex_lo, ex_hi = doz_bbox("exhaust_lip")
+# exhaust smoke point in blocks: forward = -x, up = y, side = +z
+DOZ_EXHAUST = [round(-(ex_lo[0] + ex_hi[0]) / 2 / 16, 3), round(ex_hi[1] / 16, 3), round((ex_lo[2] + ex_hi[2]) / 2 / 16, 3)]
+all_lo, all_hi = doz_bbox(*by_name.keys())
+DOZ_SIZE = [(all_hi[i] - all_lo[i]) / 16 for i in range(3)]      # blocks: length, height, width
+DOZ_FRONT = -all_lo[0] / 16                                        # blocks from the centre to the blade's front edge
+
+doz_shape = shape(body + [blade_group, hitbox("EngineBox", hood_lo[0] - 1, hood_lo[1] - 1, hood_lo[2] - 1,
+                                              hood_hi[0] + 1, hood_hi[1] + 1, hood_hi[2] + 1, "EngineAP")],
+                  [ap("DriverAP", *DOZ_DRIVER)],
+                  [tool_anim("tooldown", "Blade", [(0, {"offsetY": 0.0}), (10, {"offsetY": -DOZ_BLADE_LIFT}),
+                                                   (19, {"offsetY": -DOZ_BLADE_LIFT})])])
+doz_shape["textures"] = {t: f"{MODID}:entity/vintagebulldozer/{t}" for t in DOZ_TEX}
+w("shapes/entity/bulldozer.json", doz_shape)
 
 # Front loader: 4.0 long on four big wheels, cab in the middle, arms and bucket at the front.
 LDR_DRIVER = (4, 16, 0)
@@ -499,11 +555,13 @@ BULLDOZER = {
     "machineType": "bulldozer", "work": "blade",
     "maxSpeed": 0.04, "reverseFactor": 0.7, "turnSpeed": 0.03, "turnInPlace": True,
     "cargoSlots": 0,
-    "bladeReachMin": 2.0, "bladeReachMax": 2.6, "bladeHalfWidth": 1.4,  # blocks: where the blade cuts
+    # blocks: where the blade cuts, just ahead of the model's blade; as wide as the blade
+    "bladeReachMin": round(DOZ_FRONT + 0.2, 2), "bladeReachMax": round(DOZ_FRONT + 0.8, 2),
+    "bladeHalfWidth": round(DOZ_SIZE[2] / 2 - 0.1, 2),
     "maxBlocksPerCut": 5, "workIntervalMs": 400,
     "actionCooldownMs": 500,
     "fuelCapacity": 2000, "idleFuelPerSecond": 0.15, "moveFuelPerSecond": 1.2, "fuelPerAction": 1,
-    "stepProbe": 2.0, "exhaust": [0.7, 2.1, 0.45],
+    "stepProbe": round(DOZ_FRONT + 0.4, 2), "exhaust": DOZ_EXHAUST,
 }
 LOADER = {
     "machineType": "loader", "work": "loader",
@@ -532,8 +590,11 @@ TRACTOR = {
     "fuelCapacity": 1600, "idleFuelPerSecond": 0.08, "moveFuelPerSecond": 0.6, "fuelPerAction": 1,
     "stepProbe": 1.9, "exhaust": [0.55, 2.25, -0.25],
 }
-w("entities/bulldozer.json", entity("bulldozer", BULLDOZER, {"x": 3.0, "y": 2.5, "z": 3.0},
-                                     boxes(1.3, 1.6, 1.6), 1.2, TOOLDOWN, ["EngineAP"]))
+w("entities/bulldozer.json", entity("bulldozer", BULLDOZER,
+                                     {"x": round(max(DOZ_SIZE[0], DOZ_SIZE[2]), 2), "y": round(DOZ_SIZE[1], 2),
+                                      "z": round(max(DOZ_SIZE[0], DOZ_SIZE[2]), 2)},
+                                     boxes(round(DOZ_SIZE[2] / 2 - 0.05, 2), round(DOZ_SIZE[0] / 2 - 0.05, 2), 2.0),
+                                     1.2, TOOLDOWN, ["EngineAP"]))
 w("entities/loader.json", entity("loader", LOADER, {"x": 3.0, "y": 2.6, "z": 3.0},
                                   boxes(1.2, 2.0, 1.7), 1.2,
                                   [{"code": "scoop", "animation": "scoop", "animationSpeed": 1.4, "easeInSpeed": 6, "easeOutSpeed": 6}],

@@ -2,6 +2,10 @@
 
 All notable changes to Modern Machinery are listed here.
 
+## [1.3.0] - 2026-12-14
+### Changed
+- **New bulldozer model.** The bulldozer now has a detailed vintage look: crawler tracks with road wheels, a louvred engine hood with a radiator grille, an open cab with a roll-over frame and canopy, a curved blade on push arms that lowers to the ground when you press Jump, and a ripper at the back. Its size, seat, engine click zone and exhaust are fitted to the new model.
+
 ## [1.2.3] - 2026-12-09
 ### Fixed
 - **Holding Jump no longer flips the bulldozer blade or tractor plough up and down.** It now switches once per press. Digging, scooping and harvesting still repeat while you hold it.
