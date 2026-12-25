@@ -10,6 +10,7 @@ using Vintagestory.API.Config;
 using Vintagestory.API.Datastructures;
 using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
+using Vintagestory.API.Util;
 using Vintagestory.GameContent;
 
 namespace ModernMachinery
@@ -596,10 +597,13 @@ namespace ModernMachinery
             var reinforcement = sapi.ModLoader.GetModSystem<ModSystemBlockReinforcement>();
             Block bricks = world.Blocks.FirstOrDefault(b => b?.Code != null && b.Id != 0 && b.EntityClass == null && b.HasBehavior<BlockBehaviorReinforcable>()
                 && b.SideSolid[BlockFacing.UP.Index]);
-            IPlayer somebody = System.Reflection.DispatchProxy.Create<IPlayer, NobodyProxy>();
             BlockPos rp = floor.AddCopy(-11, 1, -3);
             ba.SetBlock(bricks.Id, rp);
-            bool strong = reinforcement.StrengthenBlock(rp, somebody, 50);
+            // Nobody is online here to swing the hammer, so write the record the game keeps in the chunk (same index as toLocalIndex).
+            const int cs = GlobalConstants.ChunkSize;
+            var records = new Dictionary<int, BlockReinforcement> { [((rp.Y % cs) << 16) | ((rp.Z % cs) << 8) | (rp.X % cs)] = new BlockReinforcement { Strength = 50, PlayerUID = "selftest", LastPlayername = "selftest" } };
+            ba.GetChunkAtBlockPos(rp).SetModdata("reinforcements", SerializerUtil.Serialize(records));
+            bool strong = reinforcement.IsReinforced(rp);
             Check("reinforcement: test block is reinforced", strong && crane.IsReinforced(rp), $"{bricks.Code}: {strong}");
             Check("crane: won't lift a reinforced block", crane.HookBlock == null && !crane.CranePick(rp, null) && ba.GetBlock(rp).Id == bricks.Id, "lifted");
             reinforcement.ClearReinforcement(rp);
@@ -670,16 +674,6 @@ namespace ModernMachinery
             EntityProperties type = sapi.World.GetEntityType(new AssetLocation(M, code));
             JsonObject cfg = type?.Server?.BehaviorsAsJsonObj?.FirstOrDefault(b => b["code"].AsString() == "selectionboxes");
             return cfg?["selectionBoxes"].AsArray<string>(new string[0]) ?? new string[0];
-        }
-
-        /// <summary>A player who isn't there: the game only asks for a name and id when reinforcing.</summary>
-        public class NobodyProxy : System.Reflection.DispatchProxy
-        {
-            protected override object Invoke(System.Reflection.MethodInfo m, object[] args)
-            {
-                if (m.ReturnType == typeof(string)) return "selftest";
-                return m.ReturnType.IsValueType && m.ReturnType != typeof(void) ? Activator.CreateInstance(m.ReturnType) : null;
-            }
         }
 
         // ---------------- reporting ----------------
