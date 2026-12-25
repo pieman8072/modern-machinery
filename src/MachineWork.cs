@@ -120,7 +120,29 @@ namespace ModernMachinery
 
         private bool MayBreak(IPlayer player, BlockPos bp)
         {
+            if (IsReinforced(bp)) return false;
             return player == null || World.Claims.TryAccess(player, bp, EnumBlockAccessFlags.BuildOrBreak);
+        }
+
+        /// <summary>
+        /// Reinforced or locked with a padlock. Machines leave those alone: the game doesn't break them in one go, so a
+        /// machine got the drops while the block stayed, and the crane simply carried them off.
+        /// </summary>
+        public bool IsReinforced(BlockPos bp)
+        {
+            return Api.ModLoader.GetModSystem<ModSystemBlockReinforcement>()?.IsReinforced(bp) == true;
+        }
+
+        /// <summary>
+        /// Breaks a block and returns what it gives (nothing is dropped in the world), or null if the block is still
+        /// there because something in the game or another mod stopped it.
+        /// </summary>
+        private ItemStack[] TakeBlock(IBlockAccessor ba, BlockPos bp, Block b, IPlayer player)
+        {
+            ItemStack[] d = b.GetDrops(World, bp, player);
+            ba.BreakBlock(bp, player, 0f);
+            if (ba.GetBlock(bp).Id == b.Id) return null;
+            return d?.Where(s => s != null && s.StackSize > 0).ToArray() ?? Array.Empty<ItemStack>();
         }
 
         // ------------------------------------------------------------------ bulldozer
@@ -142,9 +164,9 @@ namespace ModernMachinery
                 if (n >= MaxBlocksPerCut) break;
                 Block b = ba.GetBlock(bp);
                 if (!IsDiggableAt(ba, bp, b) || !MayBreak(player, bp)) continue;
-                ItemStack[] d = b.GetDrops(World, bp, player);
-                if (d != null) drops.AddRange(d.Where(s => s != null && s.StackSize > 0));
-                ba.BreakBlock(bp, player, 0f);
+                ItemStack[] d = TakeBlock(ba, bp, b, player);
+                if (d == null) continue;
+                drops.AddRange(d);
                 n++;
             }
             if (n == 0) return 0;
@@ -171,14 +193,14 @@ namespace ModernMachinery
                 if (soil?.Code == null || !soil.Code.PathStartsWith("soil")) continue;
                 if (!MayBreak(player, bp)) continue;
                 BlockPos above = bp.UpCopy();
+                Block farmland = World.GetBlock(new AssetLocation("farmland-dry-" + soil.LastCodePart(1)));
+                if (farmland == null) continue;   // checked first, so nothing on top is destroyed for no reason
                 Block up = ba.GetBlock(above);
                 if (up.Id != 0)
                 {
                     if (up.Replaceable < 6000 || up.IsLiquid() || !MayBreak(player, above)) continue;
                     ba.BreakBlock(above, player, 0f);   // tall grass and the like
                 }
-                Block farmland = World.GetBlock(new AssetLocation("farmland-dry-" + soil.LastCodePart(1)));
-                if (farmland == null) continue;
                 TreeAttribute nutrients = null;
                 if (ba.GetBlockEntity(bp) is BlockEntitySoilNutrition sn)
                 {
@@ -213,9 +235,9 @@ namespace ModernMachinery
             {
                 Block b = ba.GetBlock(bp);
                 if (!IsRipeCrop(b) || !MayBreak(player, bp)) continue;
-                ItemStack[] d = b.GetDrops(World, bp, player);
-                if (d != null) drops.AddRange(d.Where(s => s != null && s.StackSize > 0));
-                ba.BreakBlock(bp, player, 0f);
+                ItemStack[] d = TakeBlock(ba, bp, b, player);
+                if (d == null) continue;
+                drops.AddRange(d);
                 n++;
             }
             if (n == 0) return 0;
@@ -256,11 +278,10 @@ namespace ModernMachinery
                 if (blocks >= MaxBlocksPerDig || FreeSpaceFor() == 0) break;
                 Block b = ba.GetBlock(bp);
                 if (!IsDiggableAt(ba, bp, b) || !MayBreak(player, bp)) continue;
-                ItemStack[] d = b.GetDrops(World, bp, player);
-                ba.BreakBlock(bp, player, 0f);
-                blocks++;
+                ItemStack[] d = TakeBlock(ba, bp, b, player);
                 if (d == null) continue;
-                foreach (ItemStack s in d.Where(x => x != null && x.StackSize > 0))
+                blocks++;
+                foreach (ItemStack s in d)
                 {
                     AddToCargo(s);
                     if (s.StackSize > 0) World.SpawnItemEntity(s, BucketPoint);

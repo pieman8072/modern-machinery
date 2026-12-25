@@ -592,6 +592,21 @@ namespace ModernMachinery
                 Check("crane: won't lift a chest (it holds things)", crane.HookBlock == null && !crane.CranePick(cp, null) && ba.GetBlock(cp).Id == chest.Id, "lifted");
                 ba.SetBlock(0, cp);
             }
+            // Reinforced blocks: no machine may take them, or get anything from them.
+            var reinforcement = sapi.ModLoader.GetModSystem<ModSystemBlockReinforcement>();
+            Block bricks = world.Blocks.FirstOrDefault(b => b?.Code != null && b.Id != 0 && b.EntityClass == null && b.HasBehavior<BlockBehaviorReinforcable>()
+                && b.SideSolid[BlockFacing.UP.Index]);
+            IPlayer somebody = System.Reflection.DispatchProxy.Create<IPlayer, NobodyProxy>();
+            BlockPos rp = floor.AddCopy(-11, 1, -3);
+            ba.SetBlock(bricks.Id, rp);
+            bool strong = reinforcement.StrengthenBlock(rp, somebody, 50);
+            Check("reinforcement: test block is reinforced", strong && crane.IsReinforced(rp), $"{bricks.Code}: {strong}");
+            Check("crane: won't lift a reinforced block", crane.HookBlock == null && !crane.CranePick(rp, null) && ba.GetBlock(rp).Id == bricks.Id, "lifted");
+            reinforcement.ClearReinforcement(rp);
+            Check("crane: lifts it once the reinforcement is gone", crane.CranePick(rp, null) && ba.GetBlock(rp).Id == 0, "didn't lift");
+            crane.CranePlace(rp, null);
+            ba.SetBlock(0, rp);
+
             Block mantle = world.GetBlock(new AssetLocation("game:mantle"));
             if (mantle != null) Check("crane: won't lift bedrock", !EntityMachine.CanLift(world, floor, mantle), "can");
             // Destroyed with a block on the hook: the block is dropped, not lost.
@@ -655,6 +670,16 @@ namespace ModernMachinery
             EntityProperties type = sapi.World.GetEntityType(new AssetLocation(M, code));
             JsonObject cfg = type?.Server?.BehaviorsAsJsonObj?.FirstOrDefault(b => b["code"].AsString() == "selectionboxes");
             return cfg?["selectionBoxes"].AsArray<string>(new string[0]) ?? new string[0];
+        }
+
+        /// <summary>A player who isn't there: the game only asks for a name and id when reinforcing.</summary>
+        public class NobodyProxy : System.Reflection.DispatchProxy
+        {
+            protected override object Invoke(System.Reflection.MethodInfo m, object[] args)
+            {
+                if (m.ReturnType == typeof(string)) return "selftest";
+                return m.ReturnType.IsValueType && m.ReturnType != typeof(void) ? Activator.CreateInstance(m.ReturnType) : null;
+            }
         }
 
         // ---------------- reporting ----------------

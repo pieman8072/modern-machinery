@@ -2,6 +2,13 @@
 
 All notable changes to Modern Machinery are listed here.
 
+## [1.7.2] - 2026-12-26
+### Fixed
+- **Machines leave reinforced and locked blocks alone.** The crane could lift a reinforced block straight off, and the excavator, bulldozer and loader got the material out of a reinforced block without breaking it.
+- The same for blocks another mod protects: if a block doesn't break, the machine gets nothing from it.
+- The tractor no longer clears the plants on soil that can't be ploughed.
+- A typing mistake in `ModConfig/modernmachinery.json` no longer makes the mod overwrite the whole file with the defaults.
+
 ## [1.7.1] - 2026-12-14
 ### Fixed
 - Ctrl + right-clicking the dump truck or front loader with planks or a bucket of dye throws them in again, like any other stack, instead of changing the wood or the paint. (Plain right-click still changes the wood or paint.)

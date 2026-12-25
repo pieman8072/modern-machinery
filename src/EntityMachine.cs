@@ -526,10 +526,10 @@ namespace ModernMachinery
                     if (dug >= MaxBlocksPerDig) break;
                     Block b = ba.GetBlock(bp);
                     if (!IsDiggableAt(ba, bp, b)) continue;
-                    if (player != null && !World.Claims.TryAccess(player, bp, EnumBlockAccessFlags.BuildOrBreak)) continue;
-                    ItemStack[] d = b.GetDrops(World, bp, player);
-                    if (d != null) drops.AddRange(d.Where(s => s != null && s.StackSize > 0));
-                    ba.BreakBlock(bp, player, 0f);
+                    if (!MayBreak(player, bp)) continue;
+                    ItemStack[] d = TakeBlock(ba, bp, b, player);
+                    if (d == null) continue;
+                    drops.AddRange(d);
                     dug++;
                 }
                 if (dug > 0) { dugAt = layer[0]; break; }

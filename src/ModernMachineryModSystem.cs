@@ -21,18 +21,20 @@ namespace ModernMachinery
         {
             base.StartServerSide(sapi);
             ModConfig config = null;
+            bool unreadable = false;
             try
             {
                 config = sapi.LoadModConfig<ModConfig>(ModId + ".json");
             }
             catch (System.Exception e)
             {
+                unreadable = true; // keep the file: one typo must not cost the owner all their settings
                 Mod.Logger.Warning("Could not read ModConfig/{0}.json, using the defaults: {1}", ModId, e.Message);
             }
             if (config == null)
             {
                 config = new ModConfig();
-                try { sapi.StoreModConfig(config, ModId + ".json"); } catch (System.Exception) { }
+                if (!unreadable) try { sapi.StoreModConfig(config, ModId + ".json"); } catch (System.Exception) { }
             }
             Config = config;
 
