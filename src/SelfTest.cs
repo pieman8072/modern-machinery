@@ -596,7 +596,7 @@ namespace ModernMachinery
             // Reinforced blocks: no machine may take them, or get anything from them.
             var reinforcement = sapi.ModLoader.GetModSystem<ModSystemBlockReinforcement>();
             Block bricks = world.Blocks.FirstOrDefault(b => b?.Code != null && b.Id != 0 && b.EntityClass == null && b.HasBehavior<BlockBehaviorReinforcable>()
-                && b.SideSolid[BlockFacing.UP.Index]);
+                && b.BlockMaterial == EnumBlockMaterial.Stone && b.SideSolid[BlockFacing.UP.Index]);
             BlockPos rp = floor.AddCopy(-11, 1, -3);
             ba.SetBlock(bricks.Id, rp);
             // Nobody is online here to swing the hammer, so write the record the game keeps in the chunk (same index as toLocalIndex).
@@ -607,7 +607,7 @@ namespace ModernMachinery
             Check("reinforcement: test block is reinforced", strong && crane.IsReinforced(rp), $"{bricks.Code}: {strong}");
             Check("crane: won't lift a reinforced block", crane.HookBlock == null && !crane.CranePick(rp, null) && ba.GetBlock(rp).Id == bricks.Id, "lifted");
             reinforcement.ClearReinforcement(rp);
-            Check("crane: lifts it once the reinforcement is gone", crane.CranePick(rp, null) && ba.GetBlock(rp).Id == 0, "didn't lift");
+            Check("crane: lifts it once the reinforcement is gone", crane.CranePick(rp, null) && ba.GetBlock(rp).Id == 0, "didn't lift " + bricks.Code);
             crane.CranePlace(rp, null);
             ba.SetBlock(0, rp);
 
