@@ -1,0 +1,8 @@
+== Modern Machinery 1.7.2 ==
+• Log deep scan: Modern Machinery wrote 3 kind(s) of ordinary line(s) that sound like trouble (3 line(s))
+  [modernmachinery] [selftest] PASS firewood is refused
+  [modernmachinery] [selftest] PASS crane: can't lift a second block
+  [modernmachinery] [selftest] INFO drops: skipped 1x BlockCheese cheese (not placed or holds things), 1x BlockDeadCrop deadcrop (not placed or holds things), 20x BlockRequireFertileGround fruitingbush…
+  The mod didn't mark these as errors, so they may be nothing: a setting it filled in by itself, something it skipped on purpose. They are worth a look when the mod misbehaves.
+  Log deep scan: Modern Machinery (/doctor deepscan modernmachinery)
+Everything about Modern Machinery (/doctor mod modernmachinery)
