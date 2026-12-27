@@ -1,3 +1,5 @@
+using System.Linq;
+using Vintagestory.API.Client;
 using Vintagestory.API.Common;
 using Vintagestory.API.Server;
 
@@ -7,7 +9,10 @@ namespace ModernMachinery
     {
         public const string ModId = "modernmachinery";
 
-        /// <summary>Server settings (ModConfig/modernmachinery.json). Clients keep the defaults.</summary>
+        /// <summary>The server's MinFuelTemperature in the world config, which the game sends to every client.</summary>
+        public const string MinFuelKey = "modernmachineryMinFuelTemperature";
+
+        /// <summary>Server settings (ModConfig/modernmachinery.json). Clients keep the defaults, except for MinFuelTemperature.</summary>
         public static ModConfig Config { get; private set; } = new ModConfig();
 
         public override void Start(ICoreAPI api)
@@ -37,12 +42,29 @@ namespace ModernMachinery
                 if (!unreadable) try { sapi.StoreModConfig(config, ModId + ".json"); } catch (System.Exception) { }
             }
             Config = config;
+            sapi.World.Config.SetInt(MinFuelKey, config.MinFuelTemperature);
+
+            sapi.Event.PlayerDisconnect += player =>
+            {
+                if (player == null || sapi.Server.IsShuttingDown) return;   // the world is closing: who sits, sits next time
+                foreach (EntityMachine m in sapi.World.LoadedEntities.Values.OfType<EntityMachine>()) m.PlayerLeft(player.PlayerUID);
+            };
 
             if (config.SelfTestOnStart)
             {
                 Mod.Logger.Notification("SelfTestOnStart is on: the self-test will run once the world is loaded.");
                 new SelfTest(sapi, Mod.Logger).Schedule();
             }
+        }
+
+        /// <summary>
+        /// The client decides itself whether a right-click pours fuel in or climbs in, so it needs the server's limit: with
+        /// a lower one the server took the fuel while the player's own game put them in the seat.
+        /// </summary>
+        public override void StartClientSide(ICoreClientAPI capi)
+        {
+            base.StartClientSide(capi);
+            capi.Event.LevelFinalize += () => Config.MinFuelTemperature = capi.World.Config.GetInt(MinFuelKey, Config.MinFuelTemperature);
         }
 
         public override void Dispose()

@@ -21,7 +21,7 @@ namespace ModernMachinery
     /// PASS/FAIL line per check, ending with a DONE line. CI fails the build on any FAIL or a missing DONE.
     /// Driving itself runs on the driver's client, so it can't be tested here; everything the server does is.
     /// </summary>
-    public class SelfTest
+    public partial class SelfTest
     {
         private const string M = ModernMachineryModSystem.ModId;
         private readonly ICoreServerAPI sapi;
@@ -392,6 +392,10 @@ namespace ModernMachinery
                 $"used {used}, left {slot.StackSize}, fuel {excavator.Fuel}");
             var wood = new DummySlot(new ItemStack(world.GetItem(new AssetLocation("game:firewood")), 4));
             Check("firewood is refused", excavator.Refuel(wood, null) == 0 && wood.StackSize == 4, $"left {wood.StackSize}");
+            // Clients read the server's limit from the world config.
+            Check("clients are told the lowest fuel temperature",
+                world.Config.GetInt(ModernMachineryModSystem.MinFuelKey) == ModernMachineryModSystem.Config.MinFuelTemperature,
+                $"world config {world.Config.GetInt(ModernMachineryModSystem.MinFuelKey, -1)}");
 
             // Dig the six soil blocks in front.
             List<BlockPos> targets = excavator.DigTargets(0, 1);
@@ -489,6 +493,10 @@ namespace ModernMachinery
             Guard("loader tests", () => LoaderTests(world, ba));
             Guard("crane tests", () => CraneTests(world, ba));
             Guard("tractor tests", () => TractorTests(world, ba));
+            Guard("reinforced soil tests", () => ReinforcedSoilTests(world, ba));
+            Guard("truck tests", () => TruckTests(world));
+            Guard("driver tests", () => DriverTests(world));
+            Guard("drop tests", () => DropTests(world, ba));
 
             // Clean up.
             foreach (var m in new[] { dozer, loader, crane, tractor }) if (m.Alive) m.Die(EnumDespawnReason.Removed);
@@ -516,8 +524,16 @@ namespace ModernMachinery
             int cutDown = dozer.Scrape(null, true);
             Check("bulldozer: cutting down takes soil, leaves stone", cutDown == 1 && ba.GetBlock(below[0]).Id == 0
                 && below.Skip(1).All(p => ba.GetBlock(p).Code.Path == "rock-granite"), $"cut {cutDown}");
+            if (!dozer.AnimManager.IsAnimationActive("tooldown")) Add("INFO bulldozer: no blade animation on this server, not tested");
+            else
+            {
+                dozer.AnimManager.StopAllAnimations();   // what the game does when somebody climbs in
+                dozer.OnGameTick(0.05f);
+                Check("bulldozer: a lowered blade still looks lowered after climbing in", dozer.AnimManager.IsAnimationActive("tooldown"), "looks raised");
+            }
             dozer.SetToolDown(false);
-            Check("bulldozer: Jump again raises the blade", !dozer.ToolDown, "still lowered");
+            dozer.OnGameTick(0.05f);
+            Check("bulldozer: Jump again raises the blade", !dozer.ToolDown && !dozer.AnimManager.IsAnimationActive("tooldown"), "still lowered");
 
             // Holding Jump switches the blade once, not on and off every half second.
             dozer.SetFuel(500, forceSync: true);
@@ -599,16 +615,17 @@ namespace ModernMachinery
                 && b.BlockMaterial == EnumBlockMaterial.Stone && b.SideSolid[BlockFacing.UP.Index]);
             BlockPos rp = floor.AddCopy(-11, 1, -3);
             ba.SetBlock(bricks.Id, rp);
-            // Nobody is online here to swing the hammer, so write the record the game keeps in the chunk (same index as toLocalIndex).
-            const int cs = GlobalConstants.ChunkSize;
-            var records = new Dictionary<int, BlockReinforcement> { [((rp.Y % cs) << 16) | ((rp.Z % cs) << 8) | (rp.X % cs)] = new BlockReinforcement { Strength = 50, PlayerUID = "selftest", LastPlayername = "selftest" } };
-            ba.GetChunkAtBlockPos(rp).SetModdata("reinforcements", SerializerUtil.Serialize(records));
+            Reinforce(ba, rp);
             bool strong = reinforcement.IsReinforced(rp);
             Check("reinforcement: test block is reinforced", strong && crane.IsReinforced(rp), $"{bricks.Code}: {strong}");
             Check("crane: won't lift a reinforced block", crane.HookBlock == null && !crane.CranePick(rp, null) && ba.GetBlock(rp).Id == bricks.Id, "lifted");
             reinforcement.ClearReinforcement(rp);
             Check("crane: lifts it once the reinforcement is gone", crane.CranePick(rp, null) && ba.GetBlock(rp).Id == 0, "didn't lift " + bricks.Code);
-            crane.CranePlace(rp, null);
+            // 1.7.1 carried reinforced blocks off and left their record behind in the empty spot.
+            Reinforce(ba, rp);
+            Check("crane: sets a block down where a reinforced one was carried off before", crane.CranePlace(rp, null) && ba.GetBlock(rp).Id == bricks.Id,
+                "refused");
+            Check("reinforcement: the new block isn't reinforced by the old record", !reinforcement.IsReinforced(rp), "it is");
             ba.SetBlock(0, rp);
 
             Block mantle = world.GetBlock(new AssetLocation("game:mantle"));
@@ -620,6 +637,148 @@ namespace ModernMachinery
             crane.Die(EnumDespawnReason.Death);
             Entity[] drops = world.GetEntitiesAround(at.AddCopy(0, 1, 0), 3, 3, e => e is EntityItem ei && ei.Itemstack?.Block?.Id == granite.Id);
             Check("crane: a destroyed crane drops the block on its hook", drops != null && drops.Length > 0, $"{drops?.Length ?? 0} granite item(s)");
+        }
+
+        /// <summary>Nobody is online here to swing the hammer, so write the record the game keeps in the chunk (same index as toLocalIndex).</summary>
+        private static void Reinforce(IBlockAccessor ba, BlockPos p)
+        {
+            const int cs = GlobalConstants.ChunkSize;
+            var records = new Dictionary<int, BlockReinforcement> { [((p.Y % cs) << 16) | ((p.Z % cs) << 8) | (p.X % cs)] = new BlockReinforcement { Strength = 50, PlayerUID = "selftest", LastPlayername = "selftest" } };
+            ba.GetChunkAtBlockPos(p).SetModdata("reinforcements", SerializerUtil.Serialize(records));
+        }
+
+        private void ReinforcedSoilTests(IWorldAccessor world, IBlockAccessor ba)
+        {
+            BlockPos p = excavator.DigTargets(0)[0];
+            ba.SetBlock(soil.Id, p);
+            Reinforce(ba, p);
+            excavator.SetFuel(500, forceSync: true);
+            int before = truck.Cargo.Sum(s => s.StackSize);
+            int dug = excavator.Dig(null, true);
+            Check("excavator: gets nothing from reinforced soil and leaves it standing", dug == 0 && ba.GetBlock(p).Id == soil.Id
+                && truck.Cargo.Sum(s => s.StackSize) == before, $"dug {dug}, block now {ba.GetBlock(p).Code}");
+            sapi.ModLoader.GetModSystem<ModSystemBlockReinforcement>().ClearReinforcement(p);
+            Check("excavator: digs it once the reinforcement is gone", excavator.Dig(null, true) == 1 && ba.GetBlock(p).Id == 0
+                && truck.Cargo.Sum(s => s.StackSize) == before + 1, $"truck {before} -> {truck.Cargo.Sum(s => s.StackSize)}");
+        }
+
+        /// <summary>Two trucks, food of different ages, loading by hand and a truck that is taken away.</summary>
+        private void TruckTests(IWorldAccessor world)
+        {
+            EntityMachine second = Spawn("dumptruck", floor.X - 5.5, floor.Y + 1, floor.Z + 0.5);
+            Block gravel = world.GetBlock(new AssetLocation("game:gravel-granite"));
+
+            // The nearest truck has 24 stacks, one of them not full, but no place for soil.
+            EmptyBed();
+            truck.AddToCargo(new ItemStack(gravel, gravel.MaxStackSize * 24 - 5));
+            ClearItems(world, floor, 12);
+            excavator.Deliver(new List<ItemStack> { new ItemStack(soil, 10), new ItemStack(gravel, 8) }, excavator.Local(3, 1, 0));
+            int spilt = ItemsNear(world, floor, 12).Sum(ei => ei.Itemstack.StackSize);
+            string beds = $"first truck {Text(Total(truck.Cargo))}, second {Text(Total(second.Cargo))}, {spilt} on the ground";
+            Check("truck: what doesn't fit in the nearest truck goes into the next one", spilt == 0 && truck.Cargo.Sum(s => s.StackSize) == gravel.MaxStackSize * 24
+                && second.Cargo.Sum(s => s.StackSize) == 13 && second.Cargo.Count == 2, beds);
+
+            // Food.
+            Item veg = world.Items.FirstOrDefault(i => i?.Code != null && i.Code.Path.StartsWith("vegetable-") && i.MaxStackSize >= 32
+                && i.TransitionableProps?.Any(t => t.Type == EnumTransitionType.Perish) == true);
+            if (veg == null) Fail("truck: a vegetable to test with", "none found");
+            else
+            {
+                float old = Math.Max(10, veg.TransitionableProps.First(t => t.Type == EnumTransitionType.Perish).FreshHours.avg * 0.2f);
+                EmptyBed();
+                truck.AddToCargo(Aged(veg, 10, old));
+                truck.AddToCargo(Aged(veg, 6, 0));
+                Check("truck: fresh food isn't mixed into much older food", truck.Cargo.Count == 2 && truck.Cargo.Sum(s => s.StackSize) == 16
+                    && Math.Abs(Age(world, truck, 0) - old) < 0.5 && Age(world, truck, 1) < 0.5, $"{truck.Cargo.Count} stacks, ages {Ages(world, truck)}");
+                EmptyBed();
+                truck.AddToCargo(Aged(veg, 10, 3));
+                truck.AddToCargo(Aged(veg, 10, 1));
+                Check("truck: food of nearly the same age is mixed and gets the average age", truck.Cargo.Count == 1 && truck.Cargo[0].StackSize == 20
+                    && Math.Abs(Age(world, truck, 0) - 2) < 0.2, $"{truck.Cargo.Count} stacks, ages {Ages(world, truck)}");
+                EmptyBed();
+                truck.CargoInv[0].Itemstack = new ItemStack(veg, 5);   // a harvest in a bed saved by 1.7.1: no age
+                truck.SaveCargo();
+                truck.AgeCargo();
+                truck.LoadCargo();   // as after closing and opening the world
+                Check("truck: a harvest ages in the bed, and that is saved", truck.Cargo.Count == 1 && truck.Cargo[0].StackSize == 5
+                    && truck.Cargo[0].Attributes.HasAttribute("transitionstate"), "no age");
+                truck.CargoInv[0].Itemstack = Aged(veg, 8, 1000000);
+                truck.AgeCargo();
+                Check("truck: food that has gone off turns to rot in the bed", truck.Cargo.All(s => s.Collectible != veg), Text(Total(truck.Cargo)));
+            }
+
+            // Ctrl + right-click loads anything, coal too, also on the back of the truck; a plain click with coal refuels.
+            EmptyBed();
+            truck.SetFuel(10, forceSync: true);
+            EntityPlayer hand = FakeDriver();
+            hand.Controls.CtrlKey = true;
+            var coal = new DummySlot(new ItemStack(world.GetItem(new AssetLocation("game:charcoal")), 20));
+            truck.OnInteract(hand, coal, new Vec3d(), EnumInteractMode.Interact);
+            Check("truck: Ctrl + right-click with charcoal loads it", coal.Empty && truck.Cargo.Sum(s => s.StackSize) == 20 && Math.Abs(truck.Fuel - 10) < 0.01,
+                $"{coal.StackSize} left in the hand, {Text(Total(truck.Cargo))} in the bed, fuel {truck.Fuel}");
+            hand.EntitySelection = new EntitySelection { Entity = truck, SelectionBoxIndex = 2 };   // the CargoAP box
+            var stones = new DummySlot(new ItemStack(gravel, 7));
+            truck.OnInteract(hand, stones, new Vec3d(), EnumInteractMode.Interact);
+            Check("truck: Ctrl + right-click on the back loads too", stones.Empty && truck.Cargo.Sum(s => s.StackSize) == 27, $"{stones.StackSize} left in the hand");
+            hand.EntitySelection = null;
+            hand.Controls.CtrlKey = false;
+            coal.Itemstack = new ItemStack(world.GetItem(new AssetLocation("game:charcoal")), 2);
+            truck.OnInteract(hand, coal, new Vec3d(), EnumInteractMode.Interact);
+            Check("truck: a plain right-click with charcoal still refuels", truck.Fuel > 10 && coal.StackSize < 2 && truck.Cargo.Sum(s => s.StackSize) == 27, $"fuel {truck.Fuel}");
+
+            // Taken away while somebody still has its bed open: nothing more goes in, so nothing is lost.
+            var late = new DummySlot(new ItemStack(gravel, 9));
+            bool openBefore = second.CargoInv[5].CanTakeFrom(late) && second.EngineInv[0].CanTakeFrom(new DummySlot(new ItemStack(world.GetItem(new AssetLocation("game:charcoal")))));
+            second.Die(EnumDespawnReason.Removed);
+            int went = late.TryPutInto(world, second.CargoInv[5], 9);
+            Check("truck: the bed and engine of a truck that is gone take nothing more", openBefore && went == 0 && late.StackSize == 9
+                && !second.EngineInv[0].CanHold(new DummySlot(new ItemStack(world.GetItem(new AssetLocation("game:charcoal"))))), $"before {openBefore}, {went} went in");
+            EmptyBed();
+            truck.SaveCargo();
+        }
+
+        private static ItemStack Aged(Item food, int n, float hours)
+        {
+            var s = new ItemStack(food, n);
+            food.SetTransitionState(s, EnumTransitionType.Perish, hours);
+            return s;
+        }
+
+        private static float Age(IWorldAccessor world, EntityMachine m, int slot)
+        {
+            ItemSlot s = m.CargoInv[slot];
+            return s.Itemstack?.Collectible.UpdateAndGetTransitionStates(world, s)?.FirstOrDefault(t => t?.Props.Type == EnumTransitionType.Perish)?.TransitionedHours ?? -1;
+        }
+
+        private static string Ages(IWorldAccessor world, EntityMachine m)
+        {
+            return string.Join(", ", Enumerable.Range(0, m.Cargo.Count).Select(i => Age(world, m, i).ToString("0.0")));
+        }
+
+        /// <summary>A driver whose connection is lost: the machine must not drive on or burn fuel, and the seat is free again.</summary>
+        private void DriverTests(IWorldAccessor world)
+        {
+            EntityPlayer driver = FakeDriver();
+            IMountableSeat seat = dozer.GetBehavior<EntityBehaviorSeatable>().Seats[0];
+            Check("driver: climbs in", driver.TryMount(seat) && dozer.DriverSeat()?.Passenger == driver, "refused");
+            seat.Controls.Forward = true;
+            dozer.SetFuel(500, forceSync: true);
+            for (int i = 0; i < 3; i++) dozer.OnGameTick(0.5f);
+            float driving = dozer.Fuel;
+            Check("driver: with a driver holding forward the bulldozer drives and burns fuel", driving < 500 && dozer.ForwardSpeed > 0, $"fuel {driving}, speed {dozer.ForwardSpeed}");
+            dozer.PlayerLeft("somebody-else");
+            Check("driver: somebody else leaving changes nothing", dozer.DriverSeat()?.Passenger == driver, "unseated");
+            dozer.PlayerLeft(driver.PlayerUID);
+            for (int i = 0; i < 100; i++) dozer.OnGameTick(0.5f);   // 50 seconds
+            Check("driver: after the driver left, the bulldozer stands still and burns nothing", dozer.DriverSeat() == null && !dozer.AnyoneAboard()
+                && dozer.ForwardSpeed == 0 && Math.Abs(dozer.Fuel - driving) < 1.01 && !seat.Controls.TriesToMove, $"speed {dozer.ForwardSpeed}, fuel {driving} -> {dozer.Fuel}");
+            // Back on the server the player is a new entity; the old one must not be in its way.
+            EntityPlayer again = FakeDriver();
+            bool sits = dozer.GetBehavior<EntityBehaviorSeatable>().CanSitOn(seat) && again.TryMount(seat) && dozer.DriverSeat()?.Passenger == again;
+            seat.Controls.Forward = true;
+            for (int i = 0; i < 3; i++) dozer.OnGameTick(0.5f);
+            Check("driver: back on the server the same player climbs in and drives", sits && dozer.ForwardSpeed > 0, $"sits {sits}, speed {dozer.ForwardSpeed}");
+            dozer.PlayerLeft(again.PlayerUID);
         }
 
         private void TractorTests(IWorldAccessor world, IBlockAccessor ba)

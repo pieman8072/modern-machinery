@@ -140,17 +140,17 @@ namespace ModernMachinery
         {
             if (stack == null || stack.StackSize <= 0 || CargoInv == null) return 0;
             int before = stack.StackSize;
+            // Merged the game's way: age and heat are averaged, and food of a very different age gets a slot of its own.
+            var from = new DummySlot(stack);
+            UpdateAge(from);
             foreach (ItemSlot slot in CargoInv)
             {
-                if (stack.StackSize <= 0) break;
-                ItemStack have = slot.Itemstack;
-                if (have == null || have.Collectible != stack.Collectible || !have.Equals(World, stack, GlobalConstants.IgnoredStackAttributes)) continue;
-                int move = Math.Min(stack.StackSize, have.Collectible.MaxStackSize - have.StackSize);
-                if (move <= 0) continue;
-                have.StackSize += move;
-                stack.StackSize -= move;
-                slot.MarkDirty();
+                if (from.Empty) break;
+                if (slot.Itemstack?.Collectible != from.Itemstack.Collectible) continue;
+                UpdateAge(slot);
+                if (slot.Itemstack?.Collectible == from.Itemstack.Collectible) from.TryPutInto(World, slot, from.StackSize);
             }
+            if (from.Empty) stack.StackSize = 0;
             foreach (ItemSlot slot in CargoInv)
             {
                 if (stack.StackSize <= 0) break;
@@ -163,6 +163,45 @@ namespace ModernMachinery
             }
             return before - stack.StackSize;
         }
+
+        /// <summary>
+        /// Brings the age of the stack in a slot up to date. Food that has gone off turns into rot here; if that happened
+        /// inside the game's own merge, the merge would fail with an error.
+        /// </summary>
+        private void UpdateAge(ItemSlot slot)
+        {
+            slot.Itemstack?.Collectible?.UpdateAndGetTransitionStates(World, slot);
+        }
+
+        private float ageAccum;
+
+        private void TickCargoAge(float dt)
+        {
+            ageAccum += dt;
+            if (ageAccum < 10f) return;   // as often as a chest
+            ageAccum = 0;
+            AgeCargo();
+        }
+
+        /// <summary>
+        /// Food in the bed ages like food in a chest (server). The game only looks after the inventories of players and
+        /// blocks: a harvest was fresh again each time the world was opened, and never turned to rot in the truck.
+        /// </summary>
+        public void AgeCargo()
+        {
+            if (CargoEmpty) return;
+            ITreeAttribute saved = (WatchedAttributes[CargoInvKey] as ITreeAttribute)?.GetTreeAttribute("slots");
+            bool save = false;
+            for (int i = 0; i < CargoInv.Count; i++)
+            {
+                UpdateAge(CargoInv[i]);
+                // the first time a stack gets an age it has to be saved, or it would start again with the next session
+                save |= HasAge(CargoInv[i].Itemstack) && !HasAge(saved?.GetItemstack(i.ToString()));
+            }
+            if (save) SaveCargo();
+        }
+
+        private static bool HasAge(ItemStack s) => s?.Attributes?.HasAttribute("transitionstate") == true;
 
         /// <summary>Tips the bed: everything in it is dropped behind the truck (server). Returns the number of items.</summary>
         public int Dump()
@@ -190,6 +229,16 @@ namespace ModernMachinery
             Vec3d at = Pos.XYZ.AddCopy(0, 1, 0);
             EngineInv?.DropAll(at);
             CargoInv?.DropAll(at);
+        }
+
+        /// <summary>
+        /// The machine is gone but another player may still have its bed or engine open: whatever they put in now would be
+        /// lost, so the slots stop taking things and the game hands the items back.
+        /// </summary>
+        private void LockInventories()
+        {
+            if (EngineInv != null) EngineInv.PutLocked = true;
+            if (CargoInv != null) CargoInv.PutLocked = true;
         }
 
         private void GiveEngineContents(EntityAgent byEntity)

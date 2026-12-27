@@ -2,10 +2,19 @@
 
 All notable changes to Modern Machinery are listed here.
 
-## [1.7.2] - 2026-12-26
+## [1.7.2] - 2026-12-27
 ### Fixed
 - **Machines leave reinforced and locked blocks alone.** The crane could lift a reinforced block straight off, and the excavator, bulldozer and loader got the material out of a reinforced block without breaking it.
 - The same for blocks another mod protects: if a block doesn't break, the machine gets nothing from it.
+- **Reeds, saplings, vines and some other plants no longer come out double.** The machine loaded their items and the game dropped the same items on the ground as well. Taking the snow off a snowy plant no longer gives the plant's items either.
+- **A machine stops when its driver loses the connection.** It went on burning fuel and driving with the last keys held, nobody else could get in, and the driver could have trouble joining again. After you come back, climb in again and drive on.
+- **A lowered blade or plough looks lowered** after climbing out and in again. It looked raised but went on working.
+- **Food in the truck and in the loader's bucket keeps its age.** A fresh harvest no longer turns old, or old food fresh, by landing on another stack: food of nearly the same age is mixed and averaged, the rest gets a stack of its own. Food in the bed now also spoils with time, like in a chest.
+- **Ctrl + right-click loads any stack,** coal and charcoal too, and also on the back of the truck and on the loader's bucket. (A plain right-click with coal still refuels.)
+- **Dirt goes into the next truck** when the nearest one has no room for it, instead of onto the ground.
+- **Nothing gets lost in a machine that is taken away.** If somebody picks up a truck while you have its bed or engine open, the screen closes and it takes no more items.
+- With a lower `MinFuelTemperature` on a server, refuelling with firewood no longer puts you in the seat on your own screen only.
+- The crane can set a block down again where version 1.7.1 had carried off a reinforced one.
 - The tractor no longer clears the plants on soil that can't be ploughed.
 - A typing mistake in `ModConfig/modernmachinery.json` no longer makes the mod overwrite the whole file with the defaults.
 

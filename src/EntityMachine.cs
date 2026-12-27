@@ -140,6 +140,26 @@ namespace ModernMachinery
         }
 
         /// <summary>
+        /// The player lost the connection or left (server). The game leaves them in the seat, so the machine went on burning
+        /// fuel and driving with the last keys they held, nobody else could get in, and after coming back they sat in a seat
+        /// that didn't know them. They stay where they are, next to the controls, and can climb straight back in.
+        /// </summary>
+        public void PlayerLeft(string playerUid)
+        {
+            IMountableSeat[] seats = GetBehavior<EntityBehaviorSeatable>()?.Seats;
+            if (seats == null || playerUid == null) return;
+            foreach (IMountableSeat seat in seats)
+            {
+                if (!(seat.Passenger is EntityPlayer p) || p.PlayerUID != playerUid) continue;
+                seat.DoTeleportOnUnmount = false;   // moving a player who is just leaving isn't safe
+                p.TryUnmount();
+                if (seat.Passenger == p) seat.DidUnmount(p);
+                seat.DoTeleportOnUnmount = true;
+                seat.Controls.StopAllMovement();
+            }
+        }
+
+        /// <summary>
         /// The block row just above the ground the machine stands on. Rounded, not floored: on farmland, paths or slabs
         /// the machine's feet are inside the top block's row (e.g. y = k + 0.9375 on farmland at k), and flooring put
         /// every work area one row too low (the tractor couldn't harvest or plough from farmland).
@@ -283,8 +303,10 @@ namespace ModernMachinery
         public override void OnGameTick(float dt)
         {
             base.OnGameTick(dt);
+            ShowTool();
             if (World.Side != EnumAppSide.Server) return;
 
+            TickCargoAge(dt);
             if (!ModernMachineryModSystem.Config.RequireFuel)
             {
                 if (serverFuel < FuelCapacity) SetFuel(FuelCapacity, forceSync: true);
@@ -466,8 +488,7 @@ namespace ModernMachinery
         }
 
         /// <summary>
-        /// Diggable and safe to break: never a block holding an inventory (ground storage piles, baskets and the like),
-        /// whose contents would be lost because machines break blocks without the normal drops.
+        /// Diggable and safe to break: never a block holding an inventory (ground storage piles, baskets and the like).
         /// </summary>
         public static bool IsDiggableAt(IBlockAccessor ba, BlockPos bp, Block b)
         {
@@ -543,29 +564,25 @@ namespace ModernMachinery
             return dug;
         }
 
-        /// <summary>Puts dug material into the nearest dump truck with room, or drops it at <paramref name="spill"/>.</summary>
+        /// <summary>Puts dug material into the dump trucks nearby, the nearest first, and drops the rest at <paramref name="spill"/>.</summary>
         public void Deliver(List<ItemStack> stacks, Vec3d spill)
         {
-            EntityMachine truck = NearestTruck(8);
+            List<EntityMachine> trucks = TrucksNear(Pos.XYZ, 8);
             foreach (ItemStack s in stacks)
             {
-                if (truck != null) truck.AddToCargo(s);
+                foreach (EntityMachine truck in trucks) truck.AddToCargo(s);
                 if (s.StackSize > 0) World.SpawnItemEntity(s, spill);
             }
         }
 
-        public EntityMachine NearestTruck(float range)
-        {
-            return NearestTruck(Pos.XYZ, range);
-        }
-
-        public EntityMachine NearestTruck(Vec3d from, float range)
+        /// <summary>The dump trucks in range that aren't completely full, nearest first.</summary>
+        public List<EntityMachine> TrucksNear(Vec3d from, float range)
         {
             Entity[] near = World.GetEntitiesAround(from, range, 4, e => e is EntityMachine m && m != this && m.AcceptsLoads && m.Alive);
-            return near?.OfType<EntityMachine>()
+            return near.OfType<EntityMachine>()
                 .Where(m => m.FreeSpaceFor() > 0)
                 .OrderBy(m => m.Pos.SquareDistanceTo(from))
-                .FirstOrDefault();
+                .ToList();
         }
 
         public override void OnTesselation(ref Shape entityShape, string shapePathForLogging)
@@ -592,10 +609,14 @@ namespace ModernMachinery
                     if (server) TryPickUp(byEntity, player);
                     return;
                 }
+                // Ctrl + right-click throws the stack in, whatever it is (coal, planks, dye) and wherever it hits the machine.
+                if (!itemslot.Empty && CargoSlots > 0 && byEntity.Controls.CtrlKey)
+                {
+                    if (server) LoadByHand(itemslot, player);
+                    return;
+                }
                 // Dye in a bucket/jug repaints, planks change the wood (1.6.0); anywhere on the machine.
-                // (Ctrl + right-click on a truck/loader still throws the stack in, planks and dye buckets included.)
-                bool loading = CargoSlots > 0 && byEntity.Controls.CtrlKey;
-                if (!loading && !itemslot.Empty && (DyeIn(itemslot.Itemstack, out _) != null || PlankWood(itemslot.Itemstack) != null))
+                if (!itemslot.Empty && (DyeIn(itemslot.Itemstack, out _) != null || PlankWood(itemslot.Itemstack) != null))
                 {
                     if (server)
                     {
@@ -621,25 +642,19 @@ namespace ModernMachinery
                     if (server) Refuel(itemslot, player);
                     return;
                 }
-                if (!itemslot.Empty && CargoSlots > 0 && byEntity.Controls.CtrlKey)
-                {
-                    if (server) LoadByHand(itemslot, player);
-                    return;
-                }
             }
             base.OnInteract(byEntity, itemslot, hitPosition, mode);
         }
 
         private void LoadByHand(ItemSlot slot, IPlayer player)
         {
-            ItemStack s = slot.Itemstack.Clone();
-            int moved = AddToCargo(s);
+            int moved = AddToCargo(slot.Itemstack);   // takes what fits out of the stack in the hand
             if (moved <= 0)
             {
                 Tell(player, "bedfull", Lang.Get("modernmachinery:bedfull"));
                 return;
             }
-            slot.TakeOut(moved);
+            if (slot.StackSize <= 0) slot.Itemstack = null;
             slot.MarkDirty();
             Inform(player, Lang.Get("modernmachinery:loaded", moved));
         }
@@ -669,12 +684,27 @@ namespace ModernMachinery
         /// </summary>
         public override void Die(EnumDespawnReason reason = EnumDespawnReason.Death, DamageSource damageSourceForDeath = null)
         {
-            if (Alive && World.Side == EnumAppSide.Server && reason == EnumDespawnReason.Death)
+            if (Alive && World.Side == EnumAppSide.Server)
             {
-                SpillInventories();
-                DropHook(Pos.XYZ.AddCopy(0, 1, 0));
+                if (reason == EnumDespawnReason.Death)
+                {
+                    SpillInventories();
+                    DropHook(Pos.XYZ.AddCopy(0, 1, 0));
+                }
+                LockInventories();
             }
             base.Die(reason, damageSourceForDeath);
+        }
+
+        /// <summary>Gone (picked up, destroyed, out of sight): the screens of its engine and bed close with it (client).</summary>
+        public override void OnEntityDespawn(EntityDespawnData despawn)
+        {
+            if (capiM?.World?.Player?.Entity != null)
+            {
+                cargoDlg?.TryClose();
+                engineDlg?.TryClose();
+            }
+            base.OnEntityDespawn(despawn);
         }
 
         private static ItemStack[] dyeBucketStacks, plankStacks;
@@ -717,6 +747,7 @@ namespace ModernMachinery
             else if (part == CargoAP && CargoSlots > 0)
             {
                 list.Add(new WorldInteraction { ActionLangCode = "modernmachinery:help-opencargo", MouseButton = EnumMouseButton.Right });
+                list.Add(new WorldInteraction { ActionLangCode = "modernmachinery:help-load", MouseButton = EnumMouseButton.Right, HotKeyCode = "ctrl" });
             }
             else
             {

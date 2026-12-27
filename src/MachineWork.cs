@@ -66,6 +66,17 @@ namespace ModernMachinery
             if (down) StartAnimation("tooldown"); else StopAnimation("tooldown");
         }
 
+        /// <summary>
+        /// Draws the blade or plough the way it really is, on the server and on every client. Climbing in stops all of a
+        /// machine's animations, so a lowered blade looked raised but went on scraping.
+        /// </summary>
+        public void ShowTool()
+        {
+            if ((Work != "blade" && Work != "plough") || AnimManager == null) return;
+            if (ToolDown == AnimManager.IsAnimationActive("tooldown")) return;
+            if (ToolDown) StartAnimation("tooldown"); else StopAnimation("tooldown");
+        }
+
         /// <summary>Restores the lowered-tool animation after loading (server; animations sync to clients).</summary>
         public override void OnEntitySpawn()
         {
@@ -120,7 +131,11 @@ namespace ModernMachinery
 
         private bool MayBreak(IPlayer player, BlockPos bp)
         {
-            if (IsReinforced(bp)) return false;
+            return !IsReinforced(bp) && MayBuild(player, bp);
+        }
+
+        private bool MayBuild(IPlayer player, BlockPos bp)
+        {
             return player == null || World.Claims.TryAccess(player, bp, EnumBlockAccessFlags.BuildOrBreak);
         }
 
@@ -134,15 +149,36 @@ namespace ModernMachinery
         }
 
         /// <summary>
-        /// Breaks a block and returns what it gives (nothing is dropped in the world), or null if the block is still
-        /// there because something in the game or another mod stopped it.
+        /// Breaks a block the way a hand does and picks up what the game drops for it. Returns null if the block is still
+        /// there because something in the game or another mod stopped it. Never ask GetDrops and break with multiplier 0:
+        /// reeds, saplings, vines and others drop their items anyway, so the machine got them twice (1.7.1).
         /// </summary>
-        private ItemStack[] TakeBlock(IBlockAccessor ba, BlockPos bp, Block b, IPlayer player)
+        public ItemStack[] TakeBlock(IBlockAccessor ba, BlockPos bp, Block b, IPlayer player)
         {
-            ItemStack[] d = b.GetDrops(World, bp, player);
-            ba.BreakBlock(bp, player, 0f);
-            if (ba.GetBlock(bp).Id == b.Id) return null;
-            return d?.Where(s => s != null && s.StackSize > 0).ToArray() ?? Array.Empty<ItemStack>();
+            // In Creative the game drops nothing, so there the machine asks the block what it would give.
+            bool creative = player?.WorldData?.CurrentGameMode == EnumGameMode.Creative;
+            List<ItemStack> got = creative ? b.GetDrops(World, bp, player)?.Where(s => s != null && s.StackSize > 0).ToList() : null;
+            var before = new HashSet<long>(ItemsIn(bp).Select(ei => ei.EntityId));
+            ba.BreakBlock(bp, player);
+            if (!creative)
+            {
+                got = new List<ItemStack>();
+                foreach (EntityItem ei in ItemsIn(bp))
+                {
+                    if (before.Contains(ei.EntityId)) continue;   // lay there already
+                    got.Add(ei.Itemstack.Clone());
+                    ei.Die();
+                }
+            }
+            if (ba.GetBlock(bp).Id == b.Id && (creative || got.Count == 0)) return null;
+            return got?.ToArray() ?? Array.Empty<ItemStack>();
+        }
+
+        /// <summary>Dropped items inside one block space. What falls off a neighbour (a flower on top) lies in its own.</summary>
+        private IEnumerable<EntityItem> ItemsIn(BlockPos bp)
+        {
+            return World.GetEntitiesAround(bp.ToVec3d().Add(0.5, 0.5, 0.5), 1, 1,
+                e => e is EntityItem ei && ei.Alive && ei.Itemstack != null && ei.Pos.AsBlockPos.Equals(bp)).OfType<EntityItem>();
         }
 
         // ------------------------------------------------------------------ bulldozer
@@ -303,15 +339,15 @@ namespace ModernMachinery
                 Tell(player, "bucketempty", Lang.Get("modernmachinery:bucketempty"));
                 return 0;
             }
-            EntityMachine truck = NearestTruck(BucketPoint, (float)UnloadRange);
+            List<EntityMachine> trucks = TrucksNear(BucketPoint, (float)UnloadRange);
             int items = 0;
             foreach (ItemSlot slot in CargoInv)
             {
                 if (slot.Empty) continue;
                 ItemStack s = slot.Itemstack;
                 int before = s.StackSize;
-                if (truck != null) truck.AddToCargo(s);
-                if (truck == null)
+                foreach (EntityMachine truck in trucks) truck.AddToCargo(s);
+                if (trucks.Count == 0)
                 {
                     World.SpawnItemEntity(s.Clone(), Local(3.0, 1.0, 0));
                     s.StackSize = 0;
@@ -320,7 +356,7 @@ namespace ModernMachinery
                 if (s.StackSize <= 0) slot.Itemstack = null;
                 slot.MarkDirty();
             }
-            if (truck != null && !CargoEmpty) Tell(player, "bedfull", Lang.Get("modernmachinery:bedfull"));
+            if (trucks.Count > 0 && !CargoEmpty) Tell(player, "bedfull", Lang.Get("modernmachinery:bedfull"));
             StartAnimation("scoop");
             wasWorking = true;
             return items;
@@ -414,7 +450,7 @@ namespace ModernMachinery
             IBlockAccessor ba = World.BlockAccessor;
             Block there = ba.GetBlock(bp);
             if (there.Id != 0 && there.Replaceable < 6000) return false;
-            if (!MayBreak(player, bp)) return false;
+            if (!MayBuild(player, bp)) return false;   // a reinforcement still noted here is from a block that is gone
             if (EntityInTheWay(bp, hook)) return false;
             ba.SetBlock(hook.BlockId, bp);
             ba.TriggerNeighbourBlockUpdate(bp);

@@ -33,7 +33,10 @@ Follows the project's `claude/mod-workflow.md`. Mod id `modernmachinery`, repo `
 - `src/ItemMachine.cs` (`modernmachinery.MachineItem`): like vanilla `ItemBoat`, spawns `attributes.entityCode`.
 - `src/SelfTest.cs`: registries, fuel and dig rules, recipes, then a real excavator + truck on a stone pad at spawn:
   refuel, dig 6 soil, dirt lands in the truck, dig down, cargo save/load, 24-stack limit, tip, info text; then
-  bulldozer scrape/cut, loader scoop/unload into the truck, crane lift/place/limits, tractor till/harvest (pad is 25x25).
+  bulldozer scrape/cut, loader scoop/unload into the truck, crane lift/place/limits, tractor till/harvest (pad is 25x25);
+  two trucks, food ages, Ctrl-loading, a driver who leaves and comes back (stand-in player entity).
+  `src/SelfTestDrops.cs`: every diggable block dug once and compared with breaking it by hand. Its INFO lines in
+  selftest.txt list the blocks that drop items even with multiplier 0, the ones that shed snow first, and any it skipped.
 - Bulldozer model (1.3.0): the user's art in `art/vintage-bulldozer/` (see its README), converted by gen_assets.py
   (its `windscreen` pane is skipped: the glass texture is opaque and sat in front of the driver's eyes).
 - The other five (1.4.0) are built in gen_assets.py in the same style from shared part helpers (`crawler`, `vtyre`,
@@ -65,8 +68,17 @@ Follows the project's `claude/mod-workflow.md`. Mod id `modernmachinery`, repo `
 - Work areas use `GroundY` = floor(Pos.Y + 0.5) (the row above the ground). Flooring Pos.Y put everything a row low on
   farmland (15/16), paths and slabs.
 - `AreaTargets` samples evenly including both ends; a fixed step left one side short.
-- Never break blocks with an `IBlockEntityContainer` block entity (`IsDiggableAt`): machines break with drop multiplier 0.
+- Never break blocks with an `IBlockEntityContainer` block entity (`IsDiggableAt`).
 - Crane: refuse `BlockMultiblock`, block entities, mantle, liquids; never place into an entity (`GetIntersectingEntities`).
+- Taking a block (1.7.2, `TakeBlock`): break it like a hand does and collect the new item entities in that block space.
+  Never `GetDrops` + `BreakBlock(..., 0f)`: reeds, saplings, vines, snowy ferns, charcoal piles and others ignore the
+  multiplier and came out double. Exception: in Creative the game drops nothing, so there `GetDrops` is used.
+- Loading (`AddToCargo`): merge with `ItemSlot.TryPutInto`, never by adding stack sizes (freshness, heat), and bring both
+  stacks' age up to date first: the game's merge throws if food turns to rot inside it. `AgeCargo` ages the bed every 10 s.
+- `PlayerDisconnect` -> `PlayerLeft` empties the seat. The game leaves players seated, and joining again while the old
+  entity still sits there throws in the game's own seat code (`EntityBoatSeat.tryTeleportToFreeLocation`).
+- `ShowTool` keeps the `tooldown` animation in step with `mmToolDown` on both sides: mounting stops all animations.
+- `MinFuelTemperature` reaches the clients through the world config (`modernmachineryMinFuelTemperature`).
 - Per-instance particle properties (the async particle thread ticks all machines). Static caches reset in `Dispose`.
 
 - Jump: `ProcessControls` repeats dig/scoop/harvest while held but acts once per press for switches (blade,

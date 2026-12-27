@@ -6,7 +6,7 @@ Drivable heavy machines for the late game: an **excavator** that digs, a **dump 
 
 **Excavator.** Climb in and drive it like a tank: W and S go forwards and backwards, A and D spin it on the spot. Press **Jump** to dig: each scoop takes up to 6 blocks of soil, gravel, sand, clay, snow or plants from the two blocks in front. It clears anything sticking up above the ground first, then digs one layer deeper with every press, down to 3 blocks below the ground. Hold **Sprint (Ctrl)** while pressing Jump to only level the ground without digging holes. Stone is left alone (a server can allow it in the config).
 
-**Dump truck.** Faster, steers like a truck, and has a bed that holds 24 stacks. Park it within 8 blocks of a working excavator and the dirt goes straight into the bed. Right-click the **back of the truck** to open the bed and move things in or out by hand, or hold **Ctrl** and right-click the truck with a stack to throw it in quickly. Stop and press **Jump** to tip the bed: the whole load is dumped behind the truck.
+**Dump truck.** Faster, steers like a truck, and has a bed that holds 24 stacks. Park it within 8 blocks of a working excavator and the dirt goes straight into the bed; what doesn't fit goes into the next truck in range. Right-click the **back of the truck** to open the bed and move things in or out by hand, or hold **Ctrl** and right-click the truck with any stack (coal too) to throw it in quickly. Food in the bed ages like food in a chest. Stop and press **Jump** to tip the bed: the whole load is dumped behind the truck.
 
 **Bulldozer.** Tracked, turns on the spot. Press **Jump** to lower or raise the blade. With the blade down, drive forwards to scrape soil, gravel, sand, snow and plants out of the way at ground level and one block up, which flattens hills. Hold **Sprint (Ctrl)** while pushing to cut one layer below the ground. The dirt goes into a dump truck within 8 blocks, or is dropped in front of the blade.
 
@@ -50,7 +50,7 @@ Right-click the ground with the machine item to set it down. **Sneak + right-cli
 | Setting | Default | |
 |---|---|---|
 | `FuelPerBurnSecond` | 4 | Seconds of running per second of fuel burn time |
-| `MinFuelTemperature` | 1000 | Fuels must burn at least this hot (°C) |
+| `MinFuelTemperature` | 1000 | Fuels must burn at least this hot (°C); players get the new value when they join |
 | `AllowDiggingStone` | false | Let the excavator dig stone |
 | `RequireFuel` | true | Turn off to run machines without fuel |
 
