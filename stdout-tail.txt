@@ -1,0 +1,150 @@
+27.12.2026 07:14:25 [Server Notification] Starting server threads
+27.12.2026 07:14:25 [Server Event] Dedicated Server now running on Port 42420 and all ips!
+27.12.2026 07:14:25 [Server Notification] Please be aware that as of 1.20, servers default configurations have changed - servers no longer register themselves to the public servers list and are invite-only (whitelisted) out of the box. If you desire so, you can enable server advertising with '/serverconfig advertise on' and disable the whitelist mode with '/serverconfig whitelistmode off'
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS excavator alive and loaded
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS excavator settings from JSON
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS truck settings from JSON
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS excavator has one controllable driver seat on DriverAP
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS a new machine has no fuel
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS a machine sinks (density above water)
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS yaw 0 faces +z
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS refuelling with charcoal fills the tank
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS firewood is refused
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS clients are told the lowest fuel temperature
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS the bucket reaches the 6 soil blocks in front
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS one scoop digs all 6 soil blocks
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS digging uses fuel
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS dug soil goes into the nearby dump truck
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS Ctrl + Jump on flat ground digs nothing (no holes)
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS the next scoop digs below ground level
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS digging down leaves the stone
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS the scoop reaches 3 layers below ground
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS nothing left to dig gives 0
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS truck load survives save and load
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS the bed takes at most 24 stacks
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS tipping dumps everything
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS dumped items lie behind the truck
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS an empty tank reads as no fuel
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS looking at a machine shows its fuel
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS looking at a truck shows its load
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS a new machine is yellow with oak
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS every paint colour and wood is a client texture
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS dye-yellow exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS dye-orange exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS dye-red exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS dye-green exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS dye-blue exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS dye-purple exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS dye-pink exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS dye-white exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS dye-gray exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS dye-black exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS dye-woad exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS plank-oak exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS plank-acacia exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS plank-aged exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS plank-baldcypress exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS plank-birch exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS plank-ebony exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS plank-kapok exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS plank-larch exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS plank-maple exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS plank-pine exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS plank-purpleheart exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS plank-redwood exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS plank-walnut exists
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS the wooden bucket is a liquid container
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS dye in a bucket is recognised
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS repainting with red dye makes the machine red
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS repainting uses 1 litre of dye
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS repainting the same colour again does nothing
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS half a litre isn't enough
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS planks are recognised
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS planks change the wood
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS one plank isn't enough
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS a new machine has the pixel-art look
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS Change look switches to realistic
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS looking at it shows the paint, wood and look
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS a picked-up machine keeps its looks
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS placing it again restores the looks
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS Change look cycles back to pixel art
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS plain machines still stack (no looks attributes)
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS engine bay has one fuel slot on both machines
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS only the truck has a bed inventory (24 slots)
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS inventory ids are unique per machine
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS the fuel slot takes charcoal
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS the fuel slot refuses firewood
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS the fuel slot refuses soil
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS fuel in the engine bay is fed into the tank
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS the tank is not overfilled from the slot
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS the engine bay contents are saved
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS selection boxes for the engine and the bed are configured
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS a 1.0.x truck load is moved into the bed
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: work is the blade, tracks turn in place
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: Jump lowers the blade
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: the blade scrapes soil in front of it
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: Sprint cuts one layer below the ground
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: cutting down takes soil, leaves stone
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: a lowered blade still looks lowered after climbing in
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: Jump again raises the blade
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: holding Jump lowers the blade once; the next press raises it
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS bulldozer: look-at shows the blade
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS loader: a 6-stack bucket, not a truck
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS only the dump truck takes loads
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS loader: the bucket covers the same width left and right
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS loader: scoops dropped items and loose blocks
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS loader: Sprint + Jump empties the bucket into the nearby truck
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS loader: look-at shows the bucket
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS crane: starts with an empty hook
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS crane: lifts a block
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS crane: can't lift a second block
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS crane: look-at shows the hooked block
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS crane: won't set a block down inside another
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS crane: sets the block down
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS crane: reach is limited
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS crane: won't set a block down inside a machine or creature
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS crane: won't lift a chest (it holds things)
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS reinforcement: test block is reinforced
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS crane: won't lift a reinforced block
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS crane: lifts it once the reinforcement is gone
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS crane: sets a block down where a reinforced one was carried off before
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS reinforcement: the new block isn't reinforced by the old record
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS crane: won't lift bedrock
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS crane: hook loaded before the destruction test
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS crane: a destroyed crane drops the block on its hook
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS tractor: work is the plough, steers like a car
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS tractor: on farmland or slabs it still ploughs the ground and harvests the crops on it
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS tractor: the plough works a strip 3 wide behind it, in the ground
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS tractor: ploughing turns soil into farmland
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS tractor: farmland gets its block entity
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS tractor: tall grass on top is cleared
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS tractor: ploughing again changes nothing
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS tractor: ripe flax counts as ripe, young flax doesn't
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS tractor: harvests the ripe crops in front, leaves young ones
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS excavator: gets nothing from reinforced soil and leaves it standing
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS excavator: digs it once the reinforcement is gone
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS truck: what doesn't fit in the nearest truck goes into the next one
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS truck: fresh food isn't mixed into much older food
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS truck: food of nearly the same age is mixed and gets the average age
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS truck: a harvest ages in the bed, and that is saved
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS truck: food that has gone off turns to rot in the bed
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS truck: Ctrl + right-click with charcoal loads it
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS truck: Ctrl + right-click on the back loads too
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS truck: a plain right-click with charcoal still refuels
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS truck: the bed and engine of a truck that is gone take nothing more
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS driver: climbs in
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS driver: with a driver holding forward the bulldozer drives and burns fuel
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS driver: somebody else leaving changes nothing
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS driver: after the driver left, the bulldozer stands still and burns nothing
+27.12.2026 07:14:27 [Server Notification] [modernmachinery] [selftest] PASS driver: back on the server the same player climbs in and drives
+27.12.2026 07:14:28 [Server Notification] [modernmachinery] [selftest] PASS drops: 2047 diggable blocks, none gives its items twice
+27.12.2026 07:14:28 [Server Notification] [modernmachinery] [selftest] PASS drops: a machine gets what a hand gets
+27.12.2026 07:14:28 [Server Notification] [modernmachinery] [selftest] INFO drops: 2047 of 2069 diggable blocks tested in 639 ms
+27.12.2026 07:14:28 [Server Notification] [modernmachinery] [selftest] INFO drops: these drop items even with drop multiplier 0: 20x Block fruitingbushcutting, 24x Block slantedroofing, 24x Block slantedroofingbottom, 12x Block slantedroofingridge, 24x Block slantedroofingridgehalfleft, 24x Block slantedroofingridgehalfright, 24x Block slantedroofingtop, 8x BlockCharcoalPile charcoalpile, 63x BlockFullCoating saltpeter, 5x BlockLupine flower, 20x BlockPlant flower, 24x BlockReeds tallplant, 32x BlockSapling sapling, 24x BlockSlantedRoofingHalf slantedroofinghalfleft, 24x BlockSlantedRoofingHalf slantedroofinghalfright, 24x BlockSlantedRoofingHalf slantedroofingridgeend, 8x BlockStairs stonepathstairs, 16x BlockVines wildvine, 8x BlockVines wildvinestatic
+27.12.2026 07:14:28 [Server Notification] [modernmachinery] [selftest] INFO drops: skipped 1x BlockCheese cheese (not placed or holds things), 1x BlockDeadCrop deadcrop (not placed or holds things), 20x BlockRequireFertileGround fruitingbush (not placed or holds things)
+27.12.2026 07:14:28 [Server Notification] [modernmachinery] [selftest] INFO drops: 22 diggable blocks shed their snow first: tallgrass, stonepath
+27.12.2026 07:14:28 [Server Notification] [modernmachinery] [selftest] INFO drops: this game version doesn't let a mod make a stand-in player, snowy blocks not tested
+27.12.2026 07:14:28 [Server Notification] [modernmachinery] [selftest] DONE 215 passed, 0 failed (game 1.22.8)
+27.12.2026 07:14:28 [Server Warning] Server overloaded. A tick took 769ms to complete.
+27.12.2026 07:14:30 [Server Notification] [vintagedoctor] Check-up after start-up: nothing wrong (84 ms to read the logs and folders).
+27.12.2026 07:14:35 [Server Warning] Server overloaded. A tick took 660ms to complete.
